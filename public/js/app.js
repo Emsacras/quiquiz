@@ -86,9 +86,13 @@ import {
   warmDuelSocket,
 } from "./duel.js";
 import {
+  catalogValidationState,
+  isGroupValidated,
+  isQuizValidated,
   pickGroupTestQuestions,
   pickQuizTestQuestions,
   recordTestAttempt,
+  resolveGameQuizId,
 } from "./validation.js";
 
 const OPTION_LETTERS = ["a", "b", "c", "d"];
@@ -278,7 +282,40 @@ function rememberCategory(category) {
   if (index >= 0) state.categories[index] = category;
   else state.categories.push(category);
   ensureCategoryAchievement(category.id, category.categorie || category.id);
+  if (!category._merged && Array.isArray(category.groupes)) {
+    state.validationGroups[category.id] = category.groupes.map((group) => group.id).filter(Boolean);
+  }
   return category;
+}
+
+async function loadValidationGroupIndex() {
+  if (!state.catalog) return;
+  const leaves = flattenCatalogLeaves(state.catalog);
+  await Promise.all(
+    leaves.map(async (leaf) => {
+      try {
+        const category = await loadCategory(leaf.fichier);
+        if (category) rememberCategory(category);
+      } catch {
+        /* Le badge de dossier attendra le prochain chargement. */
+      }
+    }),
+  );
+}
+
+function validationOptions() {
+  return { catalog: state.catalog };
+}
+
+function catalogBadgeState() {
+  if (!state.catalog) return { quizzes: {}, folders: {}, regions: {} };
+  return catalogValidationState(state.catalog, state.validationGroups, validationOptions());
+}
+
+function currentQuizValidated() {
+  if (!state.category || state.category._merged) return false;
+  const groupIds = (state.category.groupes || []).map((group) => group.id).filter(Boolean);
+  return isQuizValidated(state.category.id, groupIds, validationOptions());
 }
 
 async function buildMergedCategory(sessionId, sessionLabel, leaves, description = "") {
@@ -1415,6 +1452,8 @@ const state = {
   isValidationTest: false,
   validationGroupId: "",
   lastValidation: null,
+  lastValidationScore: null,
+  validationGroups: {},
 };
 
 let screen = "loading";
@@ -1706,6 +1745,7 @@ function startQuiz(difficulty) {
   state.isValidationTest = false;
   state.validationGroupId = "";
   state.lastValidation = null;
+  state.lastValidationScore = null;
   state.difficulty = difficulty;
   state.resultTotal = null;
   resetRound();
@@ -1939,6 +1979,7 @@ function finishQuiz(options = {}) {
     state.outcome = null;
     state.pendingBadges = [];
     state.resultTotal = state.questions.length;
+    state.lastValidationScore = { score: state.score, total: state.questions.length };
     state.isValidationTest = false;
     scheduleProgressSync();
     setScreen("results");
@@ -2595,7 +2636,7 @@ function achievementCard(badge) {
     h("strong", { text: badge.label }),
     h("span", {
       class: "meta",
-      text: badge.unlocked ? "Débloqué" : badge.description || "À débloquer",
+      text: badge.unlocked ? badge.unlockedLabel || "Débloqué" : badge.description || "À débloquer",
     }),
   );
 }
@@ -2711,6 +2752,52 @@ function profileAchievements() {
     profileDailyCalendar(),
     section("Globaux", groups.global, true),
     section("Par quiz", groups.category, false),
+    profileValidations(),
+  );
+}
+
+function profileValidations() {
+  if (!state.catalog) return null;
+  const badges = catalogBadgeState();
+  const leaves = flattenCatalogLeaves(state.catalog);
+  const items = [];
+  for (const leaf of leaves) {
+    const gameId = resolveGameQuizId(leaf.id, state.catalog);
+    const quizOn = Boolean(badges.quizzes[gameId]);
+    items.push({
+      id: `quiz:${gameId}`,
+      label: leaf.nom,
+      description: quizOn ? "Quiz validé" : "Quiz pas encore validé",
+      unlocked: quizOn,
+      unlockedLabel: "Validé",
+      glyph: "Q",
+      tint: "ok",
+    });
+    const loaded = state.categories.find((category) => category.id === gameId);
+    for (const groupId of state.validationGroups[gameId] || []) {
+      const groupOn = isGroupValidated(gameId, groupId, validationOptions());
+      const groupLabelText =
+        loaded?.groupes?.find((group) => group.id === groupId)?.label || groupId;
+      items.push({
+        id: `group:${gameId}:${groupId}`,
+        label: `${leaf.nom} · ${groupLabelText}`,
+        description: groupOn ? "Groupe validé" : "Groupe pas encore validé",
+        unlocked: groupOn,
+        unlockedLabel: "Validé",
+        glyph: "G",
+        tint: "ok",
+      });
+    }
+  }
+  const unlocked = items.filter((item) => item.unlocked).length;
+  return h(
+    "details",
+    { class: "profile-ach-group", open: unlocked > 0 },
+    h("summary", {
+      class: "profile-ach-heading",
+      text: `Validations (${unlocked}/${items.length})`,
+    }),
+    h("div", { class: "profile-badge-grid" }, ...items.map(achievementCard)),
   );
 }
 
@@ -3203,6 +3290,7 @@ function homeCard(entry, onClick, kicker = "", href = "") {
     h("span", { class: "card-kicker", text: entry.aVenir ? "À venir" : kicker || "Ouvrir" }),
     h("strong", { text: entry.nom || entry.categorie || "" }),
     h("span", { text: entry.description || (entry.aVenir ? "Pas encore de partie." : "") }),
+    entry.validated ? h("span", { class: "validated-pastille", text: "Validé" }) : null,
   ];
   const card = linkHref
     ? h(
@@ -3291,11 +3379,15 @@ function mountHomeRoot(domains) {
       homeSection(
         "Par thème",
         domains.map((domain) =>
-          homeCard(domain, () => {
-            state.nav = { axis: "theme", path: [domain.id], regionId: "" };
-            state.notice = "";
-            mount();
-          }, "Domaine"),
+          homeCard(
+            { ...domain, validated: Boolean(catalogBadgeState().folders[domain.id]) },
+            () => {
+              state.nav = { axis: "theme", path: [domain.id], regionId: "" };
+              state.notice = "";
+              mount();
+            },
+            "Domaine",
+          ),
         ),
       ),
       regions.length
@@ -3307,6 +3399,7 @@ function mountHomeRoot(domains) {
                   id: region.id,
                   nom: region.nom,
                   description: `${region.count} quiz · ${region.description}`,
+                  validated: Boolean(catalogBadgeState().regions[region.id]),
                 },
                 () => {
                   state.nav = { axis: "region", path: [], regionId: region.id };
@@ -3375,6 +3468,9 @@ function mountHomeRegion(domains) {
                   description: leaf.description,
                   aVenir: leaf.aVenir,
                   fichier: leaf.fichier,
+                  validated: Boolean(
+                    catalogBadgeState().quizzes[resolveGameQuizId(leaf.id, state.catalog)],
+                  ),
                 },
                 () => void openQuizFile(leaf.fichier),
                 leaf.aVenir ? "À venir" : "Quiz",
@@ -3424,7 +3520,16 @@ function mountHomeTheme(domains) {
         h(
           "div",
           { class: "cards" },
-          homeCard(node, () => void openQuizFile(node.fichier), "Quiz"),
+          homeCard(
+            {
+              ...node,
+              validated: Boolean(
+                catalogBadgeState().quizzes[resolveGameQuizId(node.id, state.catalog)],
+              ),
+            },
+            () => void openQuizFile(node.fichier),
+            "Quiz",
+          ),
         ),
       ].filter((nodeEl) => nodeEl instanceof Node),
     );
@@ -3452,7 +3557,12 @@ function mountHomeTheme(domains) {
         { class: "cards" },
         children.map((child) =>
           homeCard(
-            child,
+            {
+              ...child,
+              validated: isFolder(child)
+                ? Boolean(catalogBadgeState().folders[child.id])
+                : Boolean(catalogBadgeState().quizzes[resolveGameQuizId(child.id, state.catalog)]),
+            },
             () => {
               if (isFolder(child)) {
                 state.nav = {
@@ -3690,6 +3800,9 @@ function mountLevels() {
                   onChange: (event) => toggleGroup(group.id, event.currentTarget.checked),
                 }),
                 h("span", { text: group.label }),
+                isGroupValidated(state.category.id, group.id, validationOptions())
+                  ? h("span", { class: "validated-pastille", text: "Validé" })
+                  : null,
                 h("span", {
                   class: "meta",
                   text: `${n} ${n > 1 ? copy.units : copy.unit}`,
@@ -3759,8 +3872,11 @@ function validationTestPanel() {
       h("h2", { class: "revise-title", text: "Test de validation" }),
       h("p", {
         class: "revise-blurb",
-        text: "QCM sans indice ni correction avant la fin. Il faut tout juste. Les tentatives sont illimitées.",
+        text: currentQuizValidated()
+          ? "Quiz validé. Tu peux retenter le test quand tu veux."
+          : "QCM sans indice ni correction avant la fin. Il faut tout juste. Les tentatives sont illimitées.",
       }),
+      currentQuizValidated() ? h("span", { class: "validated-pastille", text: "Validé" }) : null,
     ),
     h("button", {
       class: "revise-cta",
@@ -3774,16 +3890,37 @@ function validationTestPanel() {
           { class: "validation-groups" },
           ...groups.map((group) => {
             const n = Math.min(10, (group.questions || []).length);
+            const validated = isGroupValidated(state.category.id, group.id, validationOptions());
             return h("button", {
               class: "revise-cta",
               type: "button",
-              text: `${group.label} (${n})`,
+              text: validated ? `${group.label} (${n}) · Validé` : `${group.label} (${n})`,
               onClick: () => startValidationTest(group.id),
             });
           }),
         )
       : null,
   );
+}
+
+function validationResultMessage() {
+  if (!state.lastValidation || !state.category) return null;
+  const total = state.resultTotal || state.lastValidationScore?.total || 0;
+  const score = state.lastValidationScore?.score ?? state.score;
+  const groupId = state.lastValidation.groupId || "";
+  const groupIds = (state.category.groupes || []).map((group) => group.id).filter(Boolean);
+  const validated = groupId
+    ? isGroupValidated(state.category.id, groupId, validationOptions())
+    : isQuizValidated(state.category.id, groupIds, validationOptions());
+  const label = validated
+    ? groupId
+      ? "Groupe validé"
+      : "Quiz validé"
+    : "Pas encore validé";
+  return h("p", {
+    class: validated ? "note validation-result is-ok" : "note validation-result",
+    text: `${label} · ${score}/${total}`,
+  });
 }
 
 function quizKicker() {
@@ -5493,6 +5630,7 @@ function mountResults() {
         h("p", { class: "score-xl", text: `${state.score}/${total}` }),
         h("p", { class: "percent", text: `${percent} %` }),
         recordLine ? h("p", { class: "record", text: recordLine }) : null,
+        validationResultMessage(),
         dailyDone
           ? h("p", {
               class: "record",
@@ -6256,6 +6394,7 @@ async function boot() {
         nom: leaf.nom || leaf.id,
       })),
     );
+    await loadValidationGroupIndex();
     screen = "home";
   } catch {
     state.error =
