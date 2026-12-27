@@ -1,6 +1,8 @@
 /**
- * Profil joueur : auth Steam/Google + sync progress (scores, badges, daily, SRS).
+ * Profil joueur : auth Steam/Google + sync progress (scores, badges, daily, SRS, validations).
  */
+import { mergeValidations, readValidations, writeValidations } from "./validation.js";
+
 const SCORE_PREFIX = "quiquiz:score:";
 const BADGES_KEY = "quiquiz:badges:v1";
 const STREAK_KEY = "quiquiz:streak:v1";
@@ -167,6 +169,7 @@ export function collectLocalProgress() {
     stats: readJson(STATS_KEY, { perfectCount: 0, playedCategories: [] }),
     daily: collectLocalDaily(),
     srs: readJson(SRS_KEY, {}),
+    validations: readValidations(),
     syncedAt: Date.now(),
   };
 }
@@ -266,6 +269,7 @@ export function mergeProgress(local, remote) {
     },
     daily,
     srs,
+    validations: mergeValidations(left.validations, right.validations),
     syncedAt: Date.now(),
   };
 }
@@ -311,6 +315,7 @@ export function applyLocalProgress(progress) {
   }
 
   writeJson(SRS_KEY, progress.srs && typeof progress.srs === "object" ? progress.srs : {});
+  writeValidations(mergeValidations(readValidations(), progress.validations));
 }
 
 async function pullRemoteProgress() {

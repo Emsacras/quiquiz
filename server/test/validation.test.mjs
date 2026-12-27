@@ -17,6 +17,7 @@ import {
   isPerfectPass,
   isQuizValidated,
   isRegionValidated,
+  mergeValidations,
   pickGroupTestQuestions,
   pickQuizTestQuestions,
   readValidations,
@@ -330,6 +331,77 @@ test("group test uses 10 questions, or every question when the group is smaller"
   assert.equal(sec.length, 10);
   assert.equal(sec.every((question) => question.groupe === "sec"), true);
   assert.equal(new Set(sec.map((question) => question.id)).size, 10);
+});
+
+test("merge keeps a validation earned on either side and never invents quiz ids", () => {
+  const local = {
+    quizzes: {
+      "reptiles-france": {
+        validated: true,
+        firstValidatedAt: 100,
+        bestScore: 18,
+        bestTotal: 20,
+        attempts: 2,
+        lastAttemptAt: 200,
+      },
+    },
+    groups: {
+      "reptiles-france::murs": {
+        validated: false,
+        firstValidatedAt: 0,
+        bestScore: 8,
+        bestTotal: 10,
+        attempts: 1,
+        lastAttemptAt: 150,
+      },
+    },
+  };
+  const remote = {
+    quizzes: {
+      "reptiles-france": {
+        validated: false,
+        firstValidatedAt: 0,
+        bestScore: 20,
+        bestTotal: 20,
+        attempts: 4,
+        lastAttemptAt: 300,
+      },
+      "oiseaux-francais": {
+        validated: true,
+        firstValidatedAt: 50,
+        bestScore: 20,
+        bestTotal: 20,
+        attempts: 1,
+        lastAttemptAt: 50,
+      },
+    },
+    groups: {
+      "reptiles-france::murs": {
+        validated: true,
+        firstValidatedAt: 180,
+        bestScore: 10,
+        bestTotal: 10,
+        attempts: 3,
+        lastAttemptAt: 180,
+      },
+    },
+  };
+  const merged = mergeValidations(local, remote);
+  assert.equal(merged.quizzes["reptiles-france"].validated, true);
+  assert.equal(merged.quizzes["reptiles-france"].firstValidatedAt, 100);
+  assert.equal(merged.quizzes["reptiles-france"].bestScore, 20);
+  assert.equal(merged.quizzes["reptiles-france"].bestTotal, 20);
+  assert.equal(merged.quizzes["reptiles-france"].attempts, 4);
+  assert.equal(merged.quizzes["oiseaux-francais"].validated, true);
+  assert.equal(merged.groups["reptiles-france::murs"].validated, true);
+  assert.equal(merged.groups["reptiles-france::murs"].bestScore, 10);
+  assert.equal(merged.groups["reptiles-france::murs"].attempts, 3);
+  assert.equal(Object.keys(merged.quizzes).sort().join(","), "oiseaux-francais,reptiles-france");
+  assert.equal("plantes-france" in merged.quizzes, false);
+
+  const wiped = mergeValidations(merged, { quizzes: { "reptiles-france": { validated: false, attempts: 1 } }, groups: {} });
+  assert.equal(wiped.quizzes["reptiles-france"].validated, true);
+  assert.equal(wiped.quizzes["oiseaux-francais"].validated, true);
 });
 
 test("quiz test draws 20 existing questions across groups and difficulties", () => {

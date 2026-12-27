@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { config } = require("../config");
+const { emptyStore, mergeValidations, normalizeValidations } = require("./validations");
 
 const usersDir = () => path.join(config.runtimeDataDir, "users");
 const indexFile = () => path.join(usersDir(), "index.json");
@@ -38,6 +39,7 @@ function emptyProgress() {
         stats: { perfectCount: 0, playedCategories: [] },
         daily: {},
         srs: {},
+        validations: emptyStore(),
         syncedAt: 0
     };
 }
@@ -138,6 +140,7 @@ function normalizeProgress(raw) {
     };
     base.daily = raw.daily && typeof raw.daily === "object" ? raw.daily : {};
     base.srs = raw.srs && typeof raw.srs === "object" ? raw.srs : {};
+    base.validations = normalizeValidations(raw.validations);
     base.syncedAt = Number(raw.syncedAt) || 0;
     return base;
 }
@@ -389,7 +392,9 @@ function getProgress(userId) {
 function saveProgress(userId, progress) {
     const user = getUser(userId);
     if (!user) return { ok: false, error: "missing" };
-    user.progress = normalizeProgress({ ...progress, syncedAt: Date.now() });
+    const incoming = normalizeProgress({ ...progress, syncedAt: Date.now() });
+    incoming.validations = mergeValidations(user.progress.validations, incoming.validations);
+    user.progress = incoming;
     return { ok: true, user: saveUser(user), progress: user.progress };
 }
 
