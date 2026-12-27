@@ -45,6 +45,10 @@ export function startOnboarding(hooks = {}) {
       pose: "assets/mascot/point-left.png",
       text: "Choisis un thème à gauche, ou une région. Ensuite tu picks un mode et un niveau.",
     },
+    {
+      pose: "assets/mascot/investigator.png",
+      text: "Pour apprendre : entraîne-toi, révise tes erreurs, puis passe le test de validation.",
+    },
   ];
 
   const finish = () => {

@@ -3743,6 +3743,12 @@ function mountLevels() {
       class: "lede",
       text: copy.levelsHelp,
     }),
+    canLaunchValidationTest(state.category)
+      ? h("p", {
+          class: "note validation-path",
+          text: "Entraîne-toi, révise tes erreurs, puis passe le test de validation.",
+        })
+      : null,
     challengePanel,
     duelPanel,
     h(
