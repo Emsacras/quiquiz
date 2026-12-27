@@ -779,6 +779,31 @@ html.is-admin .admin-mod {
   width: 100%;
 }
 
+.theme-cuicui .validated-pastille {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 22%, var(--surface));
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.theme-cuicui .group-option .validated-pastille {
+  margin-top: 0;
+  margin-left: 6px;
+}
+
+.theme-cuicui .validation-result.is-ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+
 .badge-toasts {
   position: fixed;
   right: 12px;

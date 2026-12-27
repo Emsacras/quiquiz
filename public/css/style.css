@@ -1228,6 +1228,16 @@ h1 {
   text-transform: uppercase;
 }
 
+.validated-pastille {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
 .card:disabled {
   opacity: 0.72;
   cursor: default;
