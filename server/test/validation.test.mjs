@@ -17,6 +17,8 @@ import {
   isPerfectPass,
   isQuizValidated,
   isRegionValidated,
+  pickGroupTestQuestions,
+  pickQuizTestQuestions,
   readValidations,
   recordTestAttempt,
   resolveGameQuizId,
@@ -62,6 +64,34 @@ function realGroupsByQuizId() {
     map[gameId] = loadQuizGroups(leaf.fichier);
   }
   return map;
+}
+
+function loadQuizQuestions(fichier) {
+  const raw = JSON.parse(fs.readFileSync(path.join(root, "public", fichier), "utf8"));
+  if (!Array.isArray(raw.groupes) || !raw.groupes.length) return [];
+  if (typeof raw.groupes[0] === "string") {
+    return raw.groupes.flatMap((groupFile) => {
+      const group = JSON.parse(fs.readFileSync(path.join(root, "public", groupFile), "utf8"));
+      return (group.questions || []).map((question) => ({
+        ...question,
+        groupe: question.groupe || group.id,
+      }));
+    });
+  }
+  return raw.groupes.flatMap((group) =>
+    (group.questions || []).map((question) => ({
+      ...question,
+      groupe: question.groupe || group.id,
+    })),
+  );
+}
+
+function seededRng(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value * 1664525 + 1013904223) >>> 0;
+    return value / 0x100000000;
+  };
 }
 
 function passQuiz(storage, quizId, total = 20, now = 1_000) {
@@ -289,4 +319,38 @@ test("region mix ids and unknown folders are not treated as validated quizzes", 
   assert.equal(isFolderValidated(catalog, "nuages", groupsByQuizId, { storage, catalog }), false);
   assert.equal(isRegionValidated(catalog, "region-france", groupsByQuizId, { storage, catalog }), false);
   assert.equal(isQuizValidated("region-france", [], { storage, catalog }), false);
+});
+
+test("group test uses 10 questions, or every question when the group is smaller", () => {
+  const reptiles = loadQuizQuestions("data/reptiles-france.json");
+  const eau = pickGroupTestQuestions(reptiles, "eau", seededRng(1));
+  const sec = pickGroupTestQuestions(reptiles, "sec", seededRng(2));
+  assert.equal(eau.length, 5);
+  assert.equal(eau.every((question) => question.groupe === "eau"), true);
+  assert.equal(sec.length, 10);
+  assert.equal(sec.every((question) => question.groupe === "sec"), true);
+  assert.equal(new Set(sec.map((question) => question.id)).size, 10);
+});
+
+test("quiz test draws 20 existing questions across groups and difficulties", () => {
+  const reptiles = loadQuizQuestions("data/reptiles-france.json");
+  const picked = pickQuizTestQuestions(reptiles, seededRng(3));
+  const poolIds = new Set(reptiles.map((question) => question.id));
+  assert.equal(picked.length, 20);
+  assert.equal(picked.every((question) => poolIds.has(question.id)), true);
+  assert.equal(new Set(picked.map((question) => question.id)).size, 20);
+  for (const groupId of ["murs", "sec", "eau", "montagne", "mer"]) {
+    assert.equal(picked.some((question) => question.groupe === groupId), true);
+  }
+  for (const level of ["facile", "moyen", "difficile"]) {
+    assert.equal(picked.some((question) => question.difficulte === level), true);
+  }
+
+  const birds = loadQuizQuestions("data/oiseaux-francais.json");
+  const birdPick = pickQuizTestQuestions(birds, seededRng(4));
+  assert.equal(birdPick.length, 20);
+  assert.equal(birdPick.every((question) => birds.some((item) => item.id === question.id)), true);
+  for (const groupId of ["jardin", "eau", "rapaces", "littoral", "montagne"]) {
+    assert.equal(birdPick.some((question) => question.groupe === groupId), true);
+  }
 });
