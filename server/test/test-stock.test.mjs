@@ -67,7 +67,9 @@ test("écarte cartes, drapeaux, logos, dessins et peintures", () => {
   assert.equal(isPhotoTitle("File:Logo entreprise.png"), false);
   assert.equal(isPhotoTitle("File:Bird drawing.jpg"), false);
   assert.equal(isPhotoTitle("File:Robin painting.jpg"), false);
+  assert.equal(isPhotoTitle("File:Puppy sculpture.jpg"), false);
   assert.equal(isPhotoTitle("File:Erithacus rubecula 01.jpg"), true);
+  assert.equal(isReusableLicense("No restrictions"), true);
   assert.equal(isFlagTitle("File:Flag of France.svg"), true);
   assert.equal(isMapTitle("File:Flag of France.svg"), false);
   assert.equal(kindAcceptsTitle("map", "File:Flag of France.svg"), false);

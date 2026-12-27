@@ -4,7 +4,7 @@
  */
 
 const PHOTO_REJECT =
-    /distribution|r[ée]partition|verbreitung|locator|drawing|dessin|illustration|illustrated|diagram|schematic|lithograph|engraving|gravure|watercolor|watercolour|aquarelle|painting|peinture|\boil on\b|artwork|cladogram|spectrogram|sonogram|\bmaps?\b|\bcartes?\b|\bkarte\b|\brange\b|\bicon\b|\blogo\b|\bflags?\b|\bdrapeaux?\b|coat of arms|blason|\bstamp\b|timbre|\bplate\b|herbarium|planche/i;
+    /distribution|r[ée]partition|verbreitung|locator|drawing|dessin|illustration|illustrated|diagram|schematic|lithograph|engraving|gravure|watercolor|watercolour|aquarelle|painting|peinture|\boil on\b|artwork|sculpture|statue|cladogram|spectrogram|sonogram|\bmaps?\b|\bcartes?\b|\bkarte\b|\brange\b|\bicon\b|\blogo\b|\bflags?\b|\bdrapeaux?\b|coat of arms|blason|\bstamp\b|timbre|\bplate\b|herbarium|planche/i;
 
 const MAP_FILE_REJECT =
     /province|department|d[ée]partement|arrondissement|municip|communes?\b|county|oblast|canton|district|electoral|election|[ée]lection|population|language|religion|climate|satellite|relief|orthophoto|historical|history|histoire|flag map|locator map of|highlighted|globe scheme|subdivisions?|\bregions?\b|r[ée]gions?\b|states of|borders of (states|provinces|regions|departments|communes)|gemeinden|kommunen|prefectur|\badm\b|overseas territories|maploc|basemap|physical map|topograph|\bflags?\b|\bdrapeaux?\b/i;
@@ -14,7 +14,7 @@ const SUBCAT_REJECT =
 
 const KIND_HINT = {
     leaf: /\b(leaf|leaves|leaflet|needles?|feuille|feuilles|aiguille)\b/i,
-    baby: /\b(baby|babies|juvenile|chick|calf|foal|kitten|puppy|cub|hatchling|nestling|poussin|veau|poulain|chaton|chiot|agneau|chevreau|porcelet|caneton|oison|cygneau|larva|tadpole|fawn|cria)\b/i,
+    baby: /\b(baby|babies|juvenile|chick|chicks|chicken|lamb|lambs|calf|calves|foal|foals|kitten|kittens|puppy|puppies|cub|cubs|hatchling|nestling|poussin d|veau|poulain|chaton|chiot|agneau|chevreau|porcelet|caneton|oison|cygneau|larva|tadpole|fawn|cria|pup|pups)\b/i,
     track: /\b(track|tracks| footprint|empreinte|trace|traces|paw| scat|dropping|pellet|nid|nest|burrow|terrier)\b/i,
     fossil: /\b(fossils?|fossiles?)\b/i,
     shell: /\b(shells?|coquillages?|coquilles?|valve)\b/i,
@@ -26,7 +26,7 @@ const KIND_HINT = {
 
 const KIND_REJECT = {
     leaf: /\b(flag|logo|map|person|portrait|trunk only|bark only|acorn only)\b/i,
-    baby: /\b(flag|logo|map|skeleton|skull|meat|cooked|dish|adult only)\b/i,
+    baby: /\b(flag|logo|map|skeleton|skull|meat|cooked|dish|adult only|nicolas|peinture|tableau|half poussin)\b/i,
     track: /\b(flag|logo|toy|cartoon|portrait|taxidermy)\b/i,
     fossil: /\b(flag|logo|toy|lego|cartoon)\b/i,
     shell: /\b(flag|logo|toy|lego|cartoon)\b/i,
@@ -104,13 +104,13 @@ function isReusableLicense(label) {
         .trim();
     if (!text) return false;
     if (/\b(nc|nd|non commercial|no derivatives|gfdl)\b/.test(text) && !/cc by/.test(text)) return false;
-    if (/\bcc0\b|cc zero|public domain|\bpd\b|domaine public/.test(text)) return true;
+    if (/\bcc0\b|cc zero|public domain|\bpd\b|domaine public|no restrictions/.test(text)) return true;
     if (/cc by sa|cc by-sa|creativecommons attribution share/.test(text)) return true;
     if (/cc by\b|creativecommons attribution(?! share)/.test(text) && !/\bnc\b|\bnd\b/.test(text)) return true;
     return false;
 }
 
-function kindAcceptsTitle(kind, title, { requireHint = false } = {}) {
+function kindAcceptsTitle(kind, title, { requireHint = false, extraNeedles = null } = {}) {
     const clean = normalizeFileTitle(title);
     const file = fileBase(clean);
     if (kind === "flag") return isFlagTitle(clean);
@@ -122,6 +122,10 @@ function kindAcceptsTitle(kind, title, { requireHint = false } = {}) {
     // Une recherche large (nom scientifique seul) doit encore coller au sujet
     // du quiz : une feuille, une trace, un fossile, etc.
     if (requireHint && hint && !hint.test(file)) return false;
+    if (kind === "baby" && extraNeedles && extraNeedles.length) {
+        const blob = file.toLowerCase();
+        if (!extraNeedles.some((needle) => needle && blob.includes(needle))) return false;
+    }
     return true;
 }
 

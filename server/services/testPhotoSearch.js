@@ -50,9 +50,9 @@ function fileFromWikiUrl(url) {
     }
 }
 
-function itemFromPage(page, kind, { requireHint = false, allowAnyLicense = false } = {}) {
+function itemFromPage(page, kind, { requireHint = false, allowAnyLicense = false, extraNeedles = null } = {}) {
     const title = normalizeFileTitle(page?.title);
-    if (!kindAcceptsTitle(kind, title, { requireHint })) return null;
+    if (!kindAcceptsTitle(kind, title, { requireHint, extraNeedles })) return null;
     const info = page?.imageinfo?.[0];
     if (!info) return null;
     const mime = String(info.mime || "");
@@ -170,7 +170,49 @@ async function searchFiles(query, kind, limit, options = {}) {
         return [];
     }
     const titles = (data?.query?.search || []).map((hit) => hit.title).filter(Boolean);
-    return resolveTitles(titles.slice(0, limit), kind, options);
+    if (titles.length) return resolveTitles(titles.slice(0, limit), kind, options);
+    // La recherche Cirrus est parfois saturée : les catégories restent disponibles.
+    return categoryFiles(categoryTitle(query), kind, limit, options);
+}
+
+function babyNeedles(entry) {
+    if (entry.kind !== "baby") return null;
+    const generic = new Set(["baby", "young", "chick", "puppy", "lamb", "calf", "foal", "kitten", "juvenile"]);
+    const words = `${entry.nomCommun} ${entry.nomScientifique} ${entry.imageQuery}`
+        .toLowerCase()
+        .split(/[^a-zàâäéèêëïîôùûüç0-9]+/i)
+        .filter((word) => word.length >= 4 && !generic.has(word));
+    if (entry.nomCommun) words.push(String(entry.nomCommun).toLowerCase());
+    if (entry.imageQuery && !generic.has(String(entry.imageQuery).toLowerCase())) {
+        words.push(String(entry.imageQuery).toLowerCase());
+    }
+    return [...new Set(words)];
+}
+
+function categoryGuesses(entry) {
+    const scientific = entry.nomScientifique;
+    const common = entry.nomCommun;
+    const hint = entry.imageQuery;
+    const guesses = [];
+    if (hint && entry.kind !== "baby") guesses.push(hint, `${hint}s`);
+    if (entry.kind === "baby") {
+        if (hint) guesses.push(`${hint}s`, hint);
+        if (common && hint) guesses.push(`${common} ${hint}`);
+    }
+    if (entry.kind === "leaf" && scientific) {
+        guesses.push(`Leaves of ${scientific}`, `${scientific} leaves`, `Leaves of ${common}`);
+    }
+    if (entry.kind === "cloud") {
+        guesses.push(scientific, `${scientific} clouds`, `${scientific} cloud`);
+    }
+    if (entry.kind === "fossil") guesses.push(scientific, `${scientific} fossils`, common);
+    if (entry.kind === "shell") guesses.push(scientific, `${common} shells`, common);
+    if (entry.kind === "track") guesses.push(hint, `${common} tracks`, `${scientific} tracks`);
+    if (entry.kind === "fruit") guesses.push(common, `${common}s`, scientific);
+    if (entry.kind === "mineral") guesses.push(scientific, common);
+    if (entry.kind === "capital") guesses.push(scientific, `${scientific} skylines`, entry.pays ? `${scientific} ${entry.pays}` : "");
+    if (scientific) guesses.push(scientific);
+    return [...new Set(guesses.map((value) => String(value || "").trim()).filter(Boolean))];
 }
 
 function mergeItems(current, extra, cap) {
@@ -230,7 +272,13 @@ function themedQueries(entry) {
     if (kind === "mineral") return [`${scientific} mineral`, `${scientific} crystal`, `${scientific} gemstone`, scientific];
     if (kind === "fruit") return [`${common} fruit`, `${common} vegetable`, `${common} légume`, common, scientific];
     if (kind === "baby") {
-        return [hint, common ? `${common} animal` : "", scientific ? `${scientific} young` : "", scientific ? `${scientific} baby` : ""];
+        return [
+            hint && scientific ? `${scientific} ${hint}` : "",
+            hint || "",
+            common ? `${common} animal` : "",
+            scientific ? `${scientific} young` : "",
+            scientific ? `${scientific} baby` : ""
+        ];
     }
     if (kind === "leaf") {
         return [
@@ -331,9 +379,19 @@ async function collectSpeciesToday(entry, cap) {
 
 async function collectThemedToday(entry, cap) {
     let items = [];
+    const hintOpts = {
+        requireHint: entry.kind === "baby" || entry.kind === "leaf" || entry.kind === "track",
+        extraNeedles: null
+    };
     for (const query of themedQueries(entry).filter(Boolean)) {
         if (items.length >= cap) break;
-        items = mergeItems(items, await searchFiles(query, entry.kind, 12), cap);
+        items = mergeItems(items, await searchFiles(query, entry.kind, 12, hintOpts), cap);
+    }
+    if (items.length < cap) {
+        for (const guess of categoryGuesses(entry)) {
+            if (items.length >= cap) break;
+            items = mergeItems(items, await categoryFiles(categoryTitle(guess), entry.kind, Math.min(cap, 16), hintOpts), cap);
+        }
     }
     if (items.length < 1) {
         const langs = entry.kind === "capital" ? ["en", "fr"] : ["fr"];
@@ -363,7 +421,7 @@ async function collectWide(entry, existing, cap = TARGET) {
     if (entry.kind === "flag" || entry.kind === "map") return existing.slice(0, 1);
     let items = [...existing];
     const name = entry.nomScientifique;
-    const requireHint = entry.kind !== "species" && entry.kind !== "capital" && entry.kind !== "mineral";
+    const requireHint = false;
 
     if (items.length < cap) {
         const roots = [categoryTitle(name)];
@@ -389,6 +447,7 @@ async function collectWide(entry, existing, cap = TARGET) {
             queries.push(name);
             if (entry.nomCommun) queries.push(entry.nomCommun);
         } else {
+            queries.push(...categoryGuesses(entry));
             queries.push(...themedQueries(entry));
             queries.push(`${name} ${entry.imageQuery || ""}`.trim());
         }

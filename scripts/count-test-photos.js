@@ -17,10 +17,16 @@ function arg(name, fallback = "") {
 
 async function main() {
     const only = arg("--quiz");
+    const from = arg("--from");
     const limit = Number(arg("--limit", "0")) || 0;
     const outFile = arg("--out", path.join("/tmp", "quiquiz-photo-count.json"));
-    const quizzes = loadAllQuizzes().filter((quiz) => !only || quiz.quizId === only);
-    const report = { startedAt: new Date().toISOString(), quizzes: {} };
+    let quizzes = loadAllQuizzes().filter((quiz) => !only || quiz.quizId === only);
+    if (from) {
+        const index = quizzes.findIndex((quiz) => quiz.quizId === from);
+        if (index >= 0) quizzes = quizzes.slice(index);
+    }
+    const report = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, "utf8")) : { startedAt: new Date().toISOString(), quizzes: {} };
+    if (!report.quizzes) report.quizzes = {};
 
     for (const quiz of quizzes) {
         const threshold = readyThreshold(quiz.kind);

@@ -3,7 +3,7 @@
  * nouvel essai après 429, respect de maxlag.
  */
 const USER_AGENT = "QuiQuiz/1.0 (educational species quiz; https://quiquiz.fr)";
-const GAP_MS = Number(process.env.COMMONS_GAP_MS) || 280;
+const GAP_MS = Number(process.env.COMMONS_GAP_MS) || 400;
 
 let lastAt = 0;
 let chain = Promise.resolve();
@@ -54,8 +54,14 @@ async function fetchJson(url, { tries = 4 } = {}) {
                 continue;
             }
             const data = await response.json();
-            if (data?.error?.code === "maxlag") {
-                await sleep(2000 + attempt * 1000);
+            const code = String(data?.error?.code || "");
+            if (code === "maxlag" || code === "cirrussearch-too-busy-error" || /too-busy|ratelimit|maxlag/i.test(code)) {
+                await sleep(2500 + attempt * 1500);
+                continue;
+            }
+            if (data?.error) {
+                lastError = new Error(code || "api");
+                await sleep(800 * (attempt + 1));
                 continue;
             }
             return data;
