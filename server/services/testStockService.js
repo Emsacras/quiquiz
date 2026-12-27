@@ -1,0 +1,566 @@
+/**
+ * Réserve photo des tests et du défi du jour.
+ * Métadonnées sur disque, images récupérées à la demande dans un cache borné.
+ * Clé : quiz + entrée. Une feuille ne sert jamais pour l'arbre.
+ */
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const { config } = require("../config");
+const { fetchAllowlisted } = require("./safeImageFetch");
+const { loadQuizEntries, listQuizIds, readyThreshold, isSingletonKind } = require("./testStockCatalog");
+const { collectEntryPhotos, TARGET } = require("./testPhotoSearch");
+const { normalizeFileTitle, isFlagTitle, kindAcceptsTitle } = require("./testPhotoFilter");
+
+const CACHE_MAX_BYTES = Number(process.env.TEST_STOCK_CACHE_BYTES) || 400 * 1024 * 1024;
+const TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
+const sharp = require("sharp");
+
+const tokens = new Map();
+
+function tokensFile() {
+    return path.join(stockRoot(), "tokens.json");
+}
+
+function loadTokens() {
+    const data = readJson(tokensFile(), {});
+    const now = Date.now();
+    tokens.clear();
+    for (const [key, row] of Object.entries(data || {})) {
+        if (row && row.exp > now) tokens.set(key, row);
+    }
+}
+
+function saveTokens() {
+    const out = {};
+    const now = Date.now();
+    for (const [key, row] of tokens) {
+        if (row.exp > now) out[key] = row;
+    }
+    writeJsonAtomic(tokensFile(), out);
+}
+
+loadTokens();
+
+function runtimeDir() {
+    return config.runtimeDataDir;
+}
+
+function stockRoot() {
+    return path.join(runtimeDir(), "test-stock");
+}
+
+function quizFile(quizId) {
+    return path.join(stockRoot(), "quizzes", `${safeId(quizId)}.json`);
+}
+
+function indexFile() {
+    return path.join(stockRoot(), "index.json");
+}
+
+function cacheRoot() {
+    return path.join(stockRoot(), "cache");
+}
+
+function safeId(value) {
+    return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 80);
+}
+
+function readJson(file, fallback) {
+    try {
+        return JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+        return fallback;
+    }
+}
+
+function writeJsonAtomic(file, data) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(data));
+    fs.renameSync(tmp, file);
+}
+
+function photoIdFor(quizId, entryKey, title) {
+    return crypto.createHash("sha256").update(`${quizId}\n${entryKey}\n${normalizeFileTitle(title)}`).digest("hex").slice(0, 24);
+}
+
+function blacklistTitles() {
+    const data = readJson(path.join(runtimeDir(), "quiz-blacklist.json"), []);
+    const set = new Set();
+    for (const entry of Array.isArray(data) ? data : []) {
+        const title = typeof entry === "string" ? entry : entry?.title;
+        const clean = normalizeFileTitle(title);
+        if (clean) set.add(clean);
+    }
+    return set;
+}
+
+function reportedTitles() {
+    const data = readJson(path.join(runtimeDir(), "quiz-reports.json"), { items: [] });
+    const set = new Set();
+    for (const item of data.items || []) {
+        const clean = normalizeFileTitle(item?.title);
+        if (clean) set.add(clean);
+    }
+    return set;
+}
+
+function readQuizStock(quizId) {
+    const data = readJson(quizFile(quizId), null);
+    if (!data || data.quizId !== quizId || !data.entries || typeof data.entries !== "object") return null;
+    return data;
+}
+
+function usablePhotos(entry, kind, blocked, reported) {
+    const photos = Array.isArray(entry?.photos) ? entry.photos : [];
+    return photos.filter((photo) => {
+        const title = normalizeFileTitle(photo?.title);
+        if (!title || photo.rejected) return false;
+        if (blocked.has(title) || reported.has(title)) return false;
+        if (kind === "map" && isFlagTitle(title)) return false;
+        if (kind === "flag") return isFlagTitle(title) && Boolean(photo.url);
+        if (!kindAcceptsTitle(kind, title)) return false;
+        return Boolean(photo.url || photo.title);
+    });
+}
+
+function drawPool(entry, kind, blocked, reported) {
+    const usable = usablePhotos(entry, kind, blocked, reported);
+    const validated = usable.filter((photo) => photo.validated);
+    if (!isSingletonKind(kind) && validated.length >= 10) return validated;
+    return usable;
+}
+
+function isEntryReady(entry, kind, blocked, reported) {
+    return drawPool(entry, kind, blocked, reported).length >= readyThreshold(kind);
+}
+
+function readyCounts() {
+    const blocked = blacklistTitles();
+    const reported = reportedTitles();
+    const quizzes = {};
+    for (const quizId of listQuizIds()) {
+        const quizMeta = loadQuizEntries(quizId);
+        const stored = readQuizStock(quizId);
+        const kind = quizMeta?.kind || "species";
+        let ready = 0;
+        const total = quizMeta?.entries.length || 0;
+        if (stored) {
+            for (const entry of quizMeta.entries) {
+                if (isEntryReady(stored.entries[entry.entryKey], kind, blocked, reported)) ready += 1;
+            }
+        }
+        quizzes[quizId] = {
+            quizId,
+            kind,
+            total,
+            ready,
+            threshold: readyThreshold(kind),
+            openForTests: ready >= 30,
+            openForDaily: ready >= 10
+        };
+    }
+    return quizzes;
+}
+
+function rebuildIndex() {
+    const quizzes = readyCounts();
+    writeJsonAtomic(indexFile(), { savedAt: Date.now(), quizzes });
+    return quizzes;
+}
+
+function shuffle(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = crypto.randomInt(i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function issueToken(payload) {
+    const token = crypto.randomBytes(18).toString("base64url");
+    tokens.set(token, { ...payload, exp: Date.now() + TOKEN_TTL_MS });
+    if (tokens.size > 8000) {
+        const now = Date.now();
+        for (const [key, value] of tokens) {
+            if (value.exp < now) tokens.delete(key);
+        }
+    }
+    saveTokens();
+    return token;
+}
+
+function readToken(token) {
+    const key = String(token || "");
+    if (!/^[A-Za-z0-9_-]{16,40}$/.test(key)) return null;
+    const row = tokens.get(key);
+    if (!row || row.exp < Date.now()) {
+        tokens.delete(key);
+        return null;
+    }
+    return row;
+}
+
+function findPhoto(quizId, entryKey, photoId) {
+    const stored = readQuizStock(quizId);
+    const entry = stored?.entries?.[entryKey];
+    if (!entry) return null;
+    return (entry.photos || []).find((photo) => photo.id === photoId) || null;
+}
+
+/**
+ * Tire N entrées prêtes, une photo chacune.
+ * Ne renvoie ni le nom ni la réponse.
+ */
+function drawEntries(quizId, count) {
+    const quiz = loadQuizEntries(quizId);
+    if (!quiz) return { ok: false, error: "quiz" };
+    const stored = readQuizStock(quiz.quizId);
+    if (!stored) return { ok: false, error: "stock" };
+    const blocked = blacklistTitles();
+    const reported = reportedTitles();
+    const ready = quiz.entries.filter((entry) => isEntryReady(stored.entries[entry.entryKey], quiz.kind, blocked, reported));
+    const need = Math.max(0, Number(count) || 0);
+    if (ready.length < need) return { ok: false, error: "short", ready: ready.length };
+    const picked = shuffle(ready).slice(0, need);
+    const items = [];
+    for (const entry of picked) {
+        const pool = drawPool(stored.entries[entry.entryKey], quiz.kind, blocked, reported);
+        const photo = shuffle(pool)[0];
+        const token = issueToken({
+            quizId: quiz.quizId,
+            entryKey: entry.entryKey,
+            photoId: photo.id
+        });
+        items.push({
+            quizId: quiz.quizId,
+            entryKey: entry.entryKey,
+            photoId: photo.id,
+            token,
+            imageUrl: `/api/test-images/${token}`
+        });
+    }
+    return { ok: true, items };
+}
+
+function creditForToken(token) {
+    const row = readToken(token);
+    if (!row) return null;
+    if (!row.answered) return null;
+    const photo = findPhoto(row.quizId, row.entryKey, row.photoId);
+    if (!photo) return null;
+    return {
+        artist: photo.artist || "",
+        license: photo.license || "",
+        licenseUrl: photo.licenseUrl || "",
+        commonsPage: photo.commonsPage || ""
+    };
+}
+
+function markAnswered(token, { correct = false } = {}) {
+    const row = readToken(token);
+    if (!row) return { ok: false, error: "token" };
+    row.answered = true;
+    tokens.set(String(token), row);
+    saveTokens();
+    if (correct) validateShownPhoto(row.quizId, row.entryKey, row.photoId);
+    return { ok: true };
+}
+
+function validateShownPhoto(quizId, entryKey, photoId) {
+    const stored = readQuizStock(quizId);
+    const entry = stored?.entries?.[entryKey];
+    if (!entry) return { ok: false, error: "missing" };
+    const photo = (entry.photos || []).find((item) => item.id === photoId);
+    if (!photo) return { ok: false, error: "photo" };
+    photo.validated = true;
+    photo.validatedAt = Date.now();
+    stored.savedAt = Date.now();
+    writeJsonAtomic(quizFile(quizId), stored);
+    rebuildIndex();
+    return { ok: true };
+}
+
+function reportShownPhoto(token, { ip = "", categoryId = "" } = {}) {
+    const row = readToken(token);
+    if (!row) return { ok: false, error: "token" };
+    const photo = findPhoto(row.quizId, row.entryKey, row.photoId);
+    if (!photo) return { ok: false, error: "photo" };
+    const { addReport } = require("./quizPoolService");
+    const reported = addReport({
+        name: `${row.quizId}::${row.entryKey}`,
+        title: photo.title,
+        url: photo.url,
+        categoryId: categoryId || row.quizId,
+        ip
+    });
+    if (!reported.ok) return reported;
+    return { ok: true, duplicate: Boolean(reported.duplicate), title: photo.title, quizId: row.quizId, entryKey: row.entryKey };
+}
+
+function cachePath(photoId) {
+    const id = String(photoId || "");
+    if (!/^[a-f0-9]{16,40}$/.test(id)) return "";
+    return path.join(cacheRoot(), id.slice(0, 2), `${id}.jpg`);
+}
+
+function cacheSizeBytes() {
+    const root = cacheRoot();
+    let total = 0;
+    const walk = (dir) => {
+        let names = [];
+        try {
+            names = fs.readdirSync(dir);
+        } catch {
+            return;
+        }
+        for (const name of names) {
+            const abs = path.join(dir, name);
+            let stat;
+            try {
+                stat = fs.statSync(abs);
+            } catch {
+                continue;
+            }
+            if (stat.isDirectory()) walk(abs);
+            else total += stat.size;
+        }
+    };
+    walk(root);
+    return total;
+}
+
+function evictCacheIfNeeded() {
+    const root = cacheRoot();
+    const files = [];
+    const walk = (dir) => {
+        let names = [];
+        try {
+            names = fs.readdirSync(dir);
+        } catch {
+            return;
+        }
+        for (const name of names) {
+            const abs = path.join(dir, name);
+            let stat;
+            try {
+                stat = fs.statSync(abs);
+            } catch {
+                continue;
+            }
+            if (stat.isDirectory()) walk(abs);
+            else files.push({ abs, size: stat.size, atime: stat.atimeMs || stat.mtimeMs });
+        }
+    };
+    walk(root);
+    let total = files.reduce((sum, file) => sum + file.size, 0);
+    if (total <= CACHE_MAX_BYTES) return total;
+    files.sort((a, b) => a.atime - b.atime);
+    for (const file of files) {
+        if (total <= CACHE_MAX_BYTES) break;
+        try {
+            fs.unlinkSync(file.abs);
+            total -= file.size;
+        } catch {
+            /* ignore */
+        }
+    }
+    return total;
+}
+
+async function reencodeNeutral(buffer, photoId) {
+    const hash = parseInt(String(photoId).slice(0, 8), 16) || 1;
+    const inset = 1 + (hash % 3);
+    const image = sharp(buffer, { failOn: "error", animated: false, pages: 1, limitInputPixels: 16_000_000 }).rotate();
+    const meta = await image.metadata();
+    const width = Number(meta.width) || 0;
+    const height = Number(meta.height) || 0;
+    let pipeline = sharp(buffer, { failOn: "error", animated: false, pages: 1, limitInputPixels: 16_000_000 }).rotate();
+    if (width > 40 && height > 40) {
+        pipeline = pipeline.extract({
+            left: inset,
+            top: inset,
+            width: Math.max(1, width - inset * 2),
+            height: Math.max(1, height - inset * 2)
+        });
+    }
+    const out = await pipeline
+        .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
+        .jpeg({ quality: 82, mozjpeg: false })
+        .toBuffer();
+    return out;
+}
+
+async function servePhoto(token) {
+    const row = readToken(token);
+    if (!row) return { ok: false, status: 404 };
+    const photo = findPhoto(row.quizId, row.entryKey, row.photoId);
+    if (!photo) return { ok: false, status: 404 };
+    const abs = cachePath(photo.id);
+    if (abs && fs.existsSync(abs)) {
+        fs.utimesSync(abs, new Date(), new Date());
+        return { ok: true, buffer: fs.readFileSync(abs), contentType: "image/jpeg" };
+    }
+    const preferThumb = /\.svg(\?|$)/i.test(photo.url || "") || /\.svg(\?|$)/i.test(photo.title || "");
+    const source = preferThumb && photo.thumbUrl ? photo.thumbUrl : photo.url;
+    let fetched;
+    try {
+        fetched = await fetchAllowlisted(source);
+    } catch {
+        if (photo.thumbUrl && photo.thumbUrl !== source) {
+            try {
+                fetched = await fetchAllowlisted(photo.thumbUrl);
+            } catch {
+                return { ok: false, status: 502 };
+            }
+        } else if (photo.url && photo.url !== source) {
+            try {
+                fetched = await fetchAllowlisted(photo.url);
+            } catch {
+                return { ok: false, status: 502 };
+            }
+        } else {
+            return { ok: false, status: 502 };
+        }
+    }
+    let encoded;
+    try {
+        encoded = await reencodeNeutral(fetched.body, photo.id);
+    } catch {
+        return { ok: false, status: 502 };
+    }
+    if (abs) {
+        fs.mkdirSync(path.dirname(abs), { recursive: true });
+        const tmp = `${abs}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, encoded);
+        fs.renameSync(tmp, abs);
+        evictCacheIfNeeded();
+    }
+    return { ok: true, buffer: encoded, contentType: "image/jpeg" };
+}
+
+function photosFromCollect(quizId, entryKey, items, kind) {
+    return (items || []).map((item) => ({
+        id: photoIdFor(quizId, entryKey, item.title),
+        title: normalizeFileTitle(item.title),
+        url: item.url,
+        thumbUrl: item.thumbUrl || item.url,
+        artist: item.artist || "",
+        license: item.license || "",
+        licenseUrl: item.licenseUrl || "",
+        commonsPage: item.commonsPage || "",
+        validated: false,
+        singleton: isSingletonKind(kind)
+    }));
+}
+
+function mergePhotoLists(previous, incoming) {
+    const byTitle = new Map();
+    for (const photo of previous || []) {
+        if (photo?.title) byTitle.set(normalizeFileTitle(photo.title), photo);
+    }
+    for (const photo of incoming || []) {
+        const title = normalizeFileTitle(photo.title);
+        const old = byTitle.get(title);
+        if (old) {
+            byTitle.set(title, { ...photo, validated: Boolean(old.validated), validatedAt: old.validatedAt || 0, rejected: Boolean(old.rejected) });
+        } else {
+            byTitle.set(title, photo);
+        }
+    }
+    return [...byTitle.values()];
+}
+
+async function buildQuizStock(quizId, { extend = true } = {}) {
+    const quiz = loadQuizEntries(quizId);
+    if (!quiz) throw new Error(`quiz ${quizId}`);
+    const previous = readQuizStock(quiz.quizId) || { quizId: quiz.quizId, kind: quiz.kind, entries: {} };
+    const next = {
+        quizId: quiz.quizId,
+        kind: quiz.kind,
+        savedAt: Date.now(),
+        entries: { ...previous.entries }
+    };
+    const blocked = blacklistTitles();
+    for (const entry of quiz.entries) {
+        const current = next.entries[entry.entryKey];
+        const usable = usablePhotos(current, quiz.kind, blocked, reportedTitles());
+        if (extend && usable.length >= Math.max(readyThreshold(quiz.kind), isSingletonKind(quiz.kind) ? 1 : TARGET)) {
+            continue;
+        }
+        const collected = await collectEntryPhotos(entry, { wide: true, cap: isSingletonKind(quiz.kind) ? 1 : TARGET });
+        const incoming = photosFromCollect(quiz.quizId, entry.entryKey, collected.wide, quiz.kind);
+        next.entries[entry.entryKey] = {
+            entryKey: entry.entryKey,
+            photos: mergePhotoLists(current?.photos || [], incoming)
+        };
+        next.savedAt = Date.now();
+        writeJsonAtomic(quizFile(quiz.quizId), next);
+    }
+    writeJsonAtomic(quizFile(quiz.quizId), next);
+    rebuildIndex();
+    return next;
+}
+
+async function buildAllStocks({ quizId = "", extend = true } = {}) {
+    fs.mkdirSync(path.join(stockRoot(), "quizzes"), { recursive: true });
+    const ids = quizId ? [quizId] : listQuizIds();
+    for (const id of ids) {
+        await buildQuizStock(id, { extend });
+    }
+    return rebuildIndex();
+}
+
+function stockDiskEstimate() {
+    const meta = (() => {
+        let total = 0;
+        const root = path.join(stockRoot(), "quizzes");
+        try {
+            for (const name of fs.readdirSync(root)) {
+                total += fs.statSync(path.join(root, name)).size;
+            }
+        } catch {
+            /* empty */
+        }
+        try {
+            total += fs.statSync(indexFile()).size;
+        } catch {
+            /* empty */
+        }
+        return total;
+    })();
+    return {
+        metadataBytes: meta,
+        cacheBytes: cacheSizeBytes(),
+        cacheCapBytes: CACHE_MAX_BYTES,
+        expectedMaxBytes: meta + CACHE_MAX_BYTES
+    };
+}
+
+module.exports = {
+    CACHE_MAX_BYTES,
+    readyCounts,
+    rebuildIndex,
+    drawEntries,
+    creditForToken,
+    markAnswered,
+    validateShownPhoto,
+    reportShownPhoto,
+    servePhoto,
+    readToken,
+    buildQuizStock,
+    buildAllStocks,
+    stockDiskEstimate,
+    readQuizStock,
+    isEntryReady,
+    drawPool,
+    usablePhotos,
+    photoIdFor
+};

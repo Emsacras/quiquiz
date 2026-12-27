@@ -41,6 +41,20 @@ Profil joueur : bouton en haut à droite → Steam et/ou Google ; scores, badges
 3. `npm install --omit=dev && npm start` (ou systemd, voir `deploy/quiquiz.service`)
 4. Nginx : fichier d’exemple `deploy/nginx-quiquiz.fr.conf` + certbot TLS
 
+## Réserve photo des tests
+
+Les tests et le défi du jour tirent leurs images dans `data-runtime/test-stock/`. Rien n'est montré aux joueurs tant que les étapes suivantes n'ouvrent pas ces modes.
+
+```bash
+npm run test-stock
+```
+
+La commande parcourt les 20 quiz, cherche au moins 10 photos réutilisables par entrée (drapeaux et contours : une image), et écrit un fichier par quiz. Relancer la commande étend la réserve. Un arrêt laisse les quiz déjà écrits utilisables. `--quiz reptiles-france` limite à un quiz, `--refresh` reconstruit même les entrées déjà pleines.
+
+Les fichiers image ne sont pas tous stockés : le serveur récupère la photo à l'affichage, la ré-encode sans métadonnée, et garde un cache d'au plus 400 Mo. Les métadonnées (titre, crédit, licence) restent à côté, hors des URL.
+
+Mise en production, après accord et déploiement du code : sur le VPS, `npm run test-stock` dans le dossier de l'application, puis vérifier `GET /api/test-stock/ready`. Ne pas lancer cette commande depuis un autre environnement vers le serveur.
+
 ## Admin
 
 Compte Steam autorisé via `ADMIN_STEAM_IDS` (défaut : `76561198269405845`).  

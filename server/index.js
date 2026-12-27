@@ -22,6 +22,8 @@ const { steamIdOf } = require("./services/userStore");
 fs.mkdirSync(config.runtimeDataDir, { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "quiz-pools"), { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "quiz-images"), { recursive: true });
+fs.mkdirSync(path.join(config.runtimeDataDir, "test-stock", "quizzes"), { recursive: true });
+fs.mkdirSync(path.join(config.runtimeDataDir, "test-stock", "cache"), { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "users"), { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "daily"), { recursive: true });
 

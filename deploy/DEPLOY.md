@@ -90,6 +90,17 @@ Les salles de duel sont **en mémoire** (un seul process). Pas de multi-instance
 
 Les images validées vivent dans `data-runtime/`. Persiste ce dossier (backup) ; ne le mets pas dans git.
 
+## 8b. Réserve photo des tests
+
+Après le déploiement du code de cette étape, et seulement avec l'accord de mise en ligne :
+
+```bash
+cd /var/www/quiquiz
+npm run test-stock
+```
+
+La réserve est dans `data-runtime/test-stock/` (métadonnées + cache d'images plafonné à 400 Mo). Inclus ce dossier dans la sauvegarde. Une exécution interrompue se reprend avec la même commande : les quiz déjà écrits restent en place.
+
 ## 9. SEO (sitemap / liste quiz)
 
 Après ajout ou retrait d’un quiz dans `public/data/catalog.json` :

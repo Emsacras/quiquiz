@@ -1,0 +1,226 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import express from "express";
+import sharp from "sharp";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+
+const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "quiquiz-stock-"));
+process.env.RUNTIME_DATA_DIR = runtime;
+process.env.SESSION_SECRET = "test-only-session-secret";
+process.env.NODE_ENV = "test";
+
+const {
+  isPhotoTitle,
+  isMapTitle,
+  isFlagTitle,
+  isReusableLicense,
+  kindAcceptsTitle
+} = require("../services/testPhotoFilter");
+const { loadQuizEntries, entryKey, readyThreshold } = require("../services/testStockCatalog");
+const {
+  drawEntries,
+  markAnswered,
+  creditForToken,
+  servePhoto,
+  reportShownPhoto,
+  readyCounts,
+  photoIdFor,
+  readQuizStock
+} = require("../services/testStockService");
+const { createQuizRoutes } = require("../routes/quizRoutes");
+
+function writeStock(quizId, kind, entries) {
+  const dir = path.join(runtime, "test-stock", "quizzes");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, `${quizId}.json`),
+    JSON.stringify({ quizId, kind, savedAt: Date.now(), entries })
+  );
+}
+
+function photos(quizId, entryKey, count, { validated = 0, prefix = "Photo" } = {}) {
+  return Array.from({ length: count }, (_, index) => {
+    const title = `File:${prefix} ${index + 1}.jpg`;
+    return {
+      id: photoIdFor(quizId, entryKey, title),
+      title,
+      url: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Example.jpg",
+      thumbUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Example.jpg",
+      artist: "Auteur",
+      license: "CC BY-SA 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      commonsPage: "https://commons.wikimedia.org/wiki/File:Example.jpg",
+      validated: index < validated
+    };
+  });
+}
+
+test("écarte cartes, drapeaux, logos, dessins et peintures", () => {
+  assert.equal(isPhotoTitle("File:France location map.svg"), false);
+  assert.equal(isPhotoTitle("File:Flag of France.svg"), false);
+  assert.equal(isPhotoTitle("File:Logo entreprise.png"), false);
+  assert.equal(isPhotoTitle("File:Bird drawing.jpg"), false);
+  assert.equal(isPhotoTitle("File:Robin painting.jpg"), false);
+  assert.equal(isPhotoTitle("File:Erithacus rubecula 01.jpg"), true);
+  assert.equal(isFlagTitle("File:Flag of France.svg"), true);
+  assert.equal(isMapTitle("File:Flag of France.svg"), false);
+  assert.equal(kindAcceptsTitle("map", "File:Flag of France.svg"), false);
+  assert.equal(kindAcceptsTitle("map", "File:France blank map.svg"), true);
+});
+
+test("n'accepte que les licences réutilisables avec crédit", () => {
+  assert.equal(isReusableLicense("CC0"), true);
+  assert.equal(isReusableLicense("CC BY 4.0"), true);
+  assert.equal(isReusableLicense("CC BY-SA 3.0"), true);
+  assert.equal(isReusableLicense("Public domain"), true);
+  assert.equal(isReusableLicense("CC BY-NC 4.0"), false);
+  assert.equal(isReusableLicense("GFDL"), false);
+  assert.equal(isReusableLicense(""), false);
+});
+
+test("range les photos par quiz et par entrée, ids de capitales compris", () => {
+  const leaves = loadQuizEntries("feuilles-arbres");
+  const trees = loadQuizEntries("arbres-france");
+  const leaf = leaves.entries.find((entry) => entry.nomScientifique === "Quercus robur");
+  const tree = trees.entries.find((entry) => entry.nomScientifique === "Quercus robur");
+  assert.ok(leaf && tree);
+  assert.notEqual(`${leaves.quizId}:${leaf.entryKey}`, `${trees.quizId}:${tree.entryKey}`);
+  assert.notEqual(photoIdFor(leaves.quizId, leaf.entryKey, "File:Oak.jpg"), photoIdFor(trees.quizId, tree.entryKey, "File:Oak.jpg"));
+
+  const capitals = loadQuizEntries("capitales-monde");
+  const keys = new Set(capitals.entries.map((entry) => entry.entryKey));
+  assert.equal(keys.size, capitals.entries.length);
+  assert.equal(capitals.entries[0].entryKey, entryKey(capitals.entries[0].groupId, capitals.entries[0].questionId, 0));
+  assert.equal(readyThreshold("flag"), 1);
+  assert.equal(readyThreshold("map"), 1);
+  assert.equal(readyThreshold("species"), 10);
+});
+
+test("ne tire pas une entrée sous le seuil, puis seulement les photos validées", () => {
+  const quiz = loadQuizEntries("reptiles-france");
+  const short = quiz.entries[0];
+  const full = quiz.entries[1];
+  const validated = quiz.entries[2];
+  writeStock("reptiles-france", "species", {
+    [short.entryKey]: { entryKey: short.entryKey, photos: photos("reptiles-france", short.entryKey, 4) },
+    [full.entryKey]: { entryKey: full.entryKey, photos: photos("reptiles-france", full.entryKey, 10) },
+    [validated.entryKey]: {
+      entryKey: validated.entryKey,
+      photos: photos("reptiles-france", validated.entryKey, 12, { validated: 10, prefix: "Valid" })
+    }
+  });
+
+  const counts = readyCounts();
+  assert.equal(counts["reptiles-france"].ready, 2);
+  assert.equal(counts["reptiles-france"].openForTests, false);
+
+  const drawn = drawEntries("reptiles-france", 2);
+  assert.equal(drawn.ok, true);
+  const keys = drawn.items.map((item) => item.entryKey).sort();
+  assert.deepEqual(keys, [full.entryKey, validated.entryKey].sort());
+  for (const item of drawn.items) {
+    assert.match(item.imageUrl, /^\/api\/test-images\/[A-Za-z0-9_-]+$/);
+    assert.equal(item.imageUrl.includes("reptile"), false);
+    assert.equal(JSON.stringify(item).includes(full.nomScientifique), false);
+  }
+
+  const validatedDraw = drawn.items.find((item) => item.entryKey === validated.entryKey);
+  const stored = readQuizStock("reptiles-france").entries[validated.entryKey].photos;
+  const chosen = stored.find((photo) => photo.id === validatedDraw.photoId);
+  assert.equal(chosen.validated, true);
+});
+
+test("une bonne réponse valide la photo, le crédit attend la réponse", async () => {
+  const quiz = loadQuizEntries("nuages");
+  const entry = quiz.entries[0];
+  writeStock("nuages", "cloud", {
+    [entry.entryKey]: { entryKey: entry.entryKey, photos: photos("nuages", entry.entryKey, 10, { prefix: "Cloud" }) }
+  });
+  const drawn = drawEntries("nuages", 1);
+  assert.equal(drawn.ok, true);
+  const token = drawn.items[0].token;
+  assert.equal(creditForToken(token), null);
+  markAnswered(token, { correct: true });
+  const credit = creditForToken(token);
+  assert.equal(credit.license, "CC BY-SA 4.0");
+  assert.equal(credit.artist, "Auteur");
+  const stored = readQuizStock("nuages").entries[entry.entryKey].photos.find((photo) => photo.id === drawn.items[0].photoId);
+  assert.equal(stored.validated, true);
+});
+
+test("sert une image neutre depuis le cache, sans nom dans les en-têtes", async () => {
+  const quiz = loadQuizEntries("nuages");
+  const entry = quiz.entries[0];
+  const list = photos("nuages", entry.entryKey, 10, { prefix: "CloudServe" });
+  writeStock("nuages", "cloud", {
+    [entry.entryKey]: { entryKey: entry.entryKey, photos: list }
+  });
+  const drawn = drawEntries("nuages", 1);
+  const photo = list.find((item) => item.id === drawn.items[0].photoId);
+  const jpeg = await sharp({
+    create: { width: 80, height: 60, channels: 3, background: { r: 20, g: 40, b: 80 } }
+  })
+    .jpeg()
+    .toBuffer();
+  const cacheDir = path.join(runtime, "test-stock", "cache", photo.id.slice(0, 2));
+  fs.mkdirSync(cacheDir, { recursive: true });
+  fs.writeFileSync(path.join(cacheDir, `${photo.id}.jpg`), jpeg);
+
+  const app = express();
+  app.use("/api", createQuizRoutes());
+  const server = await new Promise((resolve) => {
+    const httpServer = http.createServer(app);
+    httpServer.listen(0, "127.0.0.1", () => resolve(httpServer));
+  });
+  const { port } = server.address();
+  const response = await fetch(`http://127.0.0.1:${port}${drawn.items[0].imageUrl}`);
+  const body = Buffer.from(await response.arrayBuffer());
+  const headers = Object.fromEntries(response.headers.entries());
+  await new Promise((resolve) => server.close(resolve));
+
+  assert.equal(response.status, 200);
+  assert.equal(headers["content-type"], "image/jpeg");
+  assert.equal(headers["cache-control"], "no-store");
+  assert.equal(headers["content-disposition"], "inline");
+  const blob = `${JSON.stringify(headers)} ${drawn.items[0].imageUrl}`.toLowerCase();
+  assert.equal(blob.includes(entry.nomScientifique.toLowerCase()), false);
+  assert.equal(blob.includes(entry.nomCommun.toLowerCase()), false);
+  const meta = await sharp(body).metadata();
+  assert.equal(meta.format, "jpeg");
+  const served = await servePhoto(drawn.items[0].token);
+  assert.equal(served.ok, true);
+});
+
+test("une photo signalée suit la modération et sort du tirage", () => {
+  const quiz = loadQuizEntries("champignons-france");
+  const entry = quiz.entries[0];
+  writeStock("champignons-france", "species", {
+    [entry.entryKey]: { entryKey: entry.entryKey, photos: photos("champignons-france", entry.entryKey, 10, { prefix: "Mushroom" }) }
+  });
+  const drawn = drawEntries("champignons-france", 1);
+  assert.equal(drawn.ok, true);
+  const reported = reportShownPhoto(drawn.items[0].token, { ip: "test" });
+  assert.equal(reported.ok, true);
+  const reports = JSON.parse(fs.readFileSync(path.join(runtime, "quiz-reports.json"), "utf8"));
+  assert.equal(reports.items[0].title, reported.title);
+  assert.equal(readyCounts()["champignons-france"].ready, 0);
+});
+
+test("un fichier de quiz déjà écrit reste lisible si l'index manque", () => {
+  const quiz = loadQuizEntries("fossiles");
+  const entry = quiz.entries[0];
+  writeStock("fossiles", "fossil", {
+    [entry.entryKey]: { entryKey: entry.entryKey, photos: photos("fossiles", entry.entryKey, 10, { prefix: "Fossil" }) }
+  });
+  const index = path.join(runtime, "test-stock", "index.json");
+  if (fs.existsSync(index)) fs.unlinkSync(index);
+  const counts = readyCounts();
+  assert.equal(counts.fossiles.ready, 1);
+  assert.equal(readQuizStock("fossiles").entries[entry.entryKey].photos.length, 10);
+});
