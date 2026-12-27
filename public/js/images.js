@@ -85,11 +85,11 @@ function resolveMediaKind(explicit) {
   return "species";
 }
 
-function poolKey(scientificName, kind = "species") {
+function poolKey(scientificName, kind = "species", commonsOnly = false) {
   const name = String(scientificName || "").trim();
   // flag3: source flagcdn (plus de search / Commons photos).
   if (kind === "flag") return `flag3:${name}`;
-  if (kind === "map") return `map:${name}`;
+  if (kind === "map") return commonsOnly ? `map-commons:${name}` : `map:${name}`;
   if (kind === "safe") return `safe:${name}`;
   if (kind === "capital") return `capital:${name}`;
   if (kind === "mineral") return `mineral:${name}`;
@@ -151,6 +151,22 @@ function rememberItems(items) {
       commonsPage: item.commonsPage || prev.commonsPage || "",
     });
   }
+}
+
+/** Commons renvoie parfois les vignettes SVG sur thumb.wikimedia.org, que le navigateur ne charge pas. */
+export function browserImageUrl(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw, "https://quiquiz.invalid");
+    if (parsed.hostname === "thumb.wikimedia.org") {
+      parsed.hostname = "upload.wikimedia.org";
+      return parsed.toString();
+    }
+  } catch {
+    /* garder l'adresse d'origine */
+  }
+  return raw;
 }
 
 function commonsTitleFromUrl(url) {
@@ -262,6 +278,7 @@ export function invalidateSpeciesImages(scientificName) {
     "track",
   ]) {
     memoryPools.delete(poolKey(name, kind));
+    if (kind === "map") memoryPools.delete(poolKey(name, kind, true));
   }
 }
 
@@ -873,7 +890,7 @@ async function resolveFileItems(fileTitles, { requireMapTitle = false } = {}) {
       const isSvg = /svg/i.test(info.mime || "") || /\.svg(\?|$)/i.test(info.url || "");
       const originalOk = isHttps(info.url) && /\.(jpe?g|png)(\?|$)/i.test(info.url);
       const tooHeavy = typeof info.size === "number" && info.size > 2_500_000;
-      const chosen = isSvg || !originalOk || tooHeavy ? info.thumburl || info.url : info.url;
+      const chosen = browserImageUrl(isSvg || !originalOk || tooHeavy ? info.thumburl || info.url : info.url);
       if (!isHttps(chosen) || !page.title) continue;
       items.push({ title: page.title, url: chosen, ...creditFromExtmetadata(info.extmetadata, page.title) });
     }
@@ -904,9 +921,21 @@ function normalizeIso2(value) {
   return /^[a-z]{2}$/.test(iso) ? iso : "";
 }
 
-function isFlagPoolTitle(title) {
+export function isFlagPoolTitle(title) {
   const clean = normalizeFileTitle(title);
   return /^Flag:[a-z]{2}$/i.test(clean) || /^File:Flag of /i.test(clean);
+}
+
+export function isFlagPoolItem(item) {
+  if (!item) return false;
+  if (isFlagPoolTitle(item.title)) return true;
+  const blob = `${item.url || ""} ${item.sourceUrl || ""}`;
+  return /flagcdn\.com/i.test(blob) || /\/api\/flag\//i.test(blob);
+}
+
+/** Les contours ignorent les drapeaux déjà validés sous le même nom de pays. */
+export function outlineItemsFromPool(items) {
+  return (items || []).filter((item) => item && !isFlagPoolItem(item));
 }
 
 export function flagCdnUrl(iso2, width = 1280) {
@@ -1331,7 +1360,8 @@ function enqueueSpecies(scientificName, options = {}) {
   const commonsFile = String(options.commonsFile || "").trim();
   const imageQuery = String(options.imageQuery || "").trim();
   const iso2 = normalizeIso2(options.iso2);
-  const key = poolKey(name, kind);
+  const commonsOnly = kind === "map" && Boolean(options.commonsOnly);
+  const key = poolKey(name, kind, commonsOnly);
   if (!name) return Promise.resolve({ urls: [], source: "none" });
   const remembered = memoryPools.get(key);
   if (remembered?.urls?.length) {
@@ -1365,6 +1395,7 @@ function enqueueSpecies(scientificName, options = {}) {
       commonsFile,
       imageQuery,
       iso2,
+      commonsOnly,
       resolve,
       reject,
     });
@@ -1445,13 +1476,18 @@ async function runSpeciesJob(job) {
     result = await fetchTrackImages(job.name, job.commonName, job.imageQuery);
   } else if (job.kind === "map") {
     await ensureBlockedTitles();
-    if (servedFromQuizApi()) {
+    if (!job.commonsOnly && servedFromQuizApi()) {
       try {
         const pooled = await fetchServerPool(job.name, { validatedOnly: true });
-        if (pooled.urls.length) {
-          memoryPools.set(job.key, pooled);
-          job.resolve(pooled);
-          return;
+        // Le bassin validé est rangé par nom : « France » mélange drapeau et contour.
+        const outlines = outlineItemsFromPool(pooled.items);
+        if (outlines.length) {
+          const only = applyRejections({ urls: [], items: outlines, source: "pool" });
+          if (only.urls.length) {
+            memoryPools.set(job.key, only);
+            job.resolve(only);
+            return;
+          }
         }
       } catch {
         /* repli contours Commons */
