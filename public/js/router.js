@@ -1,5 +1,5 @@
 /**
- * Hash router minimal : #/, #/quiz/:id, #/quiz/:id/levels, #/ref/:id, #/fiche/:id/:name, #/revise/:id, #/duel, #/duel/:code
+ * Hash router : accueil, catégories, mélanges, carnet, classement, quiz, duel, compte.
  */
 
 function encodeName(name) {
@@ -21,6 +21,15 @@ export function parseHash(hash = location.hash) {
   const parts = path.split("/").filter(Boolean);
   if (!parts.length) return { name: "home" };
   if (parts[0] === "profil" || parts[0] === "profile") return { name: "profil" };
+  if (parts[0] === "carnet") return { name: "carnet" };
+  if (parts[0] === "classement") return { name: "classement" };
+  if (parts[0] === "grand-melange") return { name: "grand-melange" };
+  if (parts[0] === "categorie" && parts[1]) {
+    return { name: "categorie", categoryId: decodeName(parts[1]) };
+  }
+  if (parts[0] === "melange" && parts[1]) {
+    return { name: "melange", mixId: decodeName(parts[1]) };
+  }
   if (parts[0] === "duel" && parts[1]) {
     return { name: "duel", code: String(parts[1]).toUpperCase() };
   }
@@ -43,24 +52,39 @@ export function parseHash(hash = location.hash) {
   return { name: "home" };
 }
 
-export function setHashRoute(route) {
-  let next = "#/";
-  if (!route || route.name === "home") next = "#/";
-  else if (route.name === "profil") next = "#profil";
-  else if (route.name === "duel") {
-    next = route.code ? `#/duel/${encodeURIComponent(route.code)}` : "#/duel";
-  } else if (route.name === "levels" || route.name === "quiz-entry") {
-    next = route.name === "levels" ? `#/quiz/${route.categoryId}/levels` : `#/quiz/${route.categoryId}`;
-  } else if (route.name === "reference") next = `#/ref/${route.categoryId}`;
-  else if (route.name === "fiche") {
-    next = `#/fiche/${route.categoryId}/${encodeName(route.scientificName)}`;
-  } else if (route.name === "revise") next = `#/revise/${route.categoryId}`;
+export function routeToHash(route) {
+  if (!route || route.name === "home") return "#/";
+  if (route.name === "profil") return "#profil";
+  if (route.name === "carnet") return "#/carnet";
+  if (route.name === "classement") return "#/classement";
+  if (route.name === "grand-melange") return "#/grand-melange";
+  if (route.name === "categorie") return `#/categorie/${encodeURIComponent(route.categoryId || "")}`;
+  if (route.name === "melange") return `#/melange/${encodeURIComponent(route.mixId || "")}`;
+  if (route.name === "duel") {
+    return route.code ? `#/duel/${encodeURIComponent(route.code)}` : "#/duel";
+  }
+  if (route.name === "levels" || route.name === "quiz-entry") {
+    return route.name === "levels" ? `#/quiz/${route.categoryId}/levels` : `#/quiz/${route.categoryId}`;
+  }
+  if (route.name === "reference") return `#/ref/${route.categoryId}`;
+  if (route.name === "fiche") {
+    return `#/fiche/${route.categoryId}/${encodeName(route.scientificName)}`;
+  }
+  if (route.name === "revise") return `#/revise/${route.categoryId}`;
+  return "#/";
+}
+
+export function setHashRoute(route, { replace = false } = {}) {
+  const next = routeToHash(route);
   // Conserve ?auth=… tant qu’on reste sur le profil.
   if (route?.name === "profil" && /\?auth=/.test(location.hash)) return;
   if (location.hash === next) return;
-  history.replaceState(null, "", next);
+  if (replace) history.replaceState(null, "", next);
+  else history.pushState(null, "", next);
 }
 
 export function onHashChange(handler) {
-  window.addEventListener("hashchange", () => handler(parseHash()));
+  const notify = () => handler(parseHash());
+  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notify);
 }

@@ -43,7 +43,7 @@ export function startOnboarding(hooks = {}) {
     },
     {
       pose: "assets/mascot/point-left.png",
-      text: "Choisis un thème à gauche, ou une région. Ensuite tu picks un mode et un niveau.",
+      text: "Sur S’entraîner : le défi du jour, une catégorie, puis un quiz. En bas, Mon carnet et Classement. Mon compte est en haut à droite.",
     },
     {
       pose: "assets/mascot/investigator.png",

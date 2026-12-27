@@ -17,6 +17,8 @@ const PRECACHE = [
   "/js/profile.js",
   "/js/duel.js",
   "/js/router.js",
+  "/js/catalog-nav.js",
+  "/js/validation.js",
   "/assets/favicon.png",
   "/assets/placeholder.svg",
   "/assets/mascot/cui-cui.png",

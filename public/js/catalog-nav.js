@@ -254,3 +254,76 @@ export function parseRegionSessionId(categoryId) {
   if (!value.startsWith("region-")) return "";
   return value.slice("region-".length);
 }
+
+/**
+ * Mélanges dont l’identifiant de session (et donc les records) doit rester stable
+ * même si le dossier a disparu de l’arbre, ou si sa composition a changé.
+ * `plantes` reste le mélange des 4 quiz de plantes : l’id catalogue `plantes`
+ * ouvre toujours le quiz Plantes de France.
+ */
+export const LEGACY_MIXES = {
+  biologie: {
+    id: "biologie",
+    nom: "Biologie",
+    description: "Animaux, plantes, champignons et coquillages.",
+    leafIds: [
+      "oiseaux-france",
+      "oiseaux-royaume-uni",
+      "reptiles",
+      "poissons",
+      "insectes",
+      "mammiferes",
+      "bebes-animaux",
+      "traces-animaux",
+      "plantes-france",
+      "arbres",
+      "fruits-legumes",
+      "feuilles-arbres",
+      "champignons",
+      "coquillages",
+    ],
+  },
+  oiseaux: {
+    id: "oiseaux",
+    nom: "Oiseaux",
+    description: "Oiseaux de France et du Royaume-Uni.",
+    leafIds: ["oiseaux-france", "oiseaux-royaume-uni"],
+  },
+  plantes: {
+    id: "plantes",
+    nom: "Plantes",
+    description: "Plantes, arbres, feuilles, fruits et légumes.",
+    leafIds: ["plantes-france", "arbres", "fruits-legumes", "feuilles-arbres"],
+  },
+};
+
+/** Mélanges proposés par « Grand mélange », dans cet ordre. */
+export const GRAND_MIX_IDS = ["biologie", "region-france", "region-monde"];
+
+export function leavesForLegacyMix(domains, mixId) {
+  const mix = LEGACY_MIXES[mixId];
+  if (!mix) return [];
+  const byId = new Map(collectAllLeaves(domains).map((leaf) => [leaf.id, leaf]));
+  return mix.leafIds.map((id) => byId.get(id)).filter(Boolean);
+}
+
+export function findCategoryForLeaf(domains, leafId) {
+  const id = String(leafId || "");
+  if (!id) return null;
+  for (const domain of asArray(domains)) {
+    const leaves = collectLeaves(domain);
+    if (leaves.some((leaf) => leaf.id === id || gameIdFromLeaf(leaf) === id)) return domain;
+  }
+  return null;
+}
+
+function gameIdFromLeaf(leaf) {
+  return String(leaf?.fichier || "")
+    .replace(/^data\//, "")
+    .replace(/\.json$/i, "");
+}
+
+export function categoryQuizCountLabel(count) {
+  const n = Math.max(0, Number(count) || 0);
+  return n <= 1 ? `${n} quiz` : `${n} quiz`;
+}

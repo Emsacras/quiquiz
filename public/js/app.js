@@ -17,7 +17,7 @@ import {
   setOutlineMaps,
   setSafeFish,
 } from "./images.js";
-import { getBest, recordScore } from "./scores.js";
+import { getBest, listBests, recordScore } from "./scores.js";
 import {
   descriptionModeText,
   needsCountryDescriptions,
@@ -48,19 +48,20 @@ import {
 } from "./progress.js";
 import { onHashChange, parseHash, setHashRoute } from "./router.js";
 import {
+  GRAND_MIX_IDS,
+  LEGACY_MIXES,
   collectLeaves,
+  findCategoryForLeaf,
   findNodeById,
-  findNodeByPath,
   flattenCatalogLeaves,
   isFolder,
-  isLeaf,
   leafDisplayLabel,
+  leavesForLegacyMix,
   leavesForRegion,
   listRegions,
   normalizeCatalog,
   parseRegionSessionId,
   playableLeaves,
-  regionSessionId,
 } from "./catalog-nav.js";
 import {
   authFlashFromLocation,
@@ -243,38 +244,83 @@ function showBadgeToasts(badges) {
   });
 }
 
+let applyingRoute = false;
+
+function writeRoute(route) {
+  setHashRoute(route, { replace: applyingRoute });
+}
+
+function quizRouteId(category = state.category) {
+  if (!category?.id) return "";
+  if (category._merged) return category.id;
+  const leaf = flattenCatalogLeaves(state.catalog || { domains: [] }).find((entry) => {
+    const fromFile = String(entry.fichier || "")
+      .replace(/^data\//, "")
+      .replace(/\.json$/i, "");
+    return entry.id === category.id || fromFile === category.id;
+  });
+  return leaf
+    ? String(leaf.fichier || "")
+        .replace(/^data\//, "")
+        .replace(/\.json$/i, "") || leaf.id
+    : category.id;
+}
+
 function syncRouteFromScreen() {
   if (screen === "profil") {
-    setHashRoute({ name: "profil" });
+    writeRoute({ name: "profil" });
+    return;
+  }
+  if (screen === "carnet") {
+    writeRoute({ name: "carnet" });
+    return;
+  }
+  if (screen === "classement") {
+    writeRoute({ name: "classement" });
+    return;
+  }
+  if (screen === "grand-melange") {
+    writeRoute({ name: "grand-melange" });
+    return;
+  }
+  if (screen === "categorie") {
+    writeRoute({ name: "categorie", categoryId: state.nav.categoryId });
     return;
   }
   if (screen === "duel") {
     const ui = getDuelUi();
-    setHashRoute({ name: "duel", code: ui.code || undefined });
+    writeRoute({ name: "duel", code: ui.code || undefined });
     return;
   }
-  if (!state.category) {
-    setHashRoute({ name: "home" });
+  if (screen === "home" || !state.category) {
+    writeRoute({ name: "home" });
     return;
+  }
+  const routeId = quizRouteId();
+  if (state.category._merged) {
+    if (screen === "levels" || screen === "preparing" || screen === "quiz" || screen === "results") {
+      writeRoute({ name: "melange", mixId: routeId });
+      return;
+    }
   }
   if (screen === "levels" || screen === "preparing" || screen === "quiz" || screen === "results") {
-    setHashRoute({ name: "levels", categoryId: state.category.id });
+    writeRoute({ name: "levels", categoryId: routeId });
     return;
   }
   if (screen === "reference") {
-    setHashRoute({ name: "reference", categoryId: state.category.id });
+    writeRoute({ name: "reference", categoryId: routeId });
     return;
   }
   if (screen === "fiche" && state.fiche) {
-    setHashRoute({
+    writeRoute({
       name: "fiche",
-      categoryId: state.category.id,
+      categoryId: routeId,
       scientificName: state.fiche.nom_scientifique,
     });
     return;
   }
   if (screen === "revise") {
-    setHashRoute({ name: "revise", categoryId: state.category.id });
+    writeRoute({ name: "revise", categoryId: routeId });
   }
 }
 
@@ -390,39 +436,49 @@ async function openMergedLeaves(sessionId, sessionLabel, leaves, description = "
   }
 }
 
-async function ensureCategoryById(categoryId) {
-  if (!categoryId) return null;
-  const resolvedId = CATALOG_ID_ALIASES[categoryId] || categoryId;
-  let category = state.categories.find(
-    (item) => item.id === categoryId || item.id === resolvedId
-  );
-  if (category) return category;
+async function buildMixById(mixId) {
+  const id = String(mixId || "").trim();
+  if (!id) return null;
+  const existing = state.categories.find((item) => item.id === id && item._merged);
+  if (existing) return existing;
 
-  const regionId = parseRegionSessionId(categoryId);
+  const regionId = parseRegionSessionId(id);
   if (regionId) {
     const leaves = leavesForRegion(catalogDomains(), regionId);
     const meta = listRegions(catalogDomains()).find((item) => item.id === regionId);
-    const merged = await buildMergedCategory(
-      categoryId,
-      meta?.nom || regionId,
-      leaves,
-      meta?.description || ""
-    );
-    if (merged?._merged) return rememberCategory(merged);
+    const merged = await buildMergedCategory(id, meta?.nom || regionId, leaves, meta?.description || "");
     if (merged) return rememberCategory(merged);
   }
 
-  const folder = findNodeById(catalogDomains(), categoryId);
+  if (LEGACY_MIXES[id]) {
+    const mix = LEGACY_MIXES[id];
+    const merged = await buildMergedCategory(mix.id, mix.nom, leavesForLegacyMix(catalogDomains(), id), mix.description);
+    if (merged) return rememberCategory(merged);
+  }
+
+  const folder = findNodeById(catalogDomains(), id);
   if (folder && isFolder(folder)) {
     const leaves = collectLeaves(folder);
-    const merged = await buildMergedCategory(
-      folder.id,
-      folder.nom,
-      leaves,
-      folder.description || ""
-    );
-    if (merged?._merged) return rememberCategory(merged);
+    const merged = await buildMergedCategory(folder.id, folder.nom, leaves, folder.description || "");
     if (merged) return rememberCategory(merged);
+  }
+  return null;
+}
+
+async function ensureCategoryById(categoryId) {
+  if (!categoryId) return null;
+  const resolvedId = CATALOG_ID_ALIASES[categoryId] || categoryId;
+  // #/quiz/plantes reste le quiz Plantes de France, même si le mélange Plantes est déjà en mémoire.
+  const preferQuiz = categoryId === "plantes" || Boolean(CATALOG_ID_ALIASES[categoryId]);
+  let category = state.categories.find((item) => {
+    if (preferQuiz && item._merged) return false;
+    return item.id === categoryId || item.id === resolvedId;
+  });
+  if (category) return category;
+
+  if (!preferQuiz) {
+    const mix = await buildMixById(categoryId);
+    if (mix) return mix;
   }
 
   for (const entry of flattenCatalogLeaves(state.catalog)) {
@@ -1451,7 +1507,7 @@ const state = {
   fiche: null,
   referenceGroup: "",
   catalog: null,
-  nav: { axis: "", path: [], regionId: "" },
+  nav: { axis: "", path: [], regionId: "", categoryId: "" },
   safeFish: loadSafeFish(),
   isDaily: false,
   dailyStartedAt: 0,
@@ -1662,13 +1718,79 @@ function goHome() {
   state.difficulty = null;
   state.questions = [];
   state.notice = "";
-  state.nav = { axis: "", path: [], regionId: "" };
+  state.nav = { axis: "", path: [], regionId: "", categoryId: "" };
   state.isValidationTest = false;
   state.validationGroupId = "";
   state.lastValidation = null;
   syncImagePolicy();
   updateFooter(null);
   setScreen("home");
+}
+
+function openTrainTab() {
+  if (state.category && (screen === "levels" || screen === "reference" || screen === "fiche" || screen === "revise")) {
+    setScreen("levels");
+    return;
+  }
+  if (screen === "categorie" && state.nav.categoryId) {
+    setScreen("categorie");
+    return;
+  }
+  goHome();
+}
+
+function openCategoryPage(categoryId) {
+  abandonValidationTestIfNeeded();
+  state.prepToken += 1;
+  state.category = null;
+  state.difficulty = null;
+  state.questions = [];
+  state.notice = "";
+  state.nav = { axis: "theme", path: [categoryId], regionId: "", categoryId };
+  state.isValidationTest = false;
+  syncImagePolicy();
+  updateFooter(null);
+  setScreen("categorie");
+}
+
+function openGrandMix() {
+  abandonValidationTestIfNeeded();
+  state.category = null;
+  state.notice = "";
+  setScreen("grand-melange");
+}
+
+function openCarnet() {
+  abandonValidationTestIfNeeded();
+  setScreen("carnet");
+}
+
+function openClassement() {
+  abandonValidationTestIfNeeded();
+  setScreen("classement");
+}
+
+function parentCategoryId(category = state.category) {
+  if (!category || category._merged) return "";
+  const found = findCategoryForLeaf(catalogDomains(), category.id);
+  if (found) return found.id;
+  const leaf = flattenCatalogLeaves(state.catalog || { domains: [] }).find((entry) => {
+    const fromFile = String(entry.fichier || "")
+      .replace(/^data\//, "")
+      .replace(/\.json$/i, "");
+    return entry.id === category.id || fromFile === category.id;
+  });
+  return leaf ? findCategoryForLeaf(catalogDomains(), leaf.id)?.id || "" : "";
+}
+
+function leaveQuizPage() {
+  const parent = parentCategoryId();
+  state.category = null;
+  state.notice = "";
+  syncImagePolicy();
+  updateFooter(null);
+  if (parent) openCategoryPage(parent);
+  else goHome();
 }
 
 function openCategory(category) {
@@ -2639,6 +2761,39 @@ function openProfile() {
   setScreen("profil");
 }
 
+const TAB_SCREENS = new Set(["home", "categorie", "grand-melange", "carnet", "classement", "profil", "duel"]);
+
+function mountTabBar() {
+  const host = document.getElementById("tabs");
+  if (!host) return;
+  const show = TAB_SCREENS.has(screen);
+  host.hidden = !show;
+  document.body.classList.toggle("has-tabs", show);
+  if (!show) {
+    host.replaceChildren();
+    return;
+  }
+  const current =
+    screen === "carnet" ? "carnet" : screen === "classement" ? "classement" : "train";
+  const tab = (id, label, href, onClick) =>
+    h("a", {
+      class: current === id ? "tab-bar-btn is-selected" : "tab-bar-btn",
+      href,
+      text: label,
+      "aria-current": current === id ? "page" : undefined,
+      onClick: (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onClick();
+      },
+    });
+  host.replaceChildren(
+    tab("train", "S’entraîner", "#/", openTrainTab),
+    tab("carnet", "Mon carnet", "#/carnet", openCarnet),
+    tab("classement", "Classement", "#/classement", openClassement),
+  );
+}
+
 function profileChip() {
   const me = getCachedMe();
   if (me?.avatarUrl) {
@@ -2726,7 +2881,7 @@ function profileDailyCalendar() {
         onClick: () => {
           const prev = new Date(Date.UTC(year, month - 1, 1));
           state.calendarMonth = { year: prev.getUTCFullYear(), month: prev.getUTCMonth() };
-          mountProfile();
+          mount();
         },
       }),
       h("strong", { class: "daily-cal-label", text: label }),
@@ -2738,7 +2893,7 @@ function profileDailyCalendar() {
         onClick: () => {
           const next = new Date(Date.UTC(year, month + 1, 1));
           state.calendarMonth = { year: next.getUTCFullYear(), month: next.getUTCMonth() };
-          mountProfile();
+          mount();
         },
       }),
     ),
@@ -2855,7 +3010,15 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
   const row = h("div", { class: "top-row" });
   const quizOn = screen !== "reference" && screen !== "fiche" && screen !== "profil";
   const refOn = screen === "reference" || screen === "fiche";
-  const showReference = Boolean(state.category) && screen !== "profil";
+  const showReference =
+    Boolean(state.category) &&
+    screen !== "profil" &&
+    screen !== "duel" &&
+    screen !== "carnet" &&
+    screen !== "classement" &&
+    screen !== "home" &&
+    screen !== "categorie" &&
+    screen !== "grand-melange";
   row.append(
     h(
       "button",
@@ -2921,14 +3084,14 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
       {
         class: accountClass,
         type: "button",
-        title: me ? "Mon profil et mes succès" : "Créer un compte ou se connecter",
-        "aria-label": me ? "Mon profil" : "Créer un compte",
+        title: "Mon compte",
+        "aria-label": "Mon compte",
         onClick: openProfile,
       },
       chip,
       h("span", {
         class: "profile-account-label",
-        text: me ? me.displayName || "Profil" : "Compte",
+        text: "Mon compte",
       }),
     ),
   );
@@ -3203,7 +3366,7 @@ function duelAccountContext() {
 
 function mountProfile() {
   setPageSeo({
-    title: "Compte — QuiQuiz",
+    title: "Mon compte — QuiQuiz",
     description: "Connecte-toi pour synchroniser ta progression QuiQuiz (scores, défi du jour, succès).",
   });
   const me = getCachedMe();
@@ -3213,12 +3376,12 @@ function mountProfile() {
   const googleHint = googleDisabledHint(providers);
 
   renderTop({
-    title: me ? "Compte" : "Créer un compte",
+    title: "Mon compte",
     onBack: () => {
       if (state.category) setScreen("levels");
       else goHome();
     },
-    backLabel: state.category ? "Retour aux niveaux" : "Retour à l’accueil",
+    backLabel: state.category ? "Retour au quiz" : "S’entraîner",
   });
 
   const nodes = [];
@@ -3232,7 +3395,7 @@ function mountProfile() {
     nodes.push(
       h("p", {
         class: "lede",
-        text: "Connecte-toi pour sync, duels entre amis et succès.",
+        text: "Connecte-toi pour synchroniser ta progression, créer un duel et apparaître au classement du jour.",
       }),
       h(
         "div",
@@ -3257,42 +3420,19 @@ function mountProfile() {
               text: googleHint || "Google non configuré sur le serveur.",
             }),
       ),
-      h(
-        "details",
-        { class: "profile-settings" },
-        h("summary", { text: "Aperçu des succès" }),
-        profileAchievements(),
-      ),
     );
     show(view, ...nodes.filter(Boolean));
     return;
   }
 
-  if (profileTab !== "profil" && profileTab !== "duels" && profileTab !== "succes") {
-    profileTab = "profil";
-  }
-
-  nodes.push(profileIdentityCard(me), profileTabBar(profileTab));
-
-  if (profileTab === "profil") {
-    nodes.push(
-      h("p", {
-        class: "lede profile-tab-lede",
-        text: "Ton identité QuiQuiz. Les réglages (liaisons, sync, déconnexion) sont juste en dessous.",
-      }),
-      profileSettingsPanel(me, providers, googleHint),
-    );
-  } else if (profileTab === "duels") {
-    nodes.push(
-      h("p", {
-        class: "lede profile-tab-lede",
-        text: "Stats, amis et historique des duels live.",
-      }),
-      mountFriendsSection(duelAccountContext()),
-    );
-  } else {
-    nodes.push(profileAchievements());
-  }
+  nodes.push(
+    profileIdentityCard(me),
+    h("p", {
+      class: "lede profile-tab-lede",
+      text: "Ton identité QuiQuiz. Les réglages (liaisons, sync, déconnexion) sont juste en dessous.",
+    }),
+    profileSettingsPanel(me, providers, googleHint),
+  );
 
   show(view, ...nodes.filter(Boolean));
 }
@@ -3380,8 +3520,80 @@ function homeSection(title, children) {
   );
 }
 
+function loadedQuiz(leaf) {
+  const gameId =
+    String(leaf?.fichier || "")
+      .replace(/^data\//, "")
+      .replace(/\.json$/i, "") || leaf?.id;
+  return state.categories.find((category) => category.id === gameId) || null;
+}
+
+function quizCountLabel(leaf) {
+  const loaded = loadedQuiz(leaf);
+  const n = loaded?.questions?.length;
+  if (!n) return leaf.description || "";
+  const kind = loaded.id;
+  if (kind === "traces-animaux") return `${n} traces`;
+  if (kind === "coquillages") return `${n} coquillages`;
+  if (kind === "bebes-animaux") return `${n} petits`;
+  if (kind === "pays-monde" || kind === "drapeaux-monde") return `${n} pays`;
+  if (kind === "capitales-monde") return `${n} capitales`;
+  if (kind === "nuages") return `${n} nuages`;
+  if (kind === "fossiles") return `${n} fossiles`;
+  if (kind === "rochers-mineraux") return `${n} roches`;
+  if (kind === "champignons-france") return `${n} champignons`;
+  if (kind === "fruits-legumes") return `${n} fruits et légumes`;
+  return `${n} espèces`;
+}
+
+function logoImg(id) {
+  return h("img", {
+    class: "tile-logo",
+    src: catalogLogoSrc({ id }),
+    alt: "",
+    "aria-hidden": "true",
+    decoding: "async",
+    onError: (event) => event.currentTarget.remove(),
+  });
+}
+
+function homeTile(entry, href, onClick) {
+  return h(
+    "a",
+    {
+      class: "home-tile",
+      href,
+      onClick: (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onClick();
+      },
+    },
+    logoImg(entry.id),
+    h("strong", { text: entry.nom }),
+    h("span", { class: "meta", text: entry.description || "" }),
+  );
+}
+
+function homeRow(entry, href, onClick) {
+  return h(
+    "a",
+    {
+      class: "home-row",
+      href,
+      onClick: (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onClick();
+      },
+    },
+    logoImg(entry.id),
+    h("span", { class: "home-row-copy" }, h("strong", { text: entry.nom }), h("span", { class: "meta", text: entry.description || "" })),
+    h("span", { class: "home-row-go", "aria-hidden": "true", text: "›" }),
+  );
+}
+
 function mountHomeRoot(domains) {
-  const regions = listRegions(domains);
   const dailyLocal = finalizeStaleDailyAttempt() || getGlobalDailyResult();
   if (!state.dailyMeta || state.dailyMeta.date !== utcDateKey()) {
     void fetchDailyToday().then((payload) => {
@@ -3391,13 +3603,9 @@ function mountHomeRoot(domains) {
     });
   }
   const dailyLabel = state.dailyMeta?.label || "catégorie surprise";
-  renderTop({ title: "Choisis un parcours" });
+  renderTop({ title: "S’entraîner" });
   view.replaceChildren(
     ...[
-      h("p", {
-        class: "lede",
-        text: "Par thème (biologie, géographie…) ou par pays — puis zoome ou lance un mix.",
-      }),
       state.notice ? h("p", { class: "note", text: state.notice }) : null,
       h(
         "section",
@@ -3405,233 +3613,327 @@ function mountHomeRoot(domains) {
         h(
           "div",
           { class: "challenge-panel-copy" },
-          h("p", { class: "challenge-kicker", text: "Tous les joueurs · UTC" }),
+          h("p", { class: "challenge-kicker", text: "10 questions · 1 essai" }),
           h("h2", { class: "challenge-title", text: "Défi du jour" }),
           h("p", {
             class: "challenge-blurb",
             text: dailyLocal
               ? `Déjà joué · ${dailyLocal.score}/${dailyLocal.total}${dailyLocal.totalMs ? ` · ${formatDailyMs(dailyLocal.totalMs)}` : ""}`
-              : `Aujourd’hui : ${dailyLabel}. Même série pour tout le monde, puis classement.`,
+              : `Aujourd’hui : ${dailyLabel}`,
           }),
         ),
         h("button", {
           class: "challenge-cta",
           type: "button",
-          text: dailyLocal ? "Voir le classement" : "Lancer le défi",
+          text: dailyLocal ? "Classement" : "Jouer",
           onClick: () => {
             if (dailyLocal) {
-              void openDailyLeaderboard(dailyLocal);
+              openClassement();
               return;
             }
             void startDailyChallenge();
           },
         }),
       ),
-      homeSection(
-        "Par thème",
-        domains.map((domain) =>
-          homeCard(
-            { ...domain, validated: Boolean(catalogBadgeState().folders[domain.id]) },
-            () => {
-              state.nav = { axis: "theme", path: [domain.id], regionId: "" };
-              state.notice = "";
-              mount();
+      h(
+        "div",
+        { class: "category-grid" },
+        domains.map((domain) => {
+          const count = playableLeaves(collectLeaves(domain)).length;
+          return homeTile(
+            {
+              id: domain.id === "plantes-champignons" ? "plantes" : domain.id,
+              nom: domain.nom,
+              description: `${count} quiz`,
             },
-            "Domaine",
-          ),
-        ),
+            `#/categorie/${encodeURIComponent(domain.id)}`,
+            () => openCategoryPage(domain.id),
+          );
+        }),
       ),
-      regions.length
-        ? homeSection(
-            "Par pays / région",
-            regions.map((region) =>
-              homeCard(
-                {
-                  id: region.id,
-                  nom: region.nom,
-                  description: `${region.count} quiz · ${region.description}`,
-                  validated: Boolean(catalogBadgeState().regions[region.id]),
-                },
-                () => {
-                  state.nav = { axis: "region", path: [], regionId: region.id };
-                  state.notice = "";
-                  mount();
-                },
-                "Région",
-              ),
-            ),
-          )
-        : null,
+      homeRow(
+        { id: "monde", nom: "Grand mélange", description: "Plusieurs quiz à la fois, par région ou au choix" },
+        "#/grand-melange",
+        openGrandMix,
+      ),
+      homeRow(
+        { id: "oiseaux", nom: "Duel en direct", description: "1 contre 1, avec un lien ou un ami" },
+        "#/duel",
+        () => {
+          state.category = null;
+          resetDuelUi({ phase: "idle", categoryId: "" });
+          setScreen("duel");
+        },
+      ),
     ].filter((node) => node instanceof Node),
   );
 }
 
-function mountHomeRegion(domains) {
-  const regionId = state.nav.regionId;
-  const regions = listRegions(domains);
-  const meta = regions.find((item) => item.id === regionId) || {
-    id: regionId,
-    nom: regionId,
-    description: "",
+function categoryMixSpec(domain) {
+  if (!domain) return null;
+  if (domain.id === "plantes-champignons") {
+    return {
+      id: "plantes-champignons",
+      nom: "Mélange Plantes et champignons",
+      description: "Les 5 quiz réunis",
+      leaves: collectLeaves(domain),
+    };
+  }
+  if (domain.id === "animaux") {
+    return {
+      id: "animaux",
+      nom: "Mélange d’Animaux",
+      description: "Les 9 quiz réunis",
+      leaves: collectLeaves(domain),
+    };
+  }
+  const leaves = collectLeaves(domain);
+  return {
+    id: domain.id,
+    nom: `Mélange ${domain.nom}`,
+    description: `Les ${playableLeaves(leaves).length} quiz réunis`,
+    leaves,
   };
-  const leaves = leavesForRegion(domains, regionId);
-  const playable = playableLeaves(leaves);
+}
 
-  renderTop({
-    kicker: "Par pays / région",
-    title: meta.nom,
-    onBack: () => {
-      state.nav = { axis: "", path: [], regionId: "" };
-      state.notice = "";
-      mount();
-    },
-    backLabel: "Retour",
-    onMenu: goHome,
-    menuLabel: "Menu",
+function mountCategoryPage(domains) {
+  const categoryId = state.nav.categoryId || state.nav.path?.[0] || "";
+  const domain = domains.find((item) => item.id === categoryId) || null;
+  if (!domain) {
+    goHome();
+    return;
+  }
+  const leaves = collectLeaves(domain);
+  const mix = categoryMixSpec(domain);
+  setPageSeo({
+    title: `${domain.nom} — QuiQuiz`,
+    description: domain.description || `Quiz ${domain.nom} sur QuiQuiz.`,
   });
+  renderTop({
+    title: domain.nom,
+    onBack: goHome,
+    backLabel: "S’entraîner",
+  });
+
+  const rows = leaves.map((leaf) =>
+    homeCard(
+      {
+        id: leaf.id,
+        nom: leaf.nom,
+        description: quizCountLabel(leaf),
+        fichier: leaf.fichier,
+        aVenir: leaf.aVenir,
+        validated: Boolean(catalogBadgeState().quizzes[resolveGameQuizId(leaf.id, state.catalog)]),
+      },
+      () => void openQuizFile(leaf.fichier),
+      "Quiz",
+    ),
+  );
+
+  if (mix && playableLeaves(mix.leaves).length > 1) {
+    rows.push(
+      homeCard(
+        { id: domain.id === "animaux" ? "animaux" : domain.id, nom: mix.nom, description: mix.description },
+        () => void openMergedLeaves(mix.id, mix.nom, mix.leaves, mix.description),
+        "Mélange",
+        `#/melange/${encodeURIComponent(mix.id)}`,
+      ),
+    );
+  }
+  if (domain.id === "animaux") {
+    const birds = LEGACY_MIXES.oiseaux;
+    rows.push(
+      homeCard(
+        { id: "oiseaux", nom: "Mélange Oiseaux", description: birds.description },
+        () => void openMergedLeaves(birds.id, birds.nom, leavesForLegacyMix(domains, "oiseaux"), birds.description),
+        "Mélange",
+        "#/melange/oiseaux",
+      ),
+    );
+  }
 
   view.replaceChildren(
     ...[
-      h("p", {
-        class: "lede",
-        text: meta.description || "Choisis un quiz, ou lance un mix de toute la région.",
-      }),
       state.notice ? h("p", { class: "note", text: state.notice }) : null,
-      playable.length > 1
-        ? homeMixButton(meta.nom, () =>
-            void openMergedLeaves(
-              regionSessionId(regionId),
-              meta.nom,
-              leaves,
-              meta.description || "",
-            ),
-          )
-        : null,
-      h(
-        "div",
-        { class: "cards" },
-        leaves.length
-          ? leaves.map((leaf) =>
-              homeCard(
-                {
-                  id: leaf.id,
-                  nom: leafDisplayLabel(leaf),
-                  description: leaf.description,
-                  aVenir: leaf.aVenir,
-                  fichier: leaf.fichier,
-                  validated: Boolean(
-                    catalogBadgeState().quizzes[resolveGameQuizId(leaf.id, state.catalog)],
-                  ),
-                },
-                () => void openQuizFile(leaf.fichier),
-                leaf.aVenir ? "À venir" : "Quiz",
-              ),
-            )
-          : [h("p", { class: "note", text: "Aucun quiz pour cette région." })],
-      ),
+      h("div", { class: "cards" }, ...rows),
     ].filter((node) => node instanceof Node),
   );
 }
 
-function mountHomeTheme(domains) {
-  const path = Array.isArray(state.nav.path) ? state.nav.path : [];
-  const node = findNodeByPath(domains, path);
-  if (!node) {
-    state.nav = { axis: "", path: [], regionId: "" };
-    mountHomeRoot(domains);
-    return;
+function mixChoices() {
+  const domains = catalogDomains();
+  const choices = [];
+  for (const id of GRAND_MIX_IDS) {
+    if (id.startsWith("region-")) {
+      const regionId = id.slice("region-".length);
+      const meta = listRegions(domains).find((item) => item.id === regionId);
+      choices.push({
+        id,
+        nom: meta?.nom || regionId,
+        description: meta ? `${meta.count} quiz · ${meta.description}` : "Mélange de la région",
+        leaves: leavesForRegion(domains, regionId),
+      });
+      continue;
+    }
+    const legacy = LEGACY_MIXES[id];
+    if (legacy) {
+      choices.push({
+        id: legacy.id,
+        nom: legacy.nom,
+        description: legacy.description,
+        leaves: leavesForLegacyMix(domains, legacy.id),
+      });
+    }
   }
-
-  const parentPath = path.slice(0, -1);
-  const crumbs = [];
-  for (let i = 0; i < path.length; i += 1) {
-    const part = findNodeByPath(domains, path.slice(0, i + 1));
-    if (part) crumbs.push(part.nom);
-  }
-
-  renderTop({
-    kicker: crumbs.slice(0, -1).join(" · ") || "Par thème",
-    title: node.nom,
-    onBack: () => {
-      if (!parentPath.length) state.nav = { axis: "", path: [], regionId: "" };
-      else state.nav = { axis: "theme", path: parentPath, regionId: "" };
-      state.notice = "";
-      mount();
-    },
-    backLabel: "Retour",
-    onMenu: goHome,
-    menuLabel: "Menu",
+  const plantes = LEGACY_MIXES.plantes;
+  choices.push({
+    id: plantes.id,
+    nom: "Plantes",
+    description: "Le mélange des quiz de plantes, sans les champignons.",
+    leaves: leavesForLegacyMix(domains, "plantes"),
   });
+  return choices;
+}
 
-  if (isLeaf(node)) {
-    view.replaceChildren(
-      ...[
-        h("p", { class: "lede", text: node.description || "Ouvre ce quiz." }),
-        state.notice ? h("p", { class: "note", text: state.notice }) : null,
-        h(
-          "div",
-          { class: "cards" },
-          homeCard(
-            {
-              ...node,
-              validated: Boolean(
-                catalogBadgeState().quizzes[resolveGameQuizId(node.id, state.catalog)],
-              ),
-            },
-            () => void openQuizFile(node.fichier),
-            "Quiz",
-          ),
-        ),
-      ].filter((nodeEl) => nodeEl instanceof Node),
-    );
-    return;
-  }
-
-  const children = Array.isArray(node.children) ? node.children : [];
-  const leaves = collectLeaves(node);
-  const playable = playableLeaves(leaves);
-
+function mountGrandMix() {
+  setPageSeo({
+    title: "Grand mélange — QuiQuiz",
+    description: "Mélanges de plusieurs quiz QuiQuiz : biologie, France, monde et plantes.",
+  });
+  renderTop({
+    title: "Grand mélange",
+    onBack: goHome,
+    backLabel: "S’entraîner",
+  });
   view.replaceChildren(
-    ...[
-      h("p", {
-        class: "lede",
-        text: node.description || "Entre dans une sous-catégorie, ou lance un mix du dossier.",
-      }),
-      state.notice ? h("p", { class: "note", text: state.notice }) : null,
-      playable.length > 1
-        ? homeMixButton(node.nom, () =>
-            void openMergedLeaves(node.id, node.nom, leaves, node.description || ""),
-          )
-        : null,
-      h(
-        "div",
-        { class: "cards" },
-        children.map((child) =>
-          homeCard(
-            {
-              ...child,
-              validated: isFolder(child)
-                ? Boolean(catalogBadgeState().folders[child.id])
-                : Boolean(catalogBadgeState().quizzes[resolveGameQuizId(child.id, state.catalog)]),
-            },
-            () => {
-              if (isFolder(child)) {
-                state.nav = {
-                  axis: "theme",
-                  path: [...path, child.id],
-                  regionId: "",
-                };
-                state.notice = "";
-                mount();
-                return;
-              }
-              if (child.fichier) void openQuizFile(child.fichier);
-            },
-            isFolder(child) ? "Dossier" : child.aVenir ? "À venir" : "Quiz",
-          ),
+    h("p", {
+      class: "lede",
+      text: "Un mélange réunit plusieurs quiz. Les records restent attachés à chaque mélange.",
+    }),
+    state.notice ? h("p", { class: "note", text: state.notice }) : null,
+    h(
+      "div",
+      { class: "cards" },
+      mixChoices().map((mix) =>
+        homeCard(
+          { id: mix.id === "region-france" ? "france" : mix.id === "region-monde" ? "monde" : mix.id, nom: mix.nom, description: mix.description },
+          () => void openMergedLeaves(mix.id, mix.nom, mix.leaves, mix.description),
+          "Mélange",
+          `#/melange/${encodeURIComponent(mix.id)}`,
         ),
       ),
-    ].filter((nodeEl) => nodeEl instanceof Node),
+    ),
+  );
+}
+
+function quizLabelForRecord(categoryId) {
+  const leaf = flattenCatalogLeaves(state.catalog || { domains: [] }).find((entry) => {
+    const fromFile = String(entry.fichier || "")
+      .replace(/^data\//, "")
+      .replace(/\.json$/i, "");
+    return entry.id === categoryId || fromFile === categoryId;
+  });
+  if (leaf) return leaf.nom;
+  if (LEGACY_MIXES[categoryId]) return `Mélange ${LEGACY_MIXES[categoryId].nom}`;
+  if (categoryId.startsWith("region-")) {
+    const regionId = categoryId.slice("region-".length);
+    return listRegions(catalogDomains()).find((item) => item.id === regionId)?.nom || categoryId;
+  }
+  const domain = catalogDomains().find((item) => item.id === categoryId);
+  if (domain) return `Mélange ${domain.nom}`;
+  if (categoryId === "plantes-champignons") return "Mélange Plantes et champignons";
+  return categoryId;
+}
+
+function mountCarnet() {
+  setPageSeo({
+    title: "Mon carnet — QuiQuiz",
+    description: "Succès, records, calendrier des défis et badges Validé.",
+  });
+  renderTop({ title: "Mon carnet" });
+  const records = listBests();
+  const streak = getStreak();
+  view.replaceChildren(
+    h("p", {
+      class: "meta",
+      text: `Série de ${streak} jour${streak > 1 ? "s" : ""}`,
+    }),
+    h("section", { class: "carnet-block" }, h("h2", { text: "Mes succès" }), profileAchievements()),
+    h(
+      "section",
+      { class: "carnet-block" },
+      h("h2", { text: "Mes records" }),
+      records.length
+        ? h(
+            "ul",
+            { class: "record-list" },
+            records.map((record) =>
+              h(
+                "li",
+                {},
+                h("strong", { text: quizLabelForRecord(record.categoryId) }),
+                h("span", {
+                  class: "meta",
+                  text: ` · ${record.difficulty}${record.mode && record.mode !== "qcm" ? ` · ${record.mode}` : ""} · ${record.score}/${record.total}`,
+                }),
+              ),
+            ),
+          )
+        : h("p", { class: "meta", text: "Aucun record pour l’instant. Termine une partie pour en garder un." }),
+    ),
+  );
+}
+
+async function mountClassement() {
+  setPageSeo({
+    title: "Classement — QuiQuiz",
+    description: "Classement du défi du jour.",
+  });
+  renderTop({ title: "Classement" });
+  const dailyLocal = finalizeStaleDailyAttempt() || getGlobalDailyResult();
+  view.replaceChildren(h("p", { class: "lede", text: "Chargement du classement du jour…" }));
+  const date = utcDateKey();
+  const data = await fetchDailyLeaderboard(date);
+  if (screen !== "classement") return;
+  const entries = Array.isArray(data?.entries) ? data.entries : [];
+  const me = getCachedMe();
+  view.replaceChildren(
+    h("p", {
+      class: "lede",
+      text: data?.label
+        ? `Défi du jour · ${data.label}. Score, puis temps.`
+        : "Classement du défi du jour. Score, puis temps.",
+    }),
+    dailyLocal
+      ? h("p", {
+          class: "note",
+          text: `Ton défi : ${dailyLocal.score}/${dailyLocal.total}${dailyLocal.totalMs ? ` · ${formatDailyMs(dailyLocal.totalMs)}` : ""}`,
+        })
+      : h("p", { class: "meta", text: "Tu n’as pas encore joué le défi aujourd’hui." }),
+    !me
+      ? h("p", {
+          class: "meta",
+          text: "Sans compte, ton score reste sur cet appareil et n’entre pas au classement.",
+        })
+      : null,
+    entries.length
+      ? h(
+          "ol",
+          { class: "rank-list" },
+          entries.map((entry) =>
+            h(
+              "li",
+              { class: me && entry.userId === me.id ? "rank-row is-me" : "rank-row" },
+              h("span", { class: "rank-n", text: String(entry.rank) }),
+              h("strong", { text: entry.displayName || "Joueur" }),
+              h("span", {
+                class: "meta",
+                text: `${entry.score}/${entry.total}${entry.totalMs ? ` · ${formatDailyMs(entry.totalMs)}` : ""}`,
+              }),
+            ),
+          ),
+        )
+      : h("p", { class: "note", text: data ? "Personne n’est encore au classement aujourd’hui." : "Classement indisponible pour le moment." }),
   );
 }
 
@@ -3639,41 +3941,8 @@ function mountHome() {
   setPageSeo();
   const domains = catalogDomains();
   if (!domains.length) {
-    renderTop({ title: "Choisis une catégorie" });
-    view.replaceChildren(
-      ...[
-        h("p", {
-          class: "lede",
-          text: "Un quiz en images avec Cui-Cui — joué entièrement dans le navigateur.",
-        }),
-        state.notice ? h("p", { class: "note", text: state.notice }) : null,
-        h(
-          "div",
-          { class: "cards" },
-          state.categories.map((category) =>
-            homeCard(
-              {
-                id: category.id,
-                nom: category.categorie,
-                description: category.description || "",
-                fichier: `data/${category.id}.json`,
-              },
-              () => openCategory(category),
-              "Catégorie",
-            ),
-          ),
-        ),
-      ].filter((node) => node instanceof Node),
-    );
-    return;
-  }
-
-  if (state.nav.axis === "region" && state.nav.regionId) {
-    mountHomeRegion(domains);
-    return;
-  }
-  if (state.nav.axis === "theme" && state.nav.path?.length) {
-    mountHomeTheme(domains);
+    renderTop({ title: "S’entraîner" });
+    view.replaceChildren(h("p", { class: "lede", text: "Les quiz n’ont pas pu être chargés." }));
     return;
   }
   mountHomeRoot(domains);
@@ -3688,11 +3957,8 @@ function mountLevels() {
     kicker: "Choisis un niveau",
     title: category.categorie,
     onBack: () => {
-      state.category = null;
-      state.notice = "";
-      syncImagePolicy();
-      updateFooter(null);
-      setScreen("home");
+      if (state.category?._merged) goHome();
+      else leaveQuizPage();
     },
     backLabel: "Retour",
     onMenu: goHome,
@@ -3701,44 +3967,7 @@ function mountLevels() {
   const groups = category.groupes || [];
   const selectedMode = modes.find((mode) => mode.id === state.mode) || modes[0];
   const groupsBlocked = state.mode === "groupes" && state.selectedGroups.length < 2;
-  const daily = finalizeStaleDailyAttempt() || getGlobalDailyResult();
   const reviseN = dueCount(category.id);
-  const dailyLabel = state.dailyMeta?.label || daily?.categoryId || "catégorie du jour";
-  const dailyBlurb = !daily
-    ? `Aujourd’hui : ${dailyLabel} · 10 QCM identiques pour tous · classement score puis temps.`
-    : `Terminé · ${daily.score}/${daily.total}${daily.totalMs ? ` · ${formatDailyMs(daily.totalMs)}` : ""} · ${dailyLabel}`;
-  if (!state.dailyMeta || state.dailyMeta.date !== utcDateKey()) {
-    void fetchDailyToday().then((payload) => {
-      if (!payload?.daily) return;
-      const prev = state.dailyMeta?.categoryId;
-      state.dailyMeta = payload.daily;
-      if (screen === "levels" && payload.daily.categoryId !== prev) mountLevels();
-    });
-  }
-  const challengePanel = h(
-    "section",
-    { class: daily ? "challenge-panel is-done" : "challenge-panel" },
-    h("div", { class: "challenge-panel-copy" },
-      h("p", { class: "challenge-kicker", text: "Commun · une tentative" }),
-      h("h2", { class: "challenge-title", text: "Défi du jour" }),
-      h("p", {
-        class: "challenge-blurb",
-        text: dailyBlurb,
-      }),
-    ),
-    h("button", {
-      class: "challenge-cta",
-      type: "button",
-      text: daily ? "Voir le classement" : "Lancer le défi",
-      onClick: () => {
-        if (daily) {
-          void openDailyLeaderboard(daily);
-          return;
-        }
-        void startDailyChallenge();
-      },
-    }),
-  );
 
   const me = getCachedMe();
   const duelPanel = h(
@@ -3800,7 +4029,6 @@ function mountLevels() {
           text: "Entraîne-toi, révise tes erreurs, puis passe le test de validation.",
         })
       : null,
-    challengePanel,
     duelPanel,
     h(
       "div",
@@ -6145,6 +6373,7 @@ function paintDuel() {
       if (state.category) setScreen("levels");
       else goHome();
     },
+    friendsSection: getCachedMe() ? mountFriendsSection(duelAccountContext()) : null,
     onNeedRemount: () => paintDuel(),
   });
 }
@@ -6165,6 +6394,10 @@ function mount() {
     duelBound = false;
   }
   if (screen === "home") mountHome();
+  else if (screen === "categorie") mountCategoryPage(catalogDomains());
+  else if (screen === "grand-melange") mountGrandMix();
+  else if (screen === "carnet") mountCarnet();
+  else if (screen === "classement") void mountClassement();
   else if (screen === "levels") mountLevels();
   else if (screen === "preparing") mountPreparing();
   else if (screen === "quiz") mountQuiz();
@@ -6179,15 +6412,57 @@ function mount() {
     renderTop({ title: "QuiQuiz" });
     view.replaceChildren(h("p", { class: "lede", text: "Chargement…" }));
   }
+  mountTabBar();
 }
 
 async function applyRoute(route) {
+  applyingRoute = true;
+  try {
+    await applyRouteInner(route);
+  } finally {
+    applyingRoute = false;
+  }
+}
+
+async function applyRouteInner(route) {
   if (!route || route.name === "home") {
-    if (screen !== "home") goHome();
+    if (screen !== "home" || state.category) goHome();
+    else mount();
     return;
   }
   if (route.name === "profil") {
     setScreen("profil");
+    return;
+  }
+  if (route.name === "carnet") {
+    openCarnet();
+    return;
+  }
+  if (route.name === "classement") {
+    openClassement();
+    return;
+  }
+  if (route.name === "grand-melange") {
+    openGrandMix();
+    return;
+  }
+  if (route.name === "categorie") {
+    const domain = catalogDomains().find((item) => item.id === route.categoryId);
+    if (!domain) {
+      goHome();
+      return;
+    }
+    openCategoryPage(domain.id);
+    return;
+  }
+  if (route.name === "melange") {
+    const mix = await buildMixById(route.mixId);
+    if (!mix) {
+      goHome();
+      return;
+    }
+    rememberCategory(mix);
+    openCategory(mix);
     return;
   }
   if (route.name === "duel") {
@@ -6468,7 +6743,12 @@ async function boot() {
 
   const initial = parseHash();
   if (initial.name !== "home" && screen !== "error") {
-    await applyRoute(initial);
+    applyingRoute = true;
+    try {
+      await applyRouteInner(initial);
+    } finally {
+      applyingRoute = false;
+    }
   } else {
     mount();
     if (screen === "home") {

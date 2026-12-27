@@ -637,7 +637,7 @@ export function renderDuelView(ctx) {
 
   renderTop({
     kicker: "1 contre 1",
-    title: "Duel live",
+    title: "Duel en direct",
     onBack: async () => {
       await leaveDuel();
       if (duelUi.categoryId && typeof ctx.backToLevels === "function") ctx.backToLevels();
@@ -657,6 +657,7 @@ export function renderDuelView(ctx) {
 
   if (duelUi.phase === "idle" || (duelUi.phase === "lobby" && !duelUi.duel && !duelUi.code)) {
     nodes.push(...renderCreateLobby(ctx, leaves));
+    if (ctx.friendsSection) nodes.push(ctx.friendsSection);
   } else if (duelUi.phase === "join" && !duelUi.duel) {
     nodes.push(...renderJoinForm(ctx));
   } else if (duelUi.phase === "result" || duelUi.finished) {
