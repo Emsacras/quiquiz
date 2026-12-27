@@ -173,6 +173,50 @@ function betterBest(prev, score, total) {
 }
 
 /**
+ * Fusionne deux fiches de validation.
+ * Une validation déjà obtenue reste acquise ; on garde le meilleur score et le plus grand nombre de tentatives.
+ */
+export function mergeValidationRecord(leftRaw, rightRaw) {
+  const left = normalizeRecord(leftRaw);
+  const right = normalizeRecord(rightRaw);
+  const best = betterBest(left, right.bestScore, right.bestTotal);
+  const validated = left.validated || right.validated;
+  const times = [left.firstValidatedAt, right.firstValidatedAt].filter((value) => value > 0);
+  return {
+    validated,
+    firstValidatedAt: validated && times.length ? Math.min(...times) : 0,
+    bestScore: best.bestScore,
+    bestTotal: best.bestTotal,
+    attempts: Math.max(left.attempts, right.attempts),
+    lastAttemptAt: Math.max(left.lastAttemptAt, right.lastAttemptAt),
+  };
+}
+
+function mergeValidationBucket(leftRaw, rightRaw, requireGroupKey) {
+  const left = leftRaw && typeof leftRaw === "object" ? leftRaw : {};
+  const right = rightRaw && typeof rightRaw === "object" ? rightRaw : {};
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+  const out = {};
+  for (const key of keys) {
+    const id = String(key || "").trim();
+    if (!id) continue;
+    if (requireGroupKey && !id.includes("::")) continue;
+    out[id] = mergeValidationRecord(left[id], right[id]);
+  }
+  return out;
+}
+
+/** Union des validations : rien n’est retiré, et aucun quiz n’est inventé. */
+export function mergeValidations(leftRaw, rightRaw) {
+  const left = normalizeValidations(leftRaw);
+  const right = normalizeValidations(rightRaw);
+  return {
+    quizzes: mergeValidationBucket(left.quizzes, right.quizzes, false),
+    groups: mergeValidationBucket(left.groups, right.groups, true),
+  };
+}
+
+/**
  * Enregistre une tentative de test.
  * Un échec ou un abandon n’enlève jamais une validation déjà obtenue.
  * Un abandon compte comme tentative, sans mettre à jour le meilleur score.
