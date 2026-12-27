@@ -538,6 +538,39 @@ body.theme-cuicui.has-tabs .app {
   letter-spacing: 0.06em;
 }
 
+/* Category quiz cards: the whole drawing sits inside the card. */
+.theme-cuicui .category-cards {
+  padding-left: 0;
+}
+
+.theme-cuicui .category-cards .card-wrap.has-logo .card {
+  padding-left: 78px;
+}
+
+.theme-cuicui .category-cards .card-logo,
+.theme-cuicui .category-cards .card-wrap.has-logo:hover .card-logo,
+.theme-cuicui .category-cards .card-wrap.has-logo:focus-within .card-logo {
+  left: 14px;
+  width: 52px;
+  height: 52px;
+  z-index: 2;
+  transform: translateY(-50%);
+}
+
+@media (min-width: 760px) {
+  .theme-cuicui .category-cards .card-wrap.has-logo .card {
+    padding-left: 96px;
+  }
+
+  .theme-cuicui .category-cards .card-logo,
+  .theme-cuicui .category-cards .card-wrap.has-logo:hover .card-logo,
+  .theme-cuicui .category-cards .card-wrap.has-logo:focus-within .card-logo {
+    left: 18px;
+    width: 64px;
+    height: 64px;
+  }
+}
+
 .theme-cuicui .btn {
   min-height: 48px;
   padding: 10px 20px;

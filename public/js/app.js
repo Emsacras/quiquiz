@@ -3733,7 +3733,11 @@ function mountCategoryPage(domains) {
   if (mix && playableLeaves(mix.leaves).length > 1) {
     rows.push(
       homeCard(
-        { id: domain.id === "animaux" ? "animaux" : domain.id, nom: mix.nom, description: mix.description },
+        {
+          id: domain.id === "animaux" ? "animaux" : domain.id === "plantes-champignons" ? "plantes" : domain.id,
+          nom: mix.nom,
+          description: mix.description,
+        },
         () => void openMergedLeaves(mix.id, mix.nom, mix.leaves, mix.description),
         "Mélange",
         `#/melange/${encodeURIComponent(mix.id)}`,
@@ -3755,7 +3759,7 @@ function mountCategoryPage(domains) {
   view.replaceChildren(
     ...[
       state.notice ? h("p", { class: "note", text: state.notice }) : null,
-      h("div", { class: "cards" }, ...rows),
+      h("div", { class: "cards category-cards" }, ...rows),
     ].filter((node) => node instanceof Node),
   );
 }
