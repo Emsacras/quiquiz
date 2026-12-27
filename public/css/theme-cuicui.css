@@ -768,6 +768,17 @@ html.is-admin .admin-mod {
   cursor: not-allowed;
 }
 
+.theme-cuicui .validation-panel {
+  align-items: flex-start;
+}
+
+.theme-cuicui .validation-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
 .badge-toasts {
   position: fixed;
   right: 12px;

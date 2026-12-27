@@ -85,6 +85,11 @@ import {
   resetDuelUi,
   warmDuelSocket,
 } from "./duel.js";
+import {
+  pickGroupTestQuestions,
+  pickQuizTestQuestions,
+  recordTestAttempt,
+} from "./validation.js";
 
 const OPTION_LETTERS = ["a", "b", "c", "d"];
 
@@ -1407,6 +1412,9 @@ const state = {
   reviseRevealed: false,
   pendingBadges: [],
   calendarMonth: null,
+  isValidationTest: false,
+  validationGroupId: "",
+  lastValidation: null,
 };
 
 let screen = "loading";
@@ -1573,13 +1581,34 @@ function setScreen(next) {
   if (screenChanged) window.scrollTo(0, 0);
 }
 
+function abandonValidationTestIfNeeded() {
+  if (!state.isValidationTest || screen !== "quiz") return;
+  recordTestAttempt(
+    {
+      quizId: state.category?.id,
+      groupId: state.validationGroupId,
+      score: state.score,
+      total: state.questions.length,
+      abandoned: true,
+    },
+    { catalog: state.catalog },
+  );
+  state.isValidationTest = false;
+  state.validationGroupId = "";
+  state.lastValidation = null;
+}
+
 function goHome() {
+  abandonValidationTestIfNeeded();
   state.prepToken += 1;
   state.category = null;
   state.difficulty = null;
   state.questions = [];
   state.notice = "";
   state.nav = { axis: "", path: [], regionId: "" };
+  state.isValidationTest = false;
+  state.validationGroupId = "";
+  state.lastValidation = null;
   syncImagePolicy();
   updateFooter(null);
   setScreen("home");
@@ -1630,12 +1659,53 @@ function resetRound() {
   state.notice = "";
 }
 
+function canLaunchValidationTest(category) {
+  if (!category || category._merged || !state.catalog) return false;
+  const leaves = flattenCatalogLeaves(state.catalog);
+  return leaves.some((leaf) => {
+    const gameId = String(leaf.fichier || "")
+      .replace(/^data\//, "")
+      .replace(/\.json$/i, "");
+    return gameId === category.id || leaf.id === category.id;
+  });
+}
+
+function startValidationTest(groupId = "") {
+  if (!canLaunchValidationTest(state.category)) return;
+  const questions = groupId
+    ? pickGroupTestQuestions(state.category.questions || [], groupId)
+    : pickQuizTestQuestions(state.category.questions || []);
+  if (!questions.length) {
+    state.notice = "Pas assez de questions pour ce test.";
+    mount();
+    return;
+  }
+  syncImagePolicy();
+  state.isDaily = false;
+  state.isValidationTest = true;
+  state.validationGroupId = String(groupId || "");
+  state.lastValidation = { groupId: String(groupId || "") };
+  state.mode = "qcm";
+  state.difficulty = "melange";
+  state.resultTotal = null;
+  resetRound();
+  state.questions = questions.map((question) => {
+    const normalized = normalizeQuestion(question);
+    return { ...normalized, options: shuffle(normalized.options) };
+  });
+  setScreen("quiz");
+  preloadQuizQuestions(state.questions, state.questions[0]);
+}
+
 function startQuiz(difficulty) {
   syncImagePolicy();
   const groupsBlocked = state.mode === "groupes" && state.selectedGroups.length < 2;
   const source = questionsFor(state.category, difficulty).map(normalizeQuestion);
   if (!source.length || groupsBlocked) return;
   state.isDaily = false;
+  state.isValidationTest = false;
+  state.validationGroupId = "";
+  state.lastValidation = null;
   state.difficulty = difficulty;
   state.resultTotal = null;
   resetRound();
@@ -1707,6 +1777,10 @@ function startQuiz(difficulty) {
 }
 
 function restartQuiz() {
+  if (state.lastValidation) {
+    startValidationTest(state.lastValidation.groupId);
+    return;
+  }
   startQuiz(state.difficulty);
 }
 
@@ -1811,6 +1885,7 @@ function formatDailyMs(ms) {
 }
 
 function backToMenu() {
+  abandonValidationTestIfNeeded();
   if (state.isDaily && state.category) {
     // Abandon = tentative consommée (score partiel / total du défi).
     const total = scoreTotal();
@@ -1828,6 +1903,8 @@ function backToMenu() {
   state.missed = [];
   state.revealed = false;
   state.outcome = null;
+  state.isValidationTest = false;
+  state.validationGroupId = "";
   setScreen("levels");
 }
 
@@ -1845,6 +1922,27 @@ function finishQuiz(options = {}) {
       backToMenu();
       return;
     }
+  }
+  if (state.isValidationTest) {
+    const completed = !early && state.questions.length > 0 && state.index + 1 >= state.questions.length;
+    recordTestAttempt(
+      {
+        quizId: state.category?.id,
+        groupId: state.validationGroupId,
+        score: state.score,
+        total: state.questions.length,
+        abandoned: !completed,
+      },
+      { catalog: state.catalog },
+    );
+    upsertMissedCards(state.category.id, state.missed);
+    state.outcome = null;
+    state.pendingBadges = [];
+    state.resultTotal = state.questions.length;
+    state.isValidationTest = false;
+    scheduleProgressSync();
+    setScreen("results");
+    return;
   }
   state.outcome = recordScore(
     state.category.id,
@@ -1878,7 +1976,7 @@ function finishQuiz(options = {}) {
 }
 
 function stopMelangeQuiz() {
-  if (state.difficulty !== "melange" || state.isDaily) return;
+  if (state.difficulty !== "melange" || state.isDaily || state.isValidationTest) return;
   finishQuiz({ early: true });
 }
 
@@ -1904,6 +2002,9 @@ function replayMissed() {
     return;
   }
   state.isDaily = false;
+  state.isValidationTest = false;
+  state.validationGroupId = "";
+  state.lastValidation = null;
   state.mode = "qcm";
   state.difficulty = "melange";
   state.questions = shuffle(questions).map((question) => ({
@@ -2039,6 +2140,10 @@ function choose(option) {
       given: option,
     });
   }
+  if (state.isValidationTest) {
+    goNext();
+    return;
+  }
   paintReveal(option, correct);
 }
 
@@ -2163,7 +2268,7 @@ function validateSort() {
 }
 
 function skipQuestion() {
-  if (screen !== "quiz" || state.revealed) return;
+  if (screen !== "quiz" || state.revealed || state.isValidationTest) return;
   const question = currentQuestion();
   state.missed.push({
     nom_commun: question.nom_commun,
@@ -2175,7 +2280,7 @@ function skipQuestion() {
 }
 
 function showHint() {
-  if (state.revealed) return;
+  if (state.revealed || state.isValidationTest) return;
   const box = document.querySelector("[data-hint]");
   const button = document.querySelector("[data-hint-btn]");
   if (!box) return;
@@ -2439,6 +2544,7 @@ async function fillVernacularFrame(frame, commonName, stillHere) {
 }
 
 function openProfile() {
+  abandonValidationTestIfNeeded();
   state.prepToken += 1;
   setScreen("profil");
 }
@@ -2639,6 +2745,7 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
           onClick: (event) => {
             event.preventDefault();
             if (!state.category || screen === "levels") return;
+            abandonValidationTestIfNeeded();
             state.prepToken += 1;
             setScreen("levels");
           },
@@ -3592,6 +3699,7 @@ function mountLevels() {
           ),
         )
       : null,
+    validationTestPanel(),
     state.category?.id === "poissons-france"
       ? h(
           "fieldset",
@@ -3638,8 +3746,53 @@ function mountLevels() {
   );
 }
 
+function validationTestPanel() {
+  if (!canLaunchValidationTest(state.category)) return null;
+  const groups = state.category.groupes || [];
+  const quizCount = Math.min(20, (state.category.questions || []).length);
+  return h(
+    "section",
+    { class: "revise-panel validation-panel" },
+    h(
+      "div",
+      { class: "revise-panel-copy" },
+      h("h2", { class: "revise-title", text: "Test de validation" }),
+      h("p", {
+        class: "revise-blurb",
+        text: "QCM sans indice ni correction avant la fin. Il faut tout juste. Les tentatives sont illimitées.",
+      }),
+    ),
+    h("button", {
+      class: "revise-cta",
+      type: "button",
+      text: `Tester le quiz (${quizCount})`,
+      onClick: () => startValidationTest(),
+    }),
+    groups.length
+      ? h(
+          "div",
+          { class: "validation-groups" },
+          ...groups.map((group) => {
+            const n = Math.min(10, (group.questions || []).length);
+            return h("button", {
+              class: "revise-cta",
+              type: "button",
+              text: `${group.label} (${n})`,
+              onClick: () => startValidationTest(group.id),
+            });
+          }),
+        )
+      : null,
+  );
+}
+
 function quizKicker() {
   const cat = state.category?.categorie || state.dailyMeta?.label || "Quiz";
+  if (state.isValidationTest || (screen === "results" && state.lastValidation)) {
+    const groupId = state.validationGroupId || state.lastValidation?.groupId || "";
+    const group = groupId ? groupLabel(groupId) : "";
+    return group ? `${cat} · Test · ${group}` : `${cat} · Test du quiz`;
+  }
   const level = LEVEL_LABEL[state.difficulty] || "Mélange";
   const mode = modeLabel(state.mode || "qcm");
   return `${cat} · ${level} · ${mode}`;
@@ -4078,7 +4231,7 @@ function mountClassicQuiz() {
   renderTop({
     kicker: quizKicker(),
     title: `Question ${position} sur ${total}`,
-    score: state.score,
+    score: state.isValidationTest ? undefined : state.score,
     onBack: backToMenu,
   });
 
@@ -4087,7 +4240,7 @@ function mountClassicQuiz() {
     : h("p", { class: "description-card", text: question.description || "" });
 
   const actions = h("div", { class: "quiz-actions", "data-actions": "true" });
-  if (showPhoto) {
+  if (!state.isValidationTest && showPhoto) {
     actions.append(
       h("button", {
         class: "btn secondary",
@@ -4099,16 +4252,18 @@ function mountClassicQuiz() {
       }),
     );
   }
-  actions.append(
-    h("button", {
-      class: "btn secondary",
-      type: "button",
-      text: "Indice",
-      "data-hint-btn": "true",
-      onClick: showHint,
-    }),
-  );
-  if (state.difficulty === "melange" && !state.isDaily && !state.revealed) {
+  if (!state.isValidationTest) {
+    actions.append(
+      h("button", {
+        class: "btn secondary",
+        type: "button",
+        text: "Indice",
+        "data-hint-btn": "true",
+        onClick: showHint,
+      }),
+    );
+  }
+  if (!state.isValidationTest && state.difficulty === "melange" && !state.isDaily && !state.revealed) {
     actions.append(
       h("button", {
         class: "btn secondary",
@@ -4152,7 +4307,10 @@ function mountClassicQuiz() {
   show(
     view,
     progressBar(position, total),
-    state.difficulty === "melange"
+    state.isValidationTest
+      ? h("p", { class: "note", text: "Test en cours : pas d’indice, correction à la fin." })
+      : null,
+    !state.isValidationTest && state.difficulty === "melange"
       ? h("p", { class: "pill", text: LEVEL_LABEL[question.difficulte] || question.difficulte })
       : null,
     frame,
@@ -5408,6 +5566,7 @@ function similarSpecies(question) {
 }
 
 function openReference() {
+  abandonValidationTestIfNeeded();
   state.prepToken += 1;
   const category = referenceCategory();
   if (!category) return;
