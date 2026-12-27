@@ -8,7 +8,7 @@
     "start": "node server/index.js",
     "dev": "node server/index.js",
     "sitemap": "node scripts/build-sitemap.mjs",
-    "test": "node --test server/test/*.js"
+    "test": "node --test server/test/*.js server/test/*.mjs"
   },
   "engines": {
     "node": ">=18"
