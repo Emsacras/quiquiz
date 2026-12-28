@@ -8,9 +8,10 @@ const path = require("path");
 const crypto = require("crypto");
 const { config } = require("../config");
 const { fetchAllowlisted } = require("./safeImageFetch");
-const { loadQuizEntries, listQuizIds, readyThreshold, isSingletonKind } = require("./testStockCatalog");
+const { loadQuizEntries, listQuizIds, readyThreshold, isSingletonKind, mediaKindForQuizId } = require("./testStockCatalog");
 const { collectEntryPhotos, TARGET } = require("./testPhotoSearch");
 const { normalizeFileTitle, isFlagTitle, kindAcceptsTitle } = require("./testPhotoFilter");
+const { outlineFile, isEntryOutline, serveOutline } = require("./testOutline");
 
 const CACHE_MAX_BYTES = Number(process.env.TEST_STOCK_CACHE_BYTES) || 400 * 1024 * 1024;
 const TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
@@ -117,28 +118,37 @@ function readQuizStock(quizId) {
     return data;
 }
 
-function usablePhotos(entry, kind, blocked, reported) {
+function isFixedOutline(quizId) {
+    return mediaKindForQuizId(quizId) === "map";
+}
+
+function usablePhotos(entry, kind, blocked, reported, catalogEntry = null) {
     const photos = Array.isArray(entry?.photos) ? entry.photos : [];
+    if (kind === "map") {
+        return photos
+            .filter((photo) => kindAcceptsTitle(kind, photo?.title) && Boolean(outlineFile(photo.url)))
+            .filter((photo) => !catalogEntry || isEntryOutline(catalogEntry, photo))
+            .slice(0, 1);
+    }
     return photos.filter((photo) => {
         const title = normalizeFileTitle(photo?.title);
         if (!title || photo.rejected) return false;
         if (blocked.has(title) || reported.has(title)) return false;
-        if (kind === "map" && isFlagTitle(title)) return false;
         if (kind === "flag") return isFlagTitle(title) && Boolean(photo.url);
         if (!kindAcceptsTitle(kind, title)) return false;
         return Boolean(photo.url || photo.title);
     });
 }
 
-function drawPool(entry, kind, blocked, reported) {
-    const usable = usablePhotos(entry, kind, blocked, reported);
+function drawPool(entry, kind, blocked, reported, catalogEntry = null) {
+    const usable = usablePhotos(entry, kind, blocked, reported, catalogEntry);
     const validated = usable.filter((photo) => photo.validated);
     if (!isSingletonKind(kind) && validated.length >= 10) return validated;
     return usable;
 }
 
-function isEntryReady(entry, kind, blocked, reported) {
-    return drawPool(entry, kind, blocked, reported).length >= readyThreshold(kind);
+function isEntryReady(entry, kind, blocked, reported, catalogEntry = null) {
+    return drawPool(entry, kind, blocked, reported, catalogEntry).length >= readyThreshold(kind);
 }
 
 function readyCounts() {
@@ -153,7 +163,7 @@ function readyCounts() {
         const total = quizMeta?.entries.length || 0;
         if (stored) {
             for (const entry of quizMeta.entries) {
-                if (isEntryReady(stored.entries[entry.entryKey], kind, blocked, reported)) ready += 1;
+                if (isEntryReady(stored.entries[entry.entryKey], kind, blocked, reported, entry)) ready += 1;
             }
         }
         quizzes[quizId] = {
@@ -226,13 +236,13 @@ function drawEntries(quizId, count) {
     if (!stored) return { ok: false, error: "stock" };
     const blocked = blacklistTitles();
     const reported = reportedTitles();
-    const ready = quiz.entries.filter((entry) => isEntryReady(stored.entries[entry.entryKey], quiz.kind, blocked, reported));
+    const ready = quiz.entries.filter((entry) => isEntryReady(stored.entries[entry.entryKey], quiz.kind, blocked, reported, entry));
     const need = Math.max(0, Number(count) || 0);
     if (ready.length < need) return { ok: false, error: "short", ready: ready.length };
     const picked = shuffle(ready).slice(0, need);
     const items = [];
     for (const entry of picked) {
-        const pool = drawPool(stored.entries[entry.entryKey], quiz.kind, blocked, reported);
+        const pool = drawPool(stored.entries[entry.entryKey], quiz.kind, blocked, reported, entry);
         const photo = shuffle(pool)[0];
         const token = issueToken({
             quizId: quiz.quizId,
@@ -256,12 +266,14 @@ function creditForToken(token) {
     if (!row.answered) return null;
     const photo = findPhoto(row.quizId, row.entryKey, row.photoId);
     if (!photo) return null;
-    return {
+    const credit = {
         artist: photo.artist || "",
         license: photo.license || "",
         licenseUrl: photo.licenseUrl || "",
         commonsPage: photo.commonsPage || ""
     };
+    if (photo.creditLabel) credit.label = photo.creditLabel;
+    return credit;
 }
 
 function markAnswered(token, { correct = false } = {}) {
@@ -270,11 +282,12 @@ function markAnswered(token, { correct = false } = {}) {
     row.answered = true;
     tokens.set(String(token), row);
     saveTokens();
-    if (correct) validateShownPhoto(row.quizId, row.entryKey, row.photoId);
+    if (correct && !isFixedOutline(row.quizId)) validateShownPhoto(row.quizId, row.entryKey, row.photoId);
     return { ok: true };
 }
 
 function validateShownPhoto(quizId, entryKey, photoId) {
+    if (isFixedOutline(quizId)) return { ok: true, skipped: true };
     const stored = readQuizStock(quizId);
     const entry = stored?.entries?.[entryKey];
     if (!entry) return { ok: false, error: "missing" };
@@ -293,6 +306,7 @@ function reportShownPhoto(token, { ip = "", categoryId = "" } = {}) {
     if (!row) return { ok: false, error: "token" };
     const photo = findPhoto(row.quizId, row.entryKey, row.photoId);
     if (!photo) return { ok: false, error: "photo" };
+    if (isFixedOutline(row.quizId)) return { ok: false, error: "fixed" };
     const { addReport } = require("./quizPoolService");
     const reported = addReport({
         name: `${row.quizId}::${row.entryKey}`,
@@ -403,6 +417,12 @@ async function servePhoto(token) {
     if (!row) return { ok: false, status: 404 };
     const photo = findPhoto(row.quizId, row.entryKey, row.photoId);
     if (!photo) return { ok: false, status: 404 };
+    if (isFixedOutline(row.quizId)) {
+        const entry = loadQuizEntries(row.quizId)?.entries.find((item) => item.entryKey === row.entryKey);
+        const svg = entry ? await serveOutline(entry, photo) : null;
+        if (!svg) return { ok: false, status: 404 };
+        return { ok: true, buffer: svg, contentType: "image/svg+xml" };
+    }
     const abs = cachePath(photo.id);
     if (abs && fs.existsSync(abs)) {
         fs.utimesSync(abs, new Date(), new Date());
@@ -456,6 +476,7 @@ function photosFromCollect(quizId, entryKey, items, kind) {
         license: item.license || "",
         licenseUrl: item.licenseUrl || "",
         commonsPage: item.commonsPage || "",
+        ...(item.creditLabel ? { creditLabel: item.creditLabel } : {}),
         validated: false,
         singleton: isSingletonKind(kind)
     }));
@@ -481,6 +502,20 @@ function mergePhotoLists(previous, incoming) {
 async function buildQuizStock(quizId, { extend = true } = {}) {
     const quiz = loadQuizEntries(quizId);
     if (!quiz) throw new Error(`quiz ${quizId}`);
+    if (quiz.kind === "map") {
+        const entries = {};
+        for (const entry of quiz.entries) {
+            const collected = await collectEntryPhotos(entry, { wide: true, cap: 1 });
+            entries[entry.entryKey] = {
+                entryKey: entry.entryKey,
+                photos: photosFromCollect(quiz.quizId, entry.entryKey, collected.wide.slice(0, 1), quiz.kind)
+            };
+        }
+        const fixed = { quizId: quiz.quizId, kind: quiz.kind, savedAt: Date.now(), entries };
+        writeJsonAtomic(quizFile(quiz.quizId), fixed);
+        rebuildIndex();
+        return fixed;
+    }
     const previous = readQuizStock(quiz.quizId) || { quizId: quiz.quizId, kind: quiz.kind, entries: {} };
     const next = {
         quizId: quiz.quizId,

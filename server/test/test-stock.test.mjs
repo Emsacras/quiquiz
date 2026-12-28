@@ -7,6 +7,12 @@ import test from "node:test";
 import express from "express";
 import sharp from "sharp";
 import { createRequire } from "node:module";
+import {
+  countryOutlineUrl,
+  countryOutlineSlug,
+  COUNTRY_OUTLINE_CREDIT,
+  COUNTRY_OUTLINE_SOURCE
+} from "../../public/js/country-outlines.js";
 
 const require = createRequire(import.meta.url);
 
@@ -31,8 +37,12 @@ const {
   reportShownPhoto,
   readyCounts,
   photoIdFor,
-  readQuizStock
+  readQuizStock,
+  buildQuizStock,
+  validateShownPhoto
 } = require("../services/testStockService");
+const { outlineSlug, neutralOutlineSvg } = require("../services/testOutline");
+const { config } = require("../config");
 const { createQuizRoutes } = require("../routes/quizRoutes");
 
 function writeStock(quizId, kind, entries) {
@@ -73,7 +83,8 @@ test("écarte cartes, drapeaux, logos, dessins et peintures", () => {
   assert.equal(isFlagTitle("File:Flag of France.svg"), true);
   assert.equal(isMapTitle("File:Flag of France.svg"), false);
   assert.equal(kindAcceptsTitle("map", "File:Flag of France.svg"), false);
-  assert.equal(kindAcceptsTitle("map", "File:France blank map.svg"), true);
+  assert.equal(kindAcceptsTitle("map", "File:France blank map.svg"), false);
+  assert.equal(kindAcceptsTitle("map", "Outline:france"), true);
 });
 
 test("n'accepte que les licences réutilisables avec crédit", () => {
@@ -225,4 +236,92 @@ test("un fichier de quiz déjà écrit reste lisible si l'index manque", () => {
   const counts = readyCounts();
   assert.equal(counts.fossiles.ready, 1);
   assert.equal(readQuizStock("fossiles").entries[entry.entryKey].photos.length, 10);
+});
+
+test("les 197 contours de test sont les SVG fixes Natural Earth, servis sans nom", async () => {
+  const quiz = loadQuizEntries("pays-monde");
+  assert.equal(quiz.entries.length, 197);
+  const first = quiz.entries[0];
+  writeStock("pays-monde", "map", {
+    [first.entryKey]: {
+      entryKey: first.entryKey,
+      photos: [{ id: "a".repeat(24), title: "File:France blank map.svg", url: "https://upload.wikimedia.org/x.svg" }]
+    }
+  });
+  assert.equal(readyCounts()["pays-monde"].ready, 0);
+
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    throw new Error("no network for outlines");
+  };
+  try {
+    const stock = await buildQuizStock("pays-monde");
+    assert.equal(readyCounts()["pays-monde"].ready, 197);
+    for (const entry of quiz.entries) {
+      const list = stock.entries[entry.entryKey].photos;
+      assert.equal(list.length, 1);
+      assert.equal(list[0].url, countryOutlineUrl(entry.nomScientifique));
+      assert.equal(outlineSlug(entry.nomScientifique), countryOutlineSlug(entry.nomScientifique));
+    }
+
+    const drawn = drawEntries("pays-monde", 197);
+    assert.equal(drawn.ok, true);
+    const byKey = new Map(quiz.entries.map((entry) => [entry.entryKey, entry]));
+    for (const item of drawn.items) {
+      const entry = byKey.get(item.entryKey);
+      assert.match(item.imageUrl, /^\/api\/test-images\/[A-Za-z0-9_-]+$/);
+      const served = await servePhoto(item.token);
+      assert.equal(served.ok, true);
+      assert.equal(served.contentType, "image/svg+xml");
+      const svg = served.buffer.toString("utf8");
+      const source = fs.readFileSync(path.join(config.publicRoot, countryOutlineUrl(entry.nomScientifique)), "utf8");
+      assert.equal(svg, source);
+      assert.doesNotMatch(svg, /<(text|title|desc|metadata|image|use|script)\b|<!--|\sid=|\sclass=/);
+      assert.equal(creditForToken(item.token), null);
+    }
+
+    const item = drawn.items[0];
+    assert.equal(markAnswered(item.token, { correct: true }).ok, true);
+    const credit = creditForToken(item.token);
+    assert.equal(credit.label, COUNTRY_OUTLINE_CREDIT);
+    assert.equal(credit.artist, "Natural Earth");
+    assert.equal(credit.license, "domaine public");
+    assert.equal(credit.licenseUrl, COUNTRY_OUTLINE_SOURCE);
+    assert.equal(validateShownPhoto("pays-monde", item.entryKey, item.photoId).skipped, true);
+    assert.equal(readQuizStock("pays-monde").entries[item.entryKey].photos[0].validated, false);
+    assert.equal(reportShownPhoto(item.token, { ip: "test" }).ok, false);
+    assert.equal(readyCounts()["pays-monde"].ready, 197);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.deepEqual(calls, []);
+
+  const leaked = '<svg><title>France</title><path id="france" stroke-width="1.5" d="M1 2l3 4z"/></svg>';
+  assert.equal(neutralOutlineSvg(leaked).includes("rance"), false);
+});
+
+test("la route neutre sert un contour SVG sans nom dans les en-têtes", async () => {
+  await buildQuizStock("pays-monde");
+  const quiz = loadQuizEntries("pays-monde");
+  const item = drawEntries("pays-monde", 1).items[0];
+  const entry = quiz.entries.find((row) => row.entryKey === item.entryKey);
+  const app = express();
+  app.use("/api", createQuizRoutes());
+  const server = await new Promise((resolve) => {
+    const httpServer = http.createServer(app);
+    httpServer.listen(0, "127.0.0.1", () => resolve(httpServer));
+  });
+  const { port } = server.address();
+  const response = await fetch(`http://127.0.0.1:${port}${item.imageUrl}`);
+  const body = await response.text();
+  const headers = Object.fromEntries(response.headers.entries());
+  await new Promise((resolve) => server.close(resolve));
+  assert.equal(response.status, 200);
+  assert.match(headers["content-type"], /^image\/svg\+xml/);
+  assert.equal(headers["content-disposition"], "inline");
+  const blob = `${JSON.stringify(headers)} ${body}`.toLowerCase();
+  assert.equal(blob.includes(countryOutlineSlug(entry.nomScientifique)), false);
+  assert.equal(blob.includes("contours"), false);
 });

@@ -6,9 +6,6 @@
 const PHOTO_REJECT =
     /distribution|r[ée]partition|verbreitung|locator|drawing|dessin|illustration|illustrated|diagram|schematic|lithograph|engraving|gravure|watercolor|watercolour|aquarelle|painting|peinture|\boil on\b|artwork|sculpture|statue|cladogram|spectrogram|sonogram|\bmaps?\b|\bcartes?\b|\bkarte\b|\brange\b|\bicon\b|\blogo\b|\bflags?\b|\bdrapeaux?\b|coat of arms|blason|\bstamp\b|timbre|\bplate\b|herbarium|planche/i;
 
-const MAP_FILE_REJECT =
-    /province|department|d[ée]partement|arrondissement|municip|communes?\b|county|oblast|canton|district|electoral|election|[ée]lection|population|language|religion|climate|satellite|relief|orthophoto|historical|history|histoire|flag map|locator map of|highlighted|globe scheme|subdivisions?|\bregions?\b|r[ée]gions?\b|states of|borders of (states|provinces|regions|departments|communes)|gemeinden|kommunen|prefectur|\badm\b|overseas territories|maploc|basemap|physical map|topograph|\bflags?\b|\bdrapeaux?\b/i;
-
 const SUBCAT_REJECT =
     /distribution|r[ée]partition|verbreitung|\bmaps?\b|\bcartes?\b|\beggs?\b|\bnests?\b|skeleton|skull|anatomy|artwork|\bin art\b|stamp|icon|logo|diagram|cultural|\bvideos?\b|\baudio\b|\bcalls?\b|\bsongs?\b|sonogram|spectrogram|drawings?|illustrations?|paintings?|flags?/i;
 
@@ -58,13 +55,9 @@ function isFlagTitle(title) {
     return /^Flag of /i.test(fileBase(clean));
 }
 
+/** Seuls les contours fixes Natural Earth servent de carte. */
 function isMapTitle(title) {
-    const clean = normalizeFileTitle(title);
-    if (!clean.startsWith("File:")) return false;
-    const file = fileBase(clean);
-    if (!/\.(jpe?g|png|svg)$/i.test(file)) return false;
-    if (isFlagTitle(clean)) return false;
-    return !MAP_FILE_REJECT.test(file);
+    return /^Outline:[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizeFileTitle(title));
 }
 
 function isPhotoTitle(title) {

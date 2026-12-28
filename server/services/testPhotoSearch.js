@@ -11,9 +11,9 @@ const {
     isReusableLicense,
     kindAcceptsTitle,
     licenseLabel,
-    creditFromExtmetadata,
-    isFlagTitle
+    creditFromExtmetadata
 } = require("./testPhotoFilter");
+const { outlineForEntry } = require("./testOutline");
 
 const TARGET = 20;
 const WIKI_LANGS_TODAY = ["fr", "en"];
@@ -50,20 +50,16 @@ function fileFromWikiUrl(url) {
     }
 }
 
-function itemFromPage(page, kind, { requireHint = false, allowAnyLicense = false, extraNeedles = null } = {}) {
+function itemFromPage(page, kind, { requireHint = false, extraNeedles = null } = {}) {
     const title = normalizeFileTitle(page?.title);
     if (!kindAcceptsTitle(kind, title, { requireHint, extraNeedles })) return null;
     const info = page?.imageinfo?.[0];
     if (!info) return null;
     const mime = String(info.mime || "");
-    if (kind === "map") {
-        if (mime && !/^image\/(jpeg|png|svg\+xml)$/i.test(mime)) return null;
-    } else if (kind !== "flag") {
-        if (mime && !/^image\/(jpeg|png)$/i.test(mime)) return null;
-    }
+    if (kind !== "flag" && mime && !/^image\/(jpeg|png)$/i.test(mime)) return null;
     if (info.width && info.height && Math.min(info.width, info.height) < 120) return null;
     const license = licenseLabel(info.extmetadata);
-    if (!allowAnyLicense && kind !== "flag" && !isReusableLicense(license)) return null;
+    if (kind !== "flag" && !isReusableLicense(license)) return null;
     const chosen = isHttps(info.thumburl) ? info.thumburl : info.url;
     const original = isHttps(info.url) ? info.url : chosen;
     if (!isHttps(original) && !isHttps(chosen)) return null;
@@ -298,33 +294,9 @@ function themedQueries(entry) {
     return [scientific, common];
 }
 
-function mapCategories(countryName) {
-    const name = String(countryName || "")
-        .trim()
-        .replace(/_/g, " ");
-    return [
-        `Category:SVG blank maps of ${name}`,
-        `Category:Blank SVG maps of ${name}`,
-        `Category:Blank maps of ${name}`,
-        `Category:Outline maps of ${name}`,
-        `Category:Location maps of ${name}`
-    ];
-}
-
-async function collectMaps(entry, cap) {
-    let items = [];
-    for (const category of mapCategories(entry.nomScientifique || entry.nomCommun)) {
-        if (items.length >= cap) break;
-        items = mergeItems(items, await categoryFiles(category, "map", cap, { allowAnyLicense: true }), cap);
-    }
-    if (items.length < 1) {
-        const name = entry.nomScientifique || entry.nomCommun;
-        for (const query of [`${name} blank map`, `${name} outline map`, `${name} location map`]) {
-            items = mergeItems(items, await searchFiles(query, "map", 12, { allowAnyLicense: true }), cap);
-            if (items.length >= 1) break;
-        }
-    }
-    return items.filter((item) => !isFlagTitle(item.title));
+async function collectOutline(entry) {
+    const outline = await outlineForEntry(entry);
+    return outline ? [outline] : [];
 }
 
 async function collectFlag(entry) {
@@ -412,7 +384,7 @@ async function collectThemedToday(entry, cap) {
 
 async function collectToday(entry, cap = TARGET) {
     if (entry.kind === "flag") return collectFlag(entry);
-    if (entry.kind === "map") return collectMaps(entry, 1);
+    if (entry.kind === "map") return collectOutline(entry);
     if (entry.kind === "species") return collectSpeciesToday(entry, cap);
     return collectThemedToday(entry, cap);
 }
@@ -467,7 +439,7 @@ async function collectWide(entry, existing, cap = TARGET) {
             }
         }
     }
-    return items.filter((item) => entry.kind !== "map" || !isFlagTitle(item.title));
+    return items;
 }
 
 async function collectEntryPhotos(entry, { wide = true, cap = TARGET } = {}) {

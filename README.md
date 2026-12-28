@@ -49,7 +49,7 @@ Les tests et le défi du jour tirent leurs images dans `data-runtime/test-stock/
 npm run test-stock
 ```
 
-La commande parcourt les 20 quiz, cherche au moins 10 photos réutilisables par entrée (drapeaux et contours : une image), et écrit un fichier par quiz. Relancer la commande étend la réserve. Un arrêt laisse les quiz déjà écrits utilisables. `--quiz reptiles-france` limite à un quiz, `--refresh` reconstruit même les entrées déjà pleines.
+La commande parcourt les 20 quiz, cherche au moins 10 photos réutilisables par entrée (drapeaux : une image), et écrit un fichier par quiz. Les contours de pays reprennent les SVG fixes Natural Earth, servis sous une adresse neutre et sans validation photo. Relancer la commande étend la réserve. Un arrêt laisse les quiz déjà écrits utilisables. `--quiz reptiles-france` limite à un quiz, `--refresh` reconstruit même les entrées déjà pleines.
 
 Les fichiers image ne sont pas tous stockés : le serveur récupère la photo à l'affichage, la ré-encode sans métadonnée, et garde un cache d'au plus 400 Mo. Les métadonnées (titre, crédit, licence) restent à côté, hors des URL.
 
