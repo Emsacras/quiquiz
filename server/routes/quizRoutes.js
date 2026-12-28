@@ -21,6 +21,7 @@ const {
     dismissReport
 } = require("../services/quizPoolService");
 const { issueImageGrant } = require("../services/imageGrant");
+const { servePhoto, readyCounts } = require("../services/testStockService");
 const { requireAdminSteam } = require("../middleware/requireAdminSteam");
 const { requireUser } = require("../middleware/requireUser");
 const { createRateLimit } = require("../http/rateLimit");
@@ -114,6 +115,31 @@ function createQuizRoutes() {
     router.get("/blocked-titles", requireUser, (req, res) => {
         res.set("Cache-Control", "no-store");
         res.json({ titles: listBlacklist().map((entry) => entry.title) });
+    });
+
+    /** Image de test : adresse neutre, aucun nom dans l'URL ni les en-têtes. */
+    router.get("/test-images/:token", async (req, res) => {
+        try {
+            const result = await servePhoto(req.params.token);
+            if (!result.ok) {
+                res.status(result.status || 404).json({ error: "missing" });
+                return;
+            }
+            res.set("Cache-Control", "no-store");
+            res.set("Content-Type", result.contentType || "image/jpeg");
+            res.set("Content-Disposition", "inline");
+            res.set("X-Content-Type-Options", "nosniff");
+            res.send(result.buffer);
+        } catch (error) {
+            console.error("[test-image]", error && error.message ? error.message : error);
+            res.status(502).json({ error: "image" });
+        }
+    });
+
+    /** Nombre d'entrées prêtes par quiz, sans nom d'espèce. */
+    router.get("/test-stock/ready", (_req, res) => {
+        res.set("Cache-Control", "no-store");
+        res.json({ quizzes: readyCounts() });
     });
 
     router.get("/media/:speciesDir/:filename", (req, res) => {
