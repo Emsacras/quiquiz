@@ -99,6 +99,25 @@ export function confirmGoodImage({ name, title, url, answer } = {}) {
   })().catch(() => {});
 }
 
+function photoKey(url) {
+  const title = metaForUrl(url).title || titleForUrl(url);
+  return title ? String(title).replace(/_/g, " ") : String(url || "");
+}
+
+/** Photos de la même réponse qui ne sont pas déjà affichées ou essayées. */
+export function replacementPhotos(urls, used = []) {
+  const seen = new Set((used || []).filter(Boolean).map(photoKey));
+  const out = [];
+  for (const url of urls || []) {
+    if (!url) continue;
+    const key = photoKey(url);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(url);
+  }
+  return out;
+}
+
 export function attachReportControl(host, options = {}) {
   if (!host) return;
   host.querySelector("[data-report-mod]")?.remove();
@@ -148,8 +167,8 @@ export function attachReportControl(host, options = {}) {
     // Validée : pas de rejet local (sinon hydrateReportedTitles la retirerait du pool).
     if (!validated) rememberReportedLocally(title);
     bar.remove();
-    // Validée : on garde la photo à l’écran (l’admin tranchera). Sinon → image suivante.
-    options.onReported?.({ title, name, url, host, validated, skip: !validated });
+    // Validée ou non : une autre photo de la même réponse. Le signalement reste en modération.
+    options.onReported?.({ title, name, url, host, validated });
   });
   bar.appendChild(btn);
   host.appendChild(bar);

@@ -43,7 +43,7 @@ import {
 } from "./quiz-page.js";
 import { startOnboarding } from "./onboarding.js";
 import { loadAdminSession, syncPhotoModFromImg } from "./admin-mod.js";
-import { attachReportControl, confirmGoodImage, hydrateReportedTitles } from "./report.js";
+import { attachReportControl, confirmGoodImage, hydrateReportedTitles, replacementPhotos } from "./report.js";
 import { allDueCards, dueCards, dueCount, markCardAgain, markCardOk, upsertMissedCards } from "./learning.js";
 import {
   buildDailyPerfectMonth,
@@ -216,9 +216,7 @@ function attachPlayerMediaTools(frame, img, scientificName, onSkip) {
     title: img.dataset.photoTitle || meta.title,
     validated,
     categoryId: state.category?.id || "",
-    onReported: ({ skip } = {}) => {
-      if (skip !== false) onSkip?.();
-    },
+    onReported: () => onSkip?.(),
   });
   updateShownCredit(url);
 }
@@ -5712,8 +5710,8 @@ function mountPairQuiz() {
   );
 
   const still = () => screen === "quiz" && state.index + 1 === position;
-  fillKnownFrame(left, question.left.url, still, question.left.nom_scientifique);
-  fillKnownFrame(right, question.right.url, still, question.right.nom_scientifique);
+  fillKnownFrame(left, question.left.url, still, question.left.nom_scientifique, spareFor(question.left, [question.right]));
+  fillKnownFrame(right, question.right.url, still, question.right.nom_scientifique, spareFor(question.right, [question.left]));
 }
 
 function paintPairReveal(answer, correct) {
@@ -5800,8 +5798,8 @@ function pairQuestion(same, left, leftUrl, right, rightUrl) {
   const sameName = left.nom_commun === right.nom_commun;
   return {
     same,
-    left: { nom_commun: left.nom_commun, nom_scientifique: left.nom_scientifique, url: leftUrl },
-    right: { nom_commun: right.nom_commun, nom_scientifique: right.nom_scientifique, url: rightUrl },
+    left: { nom_commun: left.nom_commun, nom_scientifique: left.nom_scientifique, url: leftUrl, urls: left.urls || [] },
+    right: { nom_commun: right.nom_commun, nom_scientifique: right.nom_scientifique, url: rightUrl, urls: right.urls || [] },
     nom_commun: sameName ? left.nom_commun : `${left.nom_commun} / ${right.nom_commun}`,
     nom_scientifique: sameName
       ? left.nom_scientifique
@@ -6022,6 +6020,7 @@ function mountVariantQuiz() {
       member.url,
       () => screen === "quiz" && state.index + 1 === position && frame.isConnected,
       member.nom_scientifique,
+      spareFor(member, question.members.filter((other) => other !== member)),
     );
     return card;
   });
@@ -6180,7 +6179,8 @@ function sexColumn(side, bird, position) {
     frame,
     bird.url,
     () => screen === "quiz" && state.index + 1 === position && frame.isConnected,
-    bird.nom_scientifique,
+    currentQuestion().nom_scientifique,
+    spareFor(bird, [currentQuestion()[side === "left" ? "right" : "left"]]),
   );
   return column;
 }
@@ -6233,6 +6233,7 @@ function drawSpeciesPhoto(ready, avoidUrl) {
     nom_scientifique: chosen.species.nom_scientifique,
     explication: chosen.species.explication,
     url: chosen.urls[Math.floor(Math.random() * chosen.urls.length)],
+    urls: chosen.species.urls,
     chosen: "",
   };
 }
@@ -6243,7 +6244,7 @@ function drawSexPhoto(photos, avoidUrl) {
   for (const sex of order) {
     const urls = (photos[sex] || []).filter((url) => url && url !== avoidUrl);
     if (!urls.length) continue;
-    return { sex, url: urls[Math.floor(Math.random() * urls.length)] };
+    return { sex, url: urls[Math.floor(Math.random() * urls.length)], urls: photos[sex] };
   }
   return null;
 }
@@ -6565,7 +6566,12 @@ async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, image
         img.dataset.photoTitle = meta.title || "";
         img.dataset.validated = meta.validated ? "1" : "";
         if (meta.sourceUrl) img.dataset.sourceUrl = meta.sourceUrl;
-        attachPlayerMediaTools(frame, img, scientificName, () => tryNext());
+        else delete img.dataset.sourceUrl;
+        attachPlayerMediaTools(frame, img, scientificName, () => {
+          // Après les photos validées, le reste du bassin de la même réponse.
+          urls.push(...shuffle(replacementPhotos(result.urls || [], urls)));
+          tryNext();
+        });
         onReady?.({ failed: false, source: result.source });
       },
       onFail: () => {
@@ -6579,7 +6585,21 @@ async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, image
   tryNext();
 }
 
-function fillKnownFrame(frame, url, stillHere, scientificName = "") {
+/** Autres photos de la même réponse, sans reprendre celle affichée ou signalée à côté. */
+function spareFor(photo, siblings) {
+  return {
+    urls: photo.urls || [],
+    avoid: () => siblings.flatMap((other) => [other?.url, ...(other?.reported || [])]).filter(Boolean),
+    onReport: () => {
+      photo.reported = [...(photo.reported || []), photo.url];
+    },
+    onSwap: (url) => {
+      photo.url = url;
+    },
+  };
+}
+
+function fillKnownFrame(frame, url, stillHere, scientificName = "", spare = null) {
   const img = frame.querySelector("[data-photo]");
   const spinner = frame.querySelector("[data-spinner]");
   const status = frame.querySelector("[data-status]");
@@ -6599,33 +6619,51 @@ function fillKnownFrame(frame, url, stillHere, scientificName = "") {
     frame.querySelector("[data-admin-mod]")?.remove();
   };
 
+  const tried = [url];
+  const replace = () => {
+    if (!stillHere()) return;
+    cancelAttempt?.();
+    spare?.onReport();
+    const [next] = spare ? replacementPhotos(spare.urls, [...tried, ...spare.avoid()]) : [];
+    if (!next) {
+      fail();
+      if (status) status.textContent = quizCopy().mediaSignaled;
+      return;
+    }
+    tried.push(next);
+    spare.onSwap(next);
+    show(next, replace);
+  };
+
+  const show = (src, onError) => {
+    img.dataset.final = "";
+    frame.classList.add("is-loading");
+    if (spinner) spinner.hidden = false;
+    cancelAttempt = bindImageAttempt(img, {
+      onLoad: () => {
+        if (!stillHere() || img.dataset.final === "1") return;
+        if (img.naturalWidth === 0) {
+          onError();
+          return;
+        }
+        if (spinner) spinner.hidden = true;
+        frame.classList.remove("is-loading");
+        if (status) status.textContent = "";
+        const shownUrl = img.currentSrc || img.src;
+        const meta = metaForUrl(shownUrl);
+        img.dataset.photoTitle = meta.title || "";
+        img.dataset.validated = meta.validated ? "1" : "";
+        if (meta.sourceUrl) img.dataset.sourceUrl = meta.sourceUrl;
+        else delete img.dataset.sourceUrl;
+        attachPlayerMediaTools(frame, img, scientificName || img.dataset.species || "", replace);
+      },
+      onFail: () => onError(),
+    });
+    img.src = src;
+  };
+
   img.alt = quizCopy().compareAlt;
-  img.dataset.final = "";
-  frame.classList.add("is-loading");
-  if (spinner) spinner.hidden = false;
-  cancelAttempt = bindImageAttempt(img, {
-    onLoad: () => {
-      if (!stillHere() || img.dataset.final === "1") return;
-      if (img.naturalWidth === 0) {
-        fail();
-        return;
-      }
-      if (spinner) spinner.hidden = true;
-      frame.classList.remove("is-loading");
-      if (status) status.textContent = "";
-      const shownUrl = img.currentSrc || img.src;
-      const meta = metaForUrl(shownUrl);
-      img.dataset.photoTitle = meta.title || "";
-      img.dataset.validated = meta.validated ? "1" : "";
-      if (meta.sourceUrl) img.dataset.sourceUrl = meta.sourceUrl;
-      attachPlayerMediaTools(frame, img, scientificName || img.dataset.species || "", () => {
-        fail();
-        if (status) status.textContent = quizCopy().mediaSignaled;
-      });
-    },
-    onFail: () => fail(),
-  });
-  img.src = url;
+  show(url, fail);
 }
 
 function mountResults() {
