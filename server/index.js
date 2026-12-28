@@ -19,6 +19,7 @@ const { createDailyRoutes, claimGuestDaily } = require("./routes/dailyRoutes");
 const { createDailyEngine } = require("./services/dailyChallengeService");
 const { attachDuelHub } = require("./realtime/duelHub");
 const { createTestRoutes } = require("./routes/testRoutes");
+const { createLeaderboardRoutes } = require("./routes/leaderboardRoutes");
 const { createTestEngine } = require("./services/testEngine");
 const { safeReturnTo, returnPath } = require("./auth/returnTo");
 const { steamIdOf, purgeLegacyValidations } = require("./services/userStore");
@@ -190,6 +191,7 @@ app.use("/api", createFriendRoutes());
 app.use("/api", createDuelRoutes());
 app.use("/api", createDailyRoutes(dailyEngine));
 app.use("/api", createTestRoutes(testEngine));
+app.use("/api", createLeaderboardRoutes());
 app.use("/api", createQuizRoutes());
 app.use("/api/admin/photos", createQuizAdminRoutes());
 

@@ -96,6 +96,7 @@ import {
   loginSteam,
   loginForTest,
   loginForDaily,
+  loginForRanking,
   logout,
   saveDisplayName,
   scheduleProgressSync,
@@ -117,6 +118,7 @@ import {
 } from "./duel.js";
 import { VARIANT_FAMILIES } from "./variant-families.js";
 import { openDiploma, renderDiplomaCard } from "./diplome.js";
+import { pseudoErrorMessage, rankingApi, renderClassement } from "./classement.js";
 import { createDailyFlow, dailyApi, dailyPanel, formatDailyMs } from "./daily-page.js";
 import { notebookPages, notebookSummary, plural, renderCarnet, reviewGroups, stampTotals } from "./carnet.js";
 import { pickGroupTestQuestions, pickQuizTestQuestions, purgeLegacyValidations } from "./validation.js";
@@ -2173,7 +2175,7 @@ const dailyFlow = createDailyFlow({
       : null,
   mascot: (ratio) => mascotImg(ratio >= 0.5 ? MASCOT.victory : MASCOT.fail, "results-mascot", "96"),
   providers: getProviders,
-  meId: () => getCachedMe()?.id || "",
+  onRanking: () => openClassement(),
   onLogin: loginForDaily,
   onHome: () => goHome(),
 });
@@ -4349,58 +4351,107 @@ function mountCarnet() {
   );
 }
 
-async function mountClassement() {
-  setPageSeo({
-    title: "Classement — QuiQuiz",
-    description: "Classement du défi du jour.",
-  });
-  renderTop({ title: "Classement" });
-  view.replaceChildren(h("p", { class: "lede", text: "Chargement du classement du jour…" }));
+const ranking = { period: "week", board: null, daily: null, dailyMine: null, dailyOpen: false, editing: "", draft: "", error: "", busy: false, token: 0 };
+
+async function loadRanking() {
+  const token = ++ranking.token;
   const date = parisDateKey();
-  const [data, payload] = await Promise.all([fetchDailyLeaderboard(date), fetchDailyToday()]);
-  const dailyLocal = payload?.daily.mode === "server" ? payload.mine : finalizeStaleDailyAttempt("", date) || getGlobalDailyResult(date);
-  if (screen !== "classement") return;
-  const entries = Array.isArray(data?.entries) ? data.entries : [];
-  const me = getCachedMe();
+  const [board, daily, payload] = await Promise.all([rankingApi.load(ranking.period), fetchDailyLeaderboard(date), fetchDailyToday()]);
+  if (token !== ranking.token) return;
+  ranking.board = board.ok ? board.data : null;
+  ranking.daily = daily;
+  ranking.dailyMine = payload?.daily.mode === "server" ? payload.mine : finalizeStaleDailyAttempt("", date) || getGlobalDailyResult(date);
+  if (screen === "classement") paintClassement();
+}
+
+async function saveRanking(body) {
+  if (ranking.busy) return;
+  ranking.busy = true;
+  ranking.error = "";
+  paintClassement();
+  const res = await rankingApi.save(body);
+  ranking.busy = false;
+  if (!res.ok) {
+    ranking.error = pseudoErrorMessage(res.data?.error);
+    if (screen === "classement") {
+      paintClassement();
+      view.querySelector("[data-lb-pseudo]")?.focus();
+    }
+    return;
+  }
+  ranking.editing = "";
+  await loadRanking();
+}
+
+function editRankingPseudo(mode) {
+  ranking.editing = mode;
+  ranking.draft = ranking.board?.me?.pseudo || "";
+  ranking.error = "";
+  paintClassement();
+  view.querySelector("[data-lb-pseudo]")?.focus();
+}
+
+function paintClassement() {
+  if (!ranking.board) {
+    show(
+      view,
+      h("p", { class: "note", text: "Classement indisponible pour le moment." }),
+      h("button", { class: "btn secondary", type: "button", text: "Réessayer", onClick: () => void loadRanking() }),
+    );
+    return;
+  }
   show(
     view,
-    h("p", {
-      class: "lede",
-      text: data?.label
-        ? `Défi du jour · ${data.label}. Score, puis temps.`
-        : "Classement du défi du jour. Score, puis temps.",
+    renderClassement(h, {
+      ...ranking,
+      providers: getProviders(),
+      onLogin: loginForRanking,
+      onPeriod: (period) => {
+        if (period === ranking.period) return;
+        ranking.period = period;
+        paintClassement();
+        void loadRanking().then(() => view.querySelector(`[data-lb-period="${period}"]`)?.focus({ preventScroll: true }));
+      },
+      onToggleDaily: () => {
+        ranking.dailyOpen = !ranking.dailyOpen;
+        paintClassement();
+        view.querySelector("[data-lb-daily]")?.focus({ preventScroll: true });
+      },
+      onSwitch: (on) => {
+        if (on) {
+          editRankingPseudo("join");
+        } else if (ranking.board.me?.optedIn) {
+          void saveRanking({ optedIn: false });
+        } else {
+          ranking.editing = "";
+          ranking.error = "";
+          paintClassement();
+        }
+      },
+      onEdit: editRankingPseudo,
+      onDraft: (value) => {
+        ranking.draft = value;
+      },
+      onSave: (pseudo) => void saveRanking({ optedIn: true, pseudo }),
+      onCancel: () => {
+        ranking.editing = "";
+        ranking.error = "";
+        paintClassement();
+      },
     }),
-    dailyLocal
-      ? h("p", {
-          class: "note",
-          text: `Ton défi : ${dailyLocal.score}/${dailyLocal.total}${dailyLocal.totalMs ? ` · ${formatDailyMs(dailyLocal.totalMs)}` : ""}`,
-        })
-      : h("p", { class: "meta", text: "Tu n’as pas encore joué le défi aujourd’hui." }),
-    !me
-      ? h("p", {
-          class: "meta",
-          text: "Sans compte, ton score n’entre pas au classement.",
-        })
-      : null,
-    entries.length
-      ? h(
-          "ol",
-          { class: "rank-list" },
-          entries.map((entry) =>
-            h(
-              "li",
-              { class: me && entry.userId === me.id ? "rank-row is-me" : "rank-row" },
-              h("span", { class: "rank-n", text: String(entry.rank) }),
-              h("strong", { text: entry.displayName || "Joueur" }),
-              h("span", {
-                class: "meta",
-                text: `${entry.score}/${entry.total}${entry.totalMs ? ` · ${formatDailyMs(entry.totalMs)}` : ""}`,
-              }),
-            ),
-          ),
-        )
-      : h("p", { class: "note", text: data ? "Personne n’est encore au classement aujourd’hui." : "Classement indisponible pour le moment." }),
   );
+}
+
+function mountClassement() {
+  setPageSeo({
+    title: "Classement — QuiQuiz",
+    description: "Classements de la semaine, du mois et depuis toujours.",
+  });
+  renderTop({ title: "Classement" });
+  ranking.editing = "";
+  ranking.error = "";
+  view.replaceChildren(h("p", { class: "lede", text: "Chargement du classement…" }));
+  void loadRanking();
 }
 
 function mountHome() {
@@ -7244,7 +7295,7 @@ function mount() {
   else if (screen === "categorie") mountCategoryPage(catalogDomains());
   else if (screen === "grand-melange") mountGrandMix();
   else if (screen === "carnet") mountCarnet();
-  else if (screen === "classement") void mountClassement();
+  else if (screen === "classement") mountClassement();
   else if (screen === "levels") mountLevels();
   else if (screen === "test") mountTest();
   else if (screen === "defi") mountDaily();
@@ -7293,6 +7344,7 @@ async function applyRouteInner(route) {
     return;
   }
   if (route.name === "classement") {
+    if (authFlashFromLocation()) clearAuthFlashFromLocation();
     openClassement();
     return;
   }

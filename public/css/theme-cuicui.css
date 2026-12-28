@@ -2765,3 +2765,156 @@ html.is-admin .admin-mod {
 .theme-cuicui .daily-play.is-answered .test-frame {
   width: min(100%, 320px);
 }
+
+/* Classements */
+.lb,
+.lb-main,
+.lb-side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.lb-main {
+  gap: 10px;
+}
+.lb-tabs .carnet-tab {
+  padding: 6px 16px;
+}
+.lb-period {
+  margin: 0;
+}
+.lb-list,
+.lb-card,
+.lb-empty {
+  margin: 0;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-hard-sm);
+}
+.lb-list {
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+.lb-list--inner {
+  border-width: 2px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.lb-row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 14px;
+}
+.lb-row + .lb-row {
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.lb-row.is-me {
+  background: color-mix(in srgb, var(--accent-soft) 80%, var(--surface));
+}
+.lb-rank,
+.lb-name,
+.lb-points {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.lb-name {
+  overflow-wrap: anywhere;
+}
+.lb-points {
+  white-space: nowrap;
+}
+.lb-list--inner .lb-points {
+  font-size: 0.9rem;
+}
+.lb-gap {
+  padding: 2px;
+  text-align: center;
+  color: var(--muted);
+}
+.lb-empty,
+.lb-card {
+  padding: 14px 16px;
+}
+.lb-card {
+  display: grid;
+  gap: 8px;
+}
+.lb-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+.lb-card p {
+  margin: 0;
+}
+.lb-breakdown {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lb-breakdown li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lb-join-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lb-join-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.lb-join-detail {
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.lb-edit {
+  padding: 0;
+  font-size: inherit;
+}
+.lb-switch.is-on {
+  background: #2e9d4f;
+}
+.lb-form {
+  display: grid;
+  gap: 8px;
+}
+.lb-form label {
+  font-weight: 700;
+}
+.lb-input {
+  min-height: 46px;
+}
+.lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.daily-join {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: 8px 0;
+}
+.daily-join p {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .lb {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+}
