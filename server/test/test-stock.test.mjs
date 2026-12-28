@@ -50,7 +50,12 @@ function writeStock(quizId, kind, entries) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, `${quizId}.json`),
-    JSON.stringify({ quizId, kind, savedAt: Date.now(), entries })
+    JSON.stringify({
+      quizId,
+      kind,
+      savedAt: Date.now(),
+      entries: Object.fromEntries(Object.entries(entries).map(([key, row]) => [key, { searchVersion: 2, ...row }]))
+    })
   );
 }
 

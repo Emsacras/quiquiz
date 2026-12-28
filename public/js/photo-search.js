@@ -726,7 +726,7 @@ export function createWikiClient({ gapMs = 150, headers = {}, tries = 3, timeout
   };
 }
 
-function createSearch(client) {
+function createSearch(client, { keep = null, toItem = photoFromPage, minItems = 0, deep = false } = {}) {
   const subcatCache = new Map();
 
   async function existingCategories(names) {
@@ -763,7 +763,8 @@ function createSearch(client) {
     return list;
   }
 
-  async function categoryPages(name, limit = 50, pages = 1) {
+  async function categoryPages(name, limit = 50, requested = 1) {
+    const pages = deep ? Math.min(requested * 2, 8) : requested;
     const out = [];
     let cont = "";
     for (let index = 0; index < pages; index += 1) {
@@ -777,7 +778,7 @@ function createSearch(client) {
       });
       for (const page of Object.values(data?.query?.pages || {})) {
         const described = describePage(page);
-        if (described) out.push(described);
+        if (described && (!keep || keep(described))) out.push(described);
       }
       cont = data?.continue?.gcmcontinue || "";
       if (!cont) break;
@@ -791,7 +792,8 @@ function createSearch(client) {
   }
 
   let searchDown = false;
-  async function searchPages(query, limit = 30) {
+  async function searchPages(query, requested = 30) {
+    const limit = deep ? Math.max(requested, 50) : requested;
     if (searchDown) return [];
     const data = await client.commons({
       generator: "search",
@@ -804,7 +806,7 @@ function createSearch(client) {
     return Object.values(data?.query?.pages || {})
       .sort((a, b) => (a.index || 0) - (b.index || 0))
       .map(describePage)
-      .filter(Boolean);
+      .filter((page) => page && (!keep || keep(page)));
   }
 
   async function titlePages(titles) {
@@ -813,7 +815,7 @@ function createSearch(client) {
       const data = await client.commons({ titles: titles.slice(index, index + 20).join("|"), ...IMAGE_PROPS });
       for (const page of Object.values(data?.query?.pages || {})) {
         const described = describePage(page);
-        if (described) out.push(described);
+        if (described && (!keep || keep(described))) out.push(described);
       }
     }
     return out;
@@ -849,10 +851,12 @@ function createSearch(client) {
     };
   }
 
-  return { existingCategories, subcats, categoryPages, categoryTitles, searchPages, titlePages, wikiSubject };
+  return { existingCategories, subcats, categoryPages, categoryTitles, searchPages, titlePages, wikiSubject, toItem, minItems, deep };
 }
 
-function collector(cap, preferred = null, strict = false) {
+function collector(cap, preferred = null, strict = false, search = null) {
+  const toItem = search?.toItem || photoFromPage;
+  const minItems = search?.minItems || 0;
   const items = [];
   const seen = new Set();
   return {
@@ -860,17 +864,21 @@ function collector(cap, preferred = null, strict = false) {
       if (!preferred) return items;
       const first = items.filter((item) => preferred(titleWords(item.title)));
       const rest = items.filter((item) => !preferred(titleWords(item.title)));
-      if (strict && first.length >= 8) return first;
+      if (strict && first.length >= Math.max(8, minItems)) return first;
       return [...first, ...rest];
     },
     get size() {
       return items.length;
     },
+    /** La réserve des tests continue tant qu'elle n'a pas atteint son seuil. */
+    enough(n) {
+      return items.length >= Math.max(n, minItems);
+    },
     full: () => items.length >= cap,
     add(page) {
       if (seen.has(page.title)) return;
       seen.add(page.title);
-      const photo = photoFromPage(page);
+      const photo = toItem(page);
       if (photo) items.push(photo);
     },
   };
@@ -926,7 +934,7 @@ async function fillFromCategory(search, bag, kind, name, accept, { pages = 1, de
   ];
   let visited = 0;
   for (const child of ordered) {
-    if (bag.full() || visited >= 4) break;
+    if (bag.full() || visited >= (search.deep ? 8 : 4)) break;
     visited += 1;
     if (/ by /i.test(child)) {
       const grand = (await search.subcats(child)).filter((item) => subcatUsable(kind, item, allow) && (!childFilter || childFilter(item)));
@@ -977,14 +985,14 @@ function youngDescription(page) {
 }
 
 async function babyPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => BABY_RE.test(text) && !/\b(with|and|mother|mom|family|families|hen|cow|ewe|mare)\b/.test(text), true);
+  const bag = collector(cap, (text) => BABY_RE.test(text) && !/\b(with|and|mother|mom|family|families|hen|cow|ewe|mare)\b/.test(text), true, search);
   const accept = (page) => usable("baby", page) && !namesOtherSpecies(page, entry.name);
   const direct = await hinted(search, "baby", entry.name);
   for (const row of direct) {
     if (bag.full()) break;
     await fillFromCategory(search, bag, "baby", row.name, accept, { childFilter: (child) => BABY_CATEGORY_RE.test(fold(child)) });
   }
-  if (bag.size >= Math.min(6, cap)) return bag.items;
+  if (bag.enough(Math.min(6, cap))) return bag.items;
 
   const subject = await resolveSubject(search, entry);
   const guesses = [];
@@ -1014,7 +1022,7 @@ async function babyPhotos(search, entry, cap) {
     if (bag.full()) break;
     await fillFromCategory(search, bag, "baby", name, accept, { childFilter: (child) => BABY_CATEGORY_RE.test(fold(child)) });
   }
-  if (bag.size >= Math.min(6, cap)) return bag.items;
+  if (bag.enough(Math.min(6, cap))) return bag.items;
 
   const ownYoungCategory = (page) =>
     page.categories.some((category) => {
@@ -1029,13 +1037,13 @@ async function babyPhotos(search, entry, cap) {
     scan.push(...(await search.subcats(root.name)).filter((child) => /\b(captive|captivity|domesticated|domestic|pet|families|family|zoos?)\b/i.test(child) && subcatUsable("baby", child)).slice(0, 2));
   }
   for (const name of [...new Set(scan)].slice(0, 3)) {
-    if (bag.size >= 8) break;
+    if (bag.enough(8)) break;
     for (const page of await search.categoryPages(name, 50, 4)) {
       if (!accept(page)) continue;
       if (isYoung(page) || youngDescription(page)) bag.add(page);
     }
   }
-  if (bag.size >= 4) return bag.items;
+  if (bag.enough(4)) return bag.items;
 
   // Sous-espèce : la catégorie juvénile de l'espèce parente, filtrée sur la sous-espèce.
   const parent = binomial(subject.taxon);
@@ -1049,7 +1057,7 @@ async function babyPhotos(search, entry, cap) {
   const hintWords = fold(entry.imageQuery).split(" ").filter((word) => BABY_RE.test(word));
   const terms = anyOf([...new Set([...hintWords, "juvenile", "baby", "young", "chick", "cub", "calf", "pup", "newborn", "hatchling"])]);
   for (const page of await search.searchPages(`${quote(binomial(subject.taxon))} ${terms}`)) if (scoped(page)) bag.add(page);
-  if (bag.size < 3) {
+  if (!bag.enough(3)) {
     const hint = hintSubject(entry.imageQuery);
     const english = subject.wiki?.title && !isLatinish(subject.wiki.title) ? subject.wiki.title : BROAD_HINTS.has(hint) ? "" : hint;
     if (english && english.length >= 3) {
@@ -1062,7 +1070,7 @@ async function babyPhotos(search, entry, cap) {
 }
 
 async function leafPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => LEAF_RE.test(text));
+  const bag = collector(cap, (text) => LEAF_RE.test(text), false, search);
   const accept = (page) => usable("leaf", page) && !namesOtherSpecies(page, entry.name);
   const taxon = cleanTaxon(entry.name);
   const guesses = [`${taxon} (leaves)`, `${taxon} leaves`, `${taxon} (foliage)`, `${taxon} foliage`, `${taxon} (needles)`, `${taxon} needles`, `Leaves of ${taxon}`];
@@ -1080,7 +1088,7 @@ async function leafPhotos(search, entry, cap) {
     if (bag.full()) break;
     await fillFromCategory(search, bag, "leaf", name, accept);
   }
-  if (bag.size >= Math.min(6, cap)) return bag.items;
+  if (bag.enough(Math.min(6, cap))) return bag.items;
   subject = subject || (await resolveSubject(search, entry));
   const isLeaf = (page) => LEAF_RE.test(page.titleText) || LEAF_RE.test(page.catText.replace(/ \| /g, " "));
   const scoped = (page) => accept(page) && isLeaf(page) && mentions(page, subject.names);
@@ -1088,7 +1096,7 @@ async function leafPhotos(search, entry, cap) {
   for (const root of subject.roots.slice(0, 1)) {
     for (const page of await search.categoryPages(root.name, 50, 3)) if (accept(page) && isLeaf(page)) bag.add(page);
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     for (const page of await search.searchPages(`${quote(taxon)} ${terms}`)) if (scoped(page)) bag.add(page);
   }
   return bag.items;
@@ -1135,13 +1143,13 @@ const TRACK_GROUPS = {
 };
 
 async function trackPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => TRACK_RE.test(text));
+  const bag = collector(cap, (text) => TRACK_RE.test(text), false, search);
   const part = PART_RULES.track[entry.name];
   if (part) {
     const accept = (page) => usable("track", page) && (part.re.test(page.titleText) || part.re.test(page.descText) || part.re.test(page.catText));
     if (part.root) await fillFromCategory(search, bag, "track", part.root, accept, { depth: 0 });
-    if (bag.size < 4) for (const page of await search.searchPages(part.query)) if (accept(page)) bag.add(page);
-    if (bag.size < 2 && entry.imageQuery) for (const page of await search.searchPages(entry.imageQuery)) if (accept(page)) bag.add(page);
+    if (!bag.enough(4)) for (const page of await search.searchPages(part.query)) if (accept(page)) bag.add(page);
+    if (!bag.enough(2) && entry.imageQuery) for (const page of await search.searchPages(entry.imageQuery)) if (accept(page)) bag.add(page);
     return bag.items;
   }
   const other = TRACK_OTHER[entry.name];
@@ -1151,7 +1159,7 @@ async function trackPhotos(search, entry, cap) {
       if (bag.full()) break;
       await fillFromCategory(search, bag, "track", row.name, accept);
     }
-    if (bag.size < 3 && entry.imageQuery) {
+    if (!bag.enough(3) && entry.imageQuery) {
       for (const page of await search.searchPages(entry.imageQuery)) if (accept(page) && other.test(page.titleText)) bag.add(page);
     }
     return bag.items;
@@ -1167,7 +1175,7 @@ async function trackPhotos(search, entry, cap) {
     const mixed = /\b(signs|traces)\b/i.test(row.name);
     await fillFromCategory(search, bag, "track", row.name, mixed ? (page) => accept(page) && TRACK_RE.test(`${page.titleText} ${page.descText}`) : accept);
   }
-  if (bag.size >= Math.min(5, cap)) return bag.items;
+  if (bag.enough(Math.min(5, cap))) return bag.items;
 
   const subject = await resolveSubject(search, entry);
   const guesses = [];
@@ -1185,7 +1193,7 @@ async function trackPhotos(search, entry, cap) {
     const mixed = /\b(signs|traces)\b/i.test(name);
     await fillFromCategory(search, bag, "track", name, mixed ? (page) => accept(page) && TRACK_RE.test(`${page.titleText} ${page.descText}`) : accept);
   }
-  if (bag.size >= Math.min(5, cap)) return bag.items;
+  if (bag.enough(Math.min(5, cap))) return bag.items;
 
   const isTrack = (page) => TRACK_RE.test(page.titleText) || TRACK_RE.test(page.catText.replace(/ \| /g, " "));
   const scoped = (page) => accept(page) && isTrack(page) && mentions(page, subject.names);
@@ -1193,11 +1201,11 @@ async function trackPhotos(search, entry, cap) {
   for (const root of subject.roots.slice(0, 1)) {
     for (const page of await search.categoryPages(root.name, 50, 3)) if (accept(page) && isTrack(page)) bag.add(page);
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     const group = (TRACK_GROUPS[subject.taxon] || []).slice(0, 3);
     const names = [...subject.names, hintSubject(entry.imageQuery)].filter((name) => name && name.length >= 3);
     for (const name of group) {
-      if (bag.size >= 8) break;
+      if (bag.enough(8)) break;
       for (const page of await search.categoryPages(name, 50, 1)) {
         if (!accept(page)) continue;
         const inTitle = names.some((item) => hasPhrase(page.titleText, item));
@@ -1206,10 +1214,10 @@ async function trackPhotos(search, entry, cap) {
       }
     }
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     for (const page of await search.searchPages(`${quote(subject.taxon)} ${terms}`)) if (scoped(page)) bag.add(page);
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     const english = subject.wiki?.title && !isLatinish(subject.wiki.title) ? subject.wiki.title : hintSubject(entry.imageQuery);
     if (english) {
       for (const page of await search.searchPages(`intitle:${quote(english)} ${terms}`)) {
@@ -1242,7 +1250,7 @@ async function fruitPhotos(search, entry, cap) {
   const words = PRODUCE_WORDS[common] || [];
   const own = [...words, common, `${common}s`].map(fold);
   const others = OTHER_PRODUCE.filter((word) => !own.some((mine) => mine.includes(word) || word.includes(mine)));
-  const bag = collector(cap, (text) => own.some((word) => hasPhrase(text, word)) || FRUIT_RE.test(text));
+  const bag = collector(cap, (text) => own.some((word) => hasPhrase(text, word)) || FRUIT_RE.test(text), false, search);
   const accept = (page) => {
     if (!usable("fruit", page, allow)) return false;
     if (namesOtherSpecies(page, entry.name) || categoryOfOtherSpecies(page, entry.name)) return false;
@@ -1273,7 +1281,7 @@ async function fruitPhotos(search, entry, cap) {
     if (bag.full()) break;
     await fillFromCategory(search, bag, "fruit", row.name, accept, { allow, depth: 1 });
   }
-  if (bag.size >= Math.min(6, cap)) return bag.items;
+  if (bag.enough(Math.min(6, cap))) return bag.items;
 
   const subject = await resolveSubject(search, entry);
   const partRe = leafy
@@ -1303,7 +1311,7 @@ async function fruitPhotos(search, entry, cap) {
       await fillFromCategory(search, bag, "fruit", child, accept, { allow, depth: 1 });
     }
   }
-  if (bag.size >= Math.min(6, cap)) return bag.items;
+  if (bag.enough(Math.min(6, cap))) return bag.items;
 
   const namesProduce = (page) => words.some((word) => hasPhrase(page.titleText, word) || hasPhrase(page.catText.replace(/ \| /g, " "), word));
   const isProduce = (page) => namesProduce(page) || FRUIT_RE.test(page.titleText) || (leafy && LEAF_RE.test(page.titleText));
@@ -1311,13 +1319,13 @@ async function fruitPhotos(search, entry, cap) {
     if (bag.full()) break;
     for (const page of await search.categoryPages(row.name, 50, 2)) if (accept(page) && isProduce(page)) bag.add(page);
   }
-  if (bag.size < 4 && words.length) {
+  if (!bag.enough(4) && words.length) {
     const term = words[0];
     for (const page of await search.searchPages(`intitle:${quote(term)} ${quote(binomial(subject.taxon))}`)) {
       if (accept(page) && hasPhrase(page.titleText, term)) bag.add(page);
     }
   }
-  if (bag.size < 3 && words.length) {
+  if (!bag.enough(3) && words.length) {
     const term = words[0];
     for (const page of await search.searchPages(`intitle:${quote(term)} ${leafy || root || seed ? "vegetable" : "fruit"}`)) {
       if (accept(page) && hasPhrase(page.titleText, term) && mentions(page, [subject.taxon, binomial(subject.taxon), ...subject.roots.map((row) => row.name)])) bag.add(page);
@@ -1338,7 +1346,7 @@ const FOSSIL_ALLOW = {
 };
 
 async function fossilPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => FOSSIL_RE.test(text));
+  const bag = collector(cap, (text) => FOSSIL_RE.test(text), false, search);
   const allow = FOSSIL_ALLOW[entry.name] || null;
   const part = PART_RULES.fossil[entry.name];
   const accept = (page) => {
@@ -1368,7 +1376,7 @@ async function fossilPhotos(search, entry, cap) {
         if (bag.full()) break;
         await fillFromCategory(search, bag, "fossil", name, /fossil/i.test(name) ? accept : fossilOnly, { allow });
       }
-      if (bag.size < 4) {
+      if (!bag.enough(4)) {
         for (const page of await search.searchPages(`${quote(taxon)} fossil`)) {
           if (fossilOnly(page) && mentions(page, subject.names)) bag.add(page);
         }
@@ -1380,7 +1388,7 @@ async function fossilPhotos(search, entry, cap) {
     if (bag.full()) break;
     await fillFromCategory(search, bag, "fossil", name, accept, { allow, pages: part ? 2 : 1 });
   }
-  if (bag.size < 4 && entry.imageQuery) {
+  if (!bag.enough(4) && entry.imageQuery) {
     const subjectWords = hintSubject(entry.imageQuery).split(" ").filter((word) => word.length >= 4);
     for (const page of await search.searchPages(entry.imageQuery)) {
       if (!accept(page)) continue;
@@ -1393,7 +1401,7 @@ async function fossilPhotos(search, entry, cap) {
 }
 
 async function shellPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => /\bshells?\b|\bcoquill|\bmuschel|\bschnecke/.test(text) || hasPhrase(text, entry.name));
+  const bag = collector(cap, (text) => /\bshells?\b|\bcoquill|\bmuschel|\bschnecke/.test(text) || hasPhrase(text, entry.name), false, search);
   const part = PART_RULES.shell[entry.name];
   const allow = part ? /\b(anatomy|dead|dried|skeleton)\b/g : null;
   const accept = (page) => {
@@ -1407,7 +1415,7 @@ async function shellPhotos(search, entry, cap) {
       if (bag.full()) break;
       await fillFromCategory(search, bag, "shell", name, accept, { allow, pages: 2 });
     }
-    if (bag.size < 3 && entry.imageQuery) {
+    if (!bag.enough(3) && entry.imageQuery) {
       for (const page of await search.searchPages(entry.imageQuery)) if (accept(page)) bag.add(page);
     }
     return bag.items;
@@ -1417,7 +1425,7 @@ async function shellPhotos(search, entry, cap) {
     if (bag.full()) break;
     await fillFromCategory(search, bag, "shell", row.name, accept);
   }
-  if (bag.size >= Math.min(6, cap)) return bag.items;
+  if (bag.enough(Math.min(6, cap))) return bag.items;
 
   const taxon = cleanTaxon(entry.name);
   const subject = await resolveSubject(search, entry);
@@ -1432,7 +1440,7 @@ async function shellPhotos(search, entry, cap) {
     }
     if (!bag.full()) await fillFromCategory(search, bag, "shell", row.name, accept, { depth: 1 });
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     for (const page of await search.searchPages(`intitle:${quote(taxon)}`)) {
       if (accept(page) && hasPhrase(page.titleText, taxon)) bag.add(page);
     }
@@ -1449,7 +1457,7 @@ const CLOUD_ALLOW = {
 };
 
 async function cloudPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => hasPhrase(text, entry.name) || CLOUD_RE.test(text), true);
+  const bag = collector(cap, (text) => hasPhrase(text, entry.name) || CLOUD_RE.test(text), true, search);
   const allow = CLOUD_ALLOW[entry.name] || null;
   const accept = (page) => usable("cloud", page, allow);
   let roots = (await hinted(search, "cloud", entry.name)).map((row) => row.name);
@@ -1469,12 +1477,12 @@ async function cloudPhotos(search, entry, cap) {
       childFilter: (child) => hasPhrase(fold(child), entry.name) || /^(quality images|featured pictures|valued images)/i.test(child),
     });
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     const term = entry.imageQuery || `${entry.name} cloud`;
     for (const page of await search.searchPages(`intitle:${quote(entry.name)} cloud`)) {
       if (accept(page) && hasPhrase(page.titleText, entry.name) && CLOUD_RE.test(`${page.titleText} ${page.catText}`)) bag.add(page);
     }
-    if (bag.size < 2) {
+    if (!bag.enough(2)) {
       for (const page of await search.searchPages(quote(term))) {
         if (accept(page) && hasPhrase(page.titleText, term)) bag.add(page);
       }
@@ -1484,7 +1492,7 @@ async function cloudPhotos(search, entry, cap) {
 }
 
 async function mineralPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => hasPhrase(text, entry.name));
+  const bag = collector(cap, (text) => hasPhrase(text, entry.name), false, search);
   const accept = (page) =>
     usable("mineral", page) &&
     !(entry.name !== "Diamond" && /\bdiamonds?\b/.test(page.titleText)) &&
@@ -1505,7 +1513,7 @@ async function mineralPhotos(search, entry, cap) {
       childFilter: (child) => /^(quality images|featured pictures|valued images)/i.test(child) || /\b(by location|by country|crystals?|specimens?|samples?)\b/i.test(child),
     });
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     for (const page of await search.searchPages(`intitle:${quote(entry.name)} (mineral OR crystal OR specimen)`)) {
       if (accept(page) && hasPhrase(page.titleText, entry.name)) bag.add(page);
     }
@@ -1514,7 +1522,7 @@ async function mineralPhotos(search, entry, cap) {
 }
 
 async function capitalPhotos(search, entry, cap) {
-  const bag = collector(cap, (text) => /\b(skyline|cityscape|panorama|panoramic|view|aerial|veduta|vue|panorama)\b/.test(text));
+  const bag = collector(cap, (text) => /\b(skyline|cityscape|panorama|panoramic|view|aerial|veduta|vue|panorama)\b/.test(text), false, search);
   const city = entry.name;
   const cityText = fold(city);
   const allow = new RegExp(`(?:^| )${escapeRe(cityText)}(?= |$)`, "g");
@@ -1539,7 +1547,7 @@ async function capitalPhotos(search, entry, cap) {
       childFilter: (child) => /\b(skylines?|cityscapes?|panoram|views?|aerial|from above|night|sunset|sunrise|quality|featured|valued)\b/i.test(child),
     });
   }
-  if (bag.size >= Math.min(6, cap)) return bag.items;
+  if (bag.enough(Math.min(6, cap))) return bag.items;
 
   const wiki = (await search.wikiSubject("en", city)) || (entry.country ? await search.wikiSubject("en", `${city}, ${entry.country}`) : null);
   if (wiki?.image) {
@@ -1552,18 +1560,18 @@ async function capitalPhotos(search, entry, cap) {
       await fillFromCategory(search, bag, "capital", child, accept, { allow, depth: 0 });
     }
   }
-  if (bag.size < 4 && wiki?.category) {
+  if (!bag.enough(4) && wiki?.category) {
     for (const page of await search.categoryPages(wiki.category, 50, 2)) {
       if (accept(page) && /\b(skyline|cityscape|panorama|panoramic|view|aerial|city|downtown|centre|center|corniche|waterfront|old town)\b/.test(page.titleText)) bag.add(page);
     }
   }
-  if (bag.size < 4) {
+  if (!bag.enough(4)) {
     const scope = wiki?.category ? `deepcategory:${quote(wiki.category)}` : `${quote(city)} ${entry.country ? quote(entry.country) : ""}`;
     for (const page of await search.searchPages(`${scope} intitle:(skyline OR cityscape OR panorama OR panoramic OR view OR aerial)`)) {
       if (accept(page) && mentions(page, [city, wiki?.title].filter(Boolean))) bag.add(page);
     }
   }
-  if (bag.size < 3) {
+  if (!bag.enough(3)) {
     for (const page of await search.searchPages(`intitle:${quote(city)} (skyline OR cityscape OR panorama OR city)`)) {
       if (accept(page) && hasPhrase(page.titleText, city)) bag.add(page);
     }
@@ -1587,13 +1595,13 @@ const SEARCHERS = {
  * Photos d'une entrée à thème. `incomplete` signale un échec réseau :
  * le résultat ne doit alors pas être gardé longtemps.
  */
-export async function findThemedPhotos(entry, { client = createWikiClient(), cap = 15 } = {}) {
+export async function findThemedPhotos(entry, { client = createWikiClient(), cap = 15, keep = null, toItem = photoFromPage, minItems = 0, deep = false } = {}) {
   const searcher = SEARCHERS[entry?.kind];
   const name = String(entry?.name || "").trim();
   if (!searcher || !name) return { items: [], incomplete: false };
   const before = client.failures();
   const items = await searcher(
-    createSearch(client),
+    createSearch(client, { keep, toItem, minItems, deep }),
     {
       kind: entry.kind,
       name,

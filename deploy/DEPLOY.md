@@ -111,6 +111,8 @@ npm run test-stock
 
 La réserve est dans `data-runtime/test-stock/` (métadonnées + cache d'images plafonné à 400 Mo). Inclus ce dossier dans la sauvegarde. Une exécution interrompue se reprend avec la même commande : les quiz déjà écrits restent en place.
 
+Les entrées construites avant la recherche de photos plus stricte se refont avec `npm run test-stock -- --legacy`. D'ici là, les anciennes photos des quiz à thème ne sont plus tirées, et les anciennes photos d'espèces sont filtrées sur leur titre.
+
 ## 8c. Tests, tampons et points
 
 Les tests Bronze, Argent et Or écrivent dans trois dossiers à part de `data-runtime/`. Inclus-les dans la sauvegarde :
