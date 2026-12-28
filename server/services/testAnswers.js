@@ -57,8 +57,28 @@ function oneEditApart(a, b) {
     return edits + (a.length - i) + (b.length - j) === 1;
 }
 
+function answerLabel(entry) {
+    return String(entry?.reponse || entry?.nomCommun || "").trim();
+}
+
 function entryForms(entry) {
+    const label = answerLabel(entry);
+    const field = String(entry?.champReponse || "nom_commun");
+    if (field !== "nom_commun") return answerForms(label);
     return [...new Set([...answerForms(entry.nomCommun), ...answerForms(entry.nomScientifique)])];
+}
+
+function exactForms(entry) {
+    const label = answerLabel(entry);
+    const field = String(entry?.champReponse || "nom_commun");
+    if (field !== "nom_commun") return label ? [label] : [];
+    return [...new Set([entry.nomCommun, entry.nomScientifique].map((value) => String(value || "").trim()).filter(Boolean))];
+}
+
+function matchesExactAnswer(input, entry) {
+    const typed = String(input || "").trim();
+    if (!typed) return false;
+    return exactForms(entry).includes(typed);
 }
 
 const formIndex = new WeakMap();
@@ -82,6 +102,7 @@ function quizForms(quiz) {
  * est une autre réponse du quiz.
  */
 function matchesWrittenAnswer(input, entry, quiz) {
+    if (entry?.correctionExacte) return matchesExactAnswer(input, entry);
     const typed = answerForms(input);
     if (!typed.length) return false;
     const expected = entryForms(entry);
@@ -115,7 +136,7 @@ function genusOf(entry) {
 }
 
 function firstWord(entry) {
-    return normalizeAnswer(entry.nomCommun).split(" ")[0] || "";
+    return normalizeAnswer(answerLabel(entry)).split(" ")[0] || "";
 }
 
 function isCloseNeighbour(entry, other) {
@@ -142,21 +163,22 @@ function shuffle(items) {
 
 /** Trois choix proches, complétés par le même groupe et la même difficulté. */
 function closeChoices(entry, quiz) {
-    const others = quiz.entries.filter((other) => other.entryKey !== entry.entryKey && other.nomCommun !== entry.nomCommun);
+    const label = answerLabel(entry);
+    const others = quiz.entries.filter((other) => other.entryKey !== entry.entryKey && answerLabel(other) !== label);
     const picked = [];
     const take = (names) => {
         for (const name of names) {
             if (picked.length >= 3) return;
-            if (name && name !== entry.nomCommun && !picked.includes(name)) picked.push(name);
+            if (name && name !== label && !picked.includes(name)) picked.push(name);
         }
     };
-    const names = (list) => shuffle(list).map((other) => other.nomCommun);
+    const names = (list) => shuffle(list).map((other) => answerLabel(other));
     take(names(others.filter((other) => isCloseNeighbour(entry, other))));
     take(names(others.filter((other) => other.groupId === entry.groupId && other.difficulte === entry.difficulte)));
     take(names(others.filter((other) => other.groupId === entry.groupId)));
     take(shuffle(entry.options || []));
     take(names(others));
-    return shuffle([entry.nomCommun, ...picked]);
+    return shuffle([label, ...picked]);
 }
 
 module.exports = {
@@ -165,6 +187,8 @@ module.exports = {
     answerForms,
     oneEditApart,
     matchesWrittenAnswer,
+    matchesExactAnswer,
+    answerLabel,
     birdFamilies,
     genusOf,
     isCloseNeighbour,

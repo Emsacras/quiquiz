@@ -12,7 +12,7 @@ process.env.SESSION_SECRET = "test-only-session-secret";
 process.env.NODE_ENV = "test";
 
 const require = createRequire(import.meta.url);
-const { diplomasFor, diplomaPseudo, categories } = require("../services/diplomas");
+const { diplomasFor, diplomasForUser, diplomaPseudo, categories } = require("../services/diplomas");
 const { createTestEngine } = require("../services/testEngine");
 const { createUser } = require("../services/userStore");
 
@@ -39,6 +39,29 @@ test("a diploma needs every Or test of the category", () => {
   assert.equal(diploma.day, "2026-12-28");
   assert.equal(diploma.pseudo, "Lolo");
   assert.equal(categories().reduce((sum, category) => sum + category.quizIds.length, 0), 20);
+});
+
+test("a diploma already earned stays earned when a category grows", () => {
+  const geo = categories().find((category) => category.id === "geographie");
+  const records = Object.fromEntries(geo.quizIds.map((id) => [`${id}:or`, pass("2026-12-28")]));
+  const earned = diplomasFor(records, "Lolo").find((item) => item.categoryId === "geographie");
+  assert.equal(earned.earned, true);
+  const stored = { geographie: { at: earned.at, day: earned.day } };
+  const grown = { ...records };
+  delete grown[`${geo.quizIds[0]}:or`];
+  assert.equal(diplomasFor(grown, "Lolo").find((item) => item.categoryId === "geographie").earned, false);
+  const kept = diplomasFor(grown, "Lolo", stored).find((item) => item.categoryId === "geographie");
+  assert.equal(kept.earned, true);
+  assert.equal(kept.day, "2026-12-28");
+  assert.equal(kept.passed, 2);
+
+  const user = createUser({ displayName: "Lolo" });
+  fs.mkdirSync(path.join(runtime, "tests"), { recursive: true });
+  fs.writeFileSync(path.join(runtime, "tests", `${user.id}.json`), JSON.stringify({ userId: user.id, records }));
+  const first = diplomasForUser(user.id, records, "Lolo").find((item) => item.categoryId === "geographie");
+  assert.equal(first.earned, true);
+  const again = diplomasForUser(user.id, grown, "Lolo").find((item) => item.categoryId === "geographie");
+  assert.equal(again.earned, true);
 });
 
 test("the server reports diplomas even without open tests and hides private data", () => {

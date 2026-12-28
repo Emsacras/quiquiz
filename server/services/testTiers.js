@@ -55,7 +55,9 @@ const TIERS = {
 const QUESTION_KINDS = {
     qcm: {
         build(entry) {
-            return { choices: shuffle(entry.options) };
+            const answer = entry.reponse || entry.nomCommun;
+            const options = Array.isArray(entry.options) && entry.options.length ? entry.options : [answer];
+            return { choices: shuffle(options.includes(answer) ? options : [answer, ...options]) };
         },
         view(question) {
             return { choices: [...question.choices] };

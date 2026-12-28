@@ -97,6 +97,8 @@ const GLOBAL_BADGES = [
 
 /** @type {Map<string, { id: string, nom: string }>} */
 const categoryMeta = new Map();
+/** Quiz présents dans le catalogue, hors mélanges. */
+const catalogQuizIds = new Set();
 /** @type {Record<string, object>} */
 let badgeDefs = Object.fromEntries(GLOBAL_BADGES.map((b) => [b.id, b]));
 
@@ -133,12 +135,23 @@ function rebuildBadgeDefs() {
 /** Enregistre les quiz du catalogue pour les succès par catégorie. */
 export function configureAchievementCategories(entries) {
   categoryMeta.clear();
+  catalogQuizIds.clear();
   for (const entry of entries || []) {
     const id = String(entry?.id || "").trim();
     if (!id) continue;
     categoryMeta.set(id, { id, nom: String(entry.nom || entry.categorie || id) });
+    catalogQuizIds.add(id);
   }
   rebuildBadgeDefs();
+}
+
+function ownsBadge(id) {
+  return readJson(BADGES_KEY, []).includes(id);
+}
+
+function catalogTourComplete(played) {
+  if (!catalogQuizIds.size) return false;
+  return [...catalogQuizIds].every((id) => played.includes(id));
 }
 
 /** Ajoute un quiz absent du catalogue (mélanges). Un nom déjà connu ne change jamais. */
@@ -519,7 +532,8 @@ export function onQuizFinished({ mode, score, total, isDaily, categoryId }) {
       const explorer = unlockBadge("explorer_3");
       if (explorer) unlocked.push(explorer);
     }
-    if (categoryMeta.size > 0 && stats.playedCategories.length >= categoryMeta.size) {
+    // Un « Tour du catalogue » déjà obtenu reste obtenu si le catalogue grandit.
+    if (!ownsBadge("explorer_all") && catalogTourComplete(stats.playedCategories)) {
       const all = unlockBadge("explorer_all");
       if (all) unlocked.push(all);
     }

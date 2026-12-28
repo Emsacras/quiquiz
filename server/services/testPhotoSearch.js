@@ -4,7 +4,7 @@
  * avec en plus la licence réutilisable exigée par les tests.
  */
 const { commonsQuery, wikidataQuery, fetchJson } = require("./commonsClient");
-const { normalizeFileTitle, isUsefulSubcategory, isReusableLicense, kindAcceptsTitle, licenseLabel, creditFromExtmetadata } = require("./testPhotoFilter");
+const { normalizeFileTitle, isUsefulSubcategory, isReusableLicense, kindAcceptsTitle, mimeAccepted, drawingKind, licenseLabel, creditFromExtmetadata } = require("./testPhotoFilter");
 const { outlineForEntry } = require("./testOutline");
 const { isThemedKind } = require("./photoCatalog");
 
@@ -45,8 +45,8 @@ function itemFromPage(page, kind) {
     const info = page?.info;
     if (!info) return null;
     const mime = String(info.mime || "");
-    if (mime && !/^image\/(jpeg|png)$/i.test(mime)) return null;
-    if (info.width && info.height && Math.min(info.width, info.height) < 120) return null;
+    if (mime && !mimeAccepted(kind, mime)) return null;
+    if (kind !== "audio" && info.width && info.height && Math.min(info.width, info.height) < 120) return null;
     if (!isReusableLicense(licenseLabel(info.extmetadata))) return null;
     const chosen = isHttps(info.thumburl) ? info.thumburl : info.url;
     const original = isHttps(info.url) ? info.url : chosen;
@@ -99,6 +99,9 @@ function stockClient(search) {
 
 /** Contrôle sans réseau d'un titre déjà stocké. */
 function storedTitleAccepted(kind, title) {
+    if (kind === "audio" || drawingKind(kind) || kind === "flag" || kind === "map") {
+        return kindAcceptsTitle(kind, title);
+    }
     if (!photoSearch) return false;
     return photoSearch.acceptableStoredTitle(kind, normalizeFileTitle(title));
 }
@@ -289,23 +292,95 @@ async function collectFlag(entry) {
     ];
 }
 
+function mediaSearchName(entry) {
+    return String(entry.imageQuery || entry.nomScientifique || entry.nomCommun || "").trim();
+}
+
+async function mediaCategoryItems(client, search, category, kind, cap) {
+    const data = await client.commons({
+        generator: "categorymembers",
+        gcmtitle: `Category:${category}`,
+        gcmtype: "file",
+        gcmlimit: "40",
+        ...imageProps(search)
+    });
+    const items = [];
+    for (const page of describe(search, data)) {
+        const item = itemFromPage(page, kind);
+        if (item) items.push(item);
+        if (items.length >= cap) break;
+    }
+    return items;
+}
+
+/** Réserve d’un type à filtre propre : dessins, cartes, panneaux, audio. */
+async function collectMedia(entry, cap = TARGET) {
+    const search = await photoSearchReady;
+    const client = stockClient(search);
+    const kind = entry.kind;
+    const name = mediaSearchName(entry);
+    if (!name) return { items: [], incomplete: false };
+    let items = await mediaCategoryItems(client, search, name, kind, cap);
+    if (items.length < cap) {
+        const data = await client.commons({ list: "categorymembers", cmtitle: `Category:${name}`, cmtype: "subcat", cmlimit: "40" });
+        const subs = (data?.query?.categorymembers || [])
+            .map((member) => String(member.title || "").replace(/^Category:/, ""))
+            .filter((title) => title && isUsefulSubcategory(title, kind));
+        for (const sub of subs.slice(0, 8)) {
+            if (items.length >= cap) break;
+            items = mergeItems(items, await mediaCategoryItems(client, search, sub, kind, cap), cap);
+        }
+    }
+    if (items.length < cap) {
+        const filetypes = kind === "audio" ? "ogg|oga|mp3|wav|flac" : "bitmap|svg";
+        const data = await client.commons({
+            generator: "search",
+            gsrsearch: `"${name}" filetype:${filetypes}`,
+            gsrnamespace: "6",
+            gsrlimit: "30",
+            ...imageProps(search)
+        });
+        const found = describe(search, data)
+            .map((page) => itemFromPage(page, kind))
+            .filter(Boolean);
+        items = mergeItems(items, found, cap);
+    }
+    return { items: items.slice(0, cap), incomplete: client.failures() > 0 };
+}
+
+function isFixedMediaKind(kind) {
+    return kind === "flag" || kind === "map";
+}
+
+function isOwnFilterKind(kind) {
+    return kind === "audio" || drawingKind(kind);
+}
+
 async function collectToday(entry, cap = TARGET) {
     if (entry.kind === "flag") return collectFlag(entry);
     if (entry.kind === "map") return collectOutline(entry);
+    if (isOwnFilterKind(entry.kind)) return (await collectMedia(entry, cap)).items;
     if (isThemedKind(entry.kind)) return (await collectThemed(entry, cap)).items;
     return (await collectSpeciesToday(entry, cap)).items;
 }
 
 async function collectWide(entry, existing, cap = TARGET) {
-    if (entry.kind === "flag" || entry.kind === "map") return existing.slice(0, 1);
+    if (isFixedMediaKind(entry.kind)) return existing.slice(0, 1);
+    if (drawingKind(entry.kind)) return existing.slice(0, 1);
+    if (isOwnFilterKind(entry.kind)) return existing.slice(0, cap);
     if (isThemedKind(entry.kind)) return existing.slice(0, cap);
     return (await collectSpeciesWide(entry, existing, cap)).items;
 }
 
 async function collectEntryPhotos(entry, { wide = true, cap = TARGET, seed = [] } = {}) {
-    if (entry.kind === "flag" || entry.kind === "map") {
+    if (isFixedMediaKind(entry.kind)) {
         const today = await collectToday(entry, cap);
         return { today, wide: today, incomplete: false };
+    }
+    if (isOwnFilterKind(entry.kind)) {
+        const { items, incomplete } = await collectMedia(entry, cap);
+        const kept = drawingKind(entry.kind) ? items.slice(0, 1) : items;
+        return { today: kept, wide: kept, incomplete };
     }
     if (isThemedKind(entry.kind)) {
         const { items, incomplete } = await collectThemed(entry, cap);
@@ -326,5 +401,6 @@ module.exports = {
     collectToday,
     collectWide,
     collectEntryPhotos,
+    collectMedia,
     mergeItems
 };

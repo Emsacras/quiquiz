@@ -11,7 +11,7 @@ const { fetchAllowlisted } = require("./safeImageFetch");
 const { loadQuizEntries, listQuizIds, readyThreshold, isSingletonKind, mediaKindForQuizId } = require("./testStockCatalog");
 const { collectEntryPhotos, TARGET, SEARCH_VERSION, photoSearchReady, storedTitleAccepted, recheckSpeciesPhotos } = require("./testPhotoSearch");
 const { isThemedKind } = require("./photoCatalog");
-const { normalizeFileTitle, isFlagTitle, kindAcceptsTitle } = require("./testPhotoFilter");
+const { normalizeFileTitle, isFlagTitle, isAudioTitle, kindAcceptsTitle } = require("./testPhotoFilter");
 const { outlineFile, isEntryOutline, serveOutline } = require("./testOutline");
 
 const CACHE_MAX_BYTES = Number(process.env.TEST_STOCK_CACHE_BYTES) || 400 * 1024 * 1024;
@@ -140,7 +140,7 @@ function usablePhotos(entry, kind, blocked, reported, catalogEntry = null) {
             .filter((photo) => !catalogEntry || isEntryOutline(catalogEntry, photo))
             .slice(0, 1);
     }
-    return photos.filter((photo) => {
+    const kept = photos.filter((photo) => {
         const title = normalizeFileTitle(photo?.title);
         if (!title || photo.rejected) return false;
         if (blocked.has(title) || reported.has(title)) return false;
@@ -149,6 +149,7 @@ function usablePhotos(entry, kind, blocked, reported, catalogEntry = null) {
         if (legacy && !storedTitleAccepted(kind, title)) return false;
         return Boolean(photo.url || photo.title);
     });
+    return isSingletonKind(kind) ? kept.slice(0, 1) : kept;
 }
 
 function drawPool(entry, kind, blocked, reported, catalogEntry = null) {
@@ -380,10 +381,62 @@ function reportShownPhoto(token, { ip = "", categoryId = "" } = {}) {
     return { ok: true, duplicate: Boolean(reported.duplicate), title: photo.title, quizId: row.quizId, entryKey: row.entryKey };
 }
 
-function cachePath(photoId) {
+function cachePath(photoId, ext = "jpg") {
     const id = String(photoId || "");
     if (!/^[a-f0-9]{16,40}$/.test(id)) return "";
-    return path.join(cacheRoot(), id.slice(0, 2), `${id}.jpg`);
+    const suffix = ext === "aud" ? "aud" : "jpg";
+    return path.join(cacheRoot(), id.slice(0, 2), `${id}.${suffix}`);
+}
+
+function localPublicFile(url) {
+    const value = String(url || "");
+    if (!value.startsWith("/assets/") || value.includes("..")) return "";
+    const abs = path.normalize(path.join(config.publicRoot, value.replace(/^\//, "")));
+    const root = path.normalize(config.publicRoot + path.sep);
+    if (!abs.startsWith(root) || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return "";
+    return abs;
+}
+
+function audioContentType(buffer, title = "") {
+    if (!Buffer.isBuffer(buffer) || buffer.length < 4) return "";
+    if (buffer.slice(0, 4).toString("ascii") === "OggS") return "audio/ogg";
+    if (buffer.slice(0, 3).toString("ascii") === "ID3") return "audio/mpeg";
+    if (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0) return "audio/mpeg";
+    if (buffer.slice(0, 4).toString("ascii") === "RIFF") return "audio/wav";
+    if (buffer.slice(0, 4).toString("ascii") === "fLaC") return "audio/flac";
+    if (/\.mp3$/i.test(title)) return "audio/mpeg";
+    if (/\.wav$/i.test(title)) return "audio/wav";
+    if (/\.flac$/i.test(title)) return "audio/flac";
+    if (/\.(ogg|oga|opus)$/i.test(title)) return "audio/ogg";
+    return "application/octet-stream";
+}
+
+function isAudioPhoto(photo) {
+    return isAudioTitle(photo?.title) || /\.(ogg|oga|opus|mp3|wav|flac|webm|m4a)(\?|$)/i.test(String(photo?.url || ""));
+}
+
+async function readMediaBytes(photo) {
+    const local = localPublicFile(photo.url) || localPublicFile(photo.thumbUrl);
+    if (local) return fs.readFileSync(local);
+    const audio = isAudioPhoto(photo);
+    const preferThumb = !audio && (/\.svg(\?|$)/i.test(photo.url || "") || /\.svg(\?|$)/i.test(photo.title || ""));
+    const source = preferThumb && photo.thumbUrl ? photo.thumbUrl : photo.url;
+    const accept = audio ? "audio/*,application/ogg,*/*" : "image/jpeg,image/png,image/svg+xml";
+    try {
+        return (await fetchAllowlisted(source, { accept })).body;
+    } catch {
+        if (photo.thumbUrl && photo.thumbUrl !== source) {
+            try {
+                return (await fetchAllowlisted(photo.thumbUrl, { accept })).body;
+            } catch {
+                /* suivant */
+            }
+        }
+        if (photo.url && photo.url !== source) {
+            return (await fetchAllowlisted(photo.url, { accept })).body;
+        }
+        throw new Error("media");
+    }
 }
 
 function cacheSizeBytes() {
@@ -484,36 +537,44 @@ async function servePhoto(token) {
         if (!svg) return { ok: false, status: 404 };
         return { ok: true, buffer: svg, contentType: "image/svg+xml" };
     }
+    if (isAudioPhoto(photo)) {
+        const abs = cachePath(photo.id, "aud");
+        if (abs && fs.existsSync(abs)) {
+            fs.utimesSync(abs, new Date(), new Date());
+            const buffer = fs.readFileSync(abs);
+            return { ok: true, buffer, contentType: audioContentType(buffer, photo.title) };
+        }
+        let body;
+        try {
+            body = await readMediaBytes(photo);
+        } catch {
+            return { ok: false, status: 502 };
+        }
+        const contentType = audioContentType(body, photo.title);
+        if (!contentType.startsWith("audio/") && contentType !== "application/ogg") return { ok: false, status: 502 };
+        if (abs) {
+            fs.mkdirSync(path.dirname(abs), { recursive: true });
+            const tmp = `${abs}.${process.pid}.tmp`;
+            fs.writeFileSync(tmp, body);
+            fs.renameSync(tmp, abs);
+            evictCacheIfNeeded();
+        }
+        return { ok: true, buffer: body, contentType };
+    }
     const abs = cachePath(photo.id);
     if (abs && fs.existsSync(abs)) {
         fs.utimesSync(abs, new Date(), new Date());
         return { ok: true, buffer: fs.readFileSync(abs), contentType: "image/jpeg" };
     }
-    const preferThumb = /\.svg(\?|$)/i.test(photo.url || "") || /\.svg(\?|$)/i.test(photo.title || "");
-    const source = preferThumb && photo.thumbUrl ? photo.thumbUrl : photo.url;
-    let fetched;
+    let body;
     try {
-        fetched = await fetchAllowlisted(source);
+        body = await readMediaBytes(photo);
     } catch {
-        if (photo.thumbUrl && photo.thumbUrl !== source) {
-            try {
-                fetched = await fetchAllowlisted(photo.thumbUrl);
-            } catch {
-                return { ok: false, status: 502 };
-            }
-        } else if (photo.url && photo.url !== source) {
-            try {
-                fetched = await fetchAllowlisted(photo.url);
-            } catch {
-                return { ok: false, status: 502 };
-            }
-        } else {
-            return { ok: false, status: 502 };
-        }
+        return { ok: false, status: 502 };
     }
     let encoded;
     try {
-        encoded = await reencodeNeutral(fetched.body, photo.id);
+        encoded = await reencodeNeutral(body, photo.id);
     } catch {
         return { ok: false, status: 502 };
     }
