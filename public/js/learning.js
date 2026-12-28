@@ -52,6 +52,16 @@ export function dueCards(categoryId, limit = 20) {
     .slice(0, limit);
 }
 
+/** Cartes à revoir de tous les quiz, les plus anciennes d’abord. */
+export function allDueCards(limit = 500) {
+  const store = readStore();
+  const now = Date.now();
+  return Object.values(store)
+    .filter((card) => card?.categoryId && card.scientificName && Number(card.due || 0) <= now)
+    .sort((a, b) => Number(a.due) - Number(b.due))
+    .slice(0, limit);
+}
+
 export function dueCount(categoryId) {
   return dueCards(categoryId, 500).length;
 }
