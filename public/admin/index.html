@@ -2,45 +2,77 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#2F6FE0" />
     <title>Admin — photos quiz</title>
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/theme-cuicui.css" />
+    <link rel="stylesheet" href="/admin/style.css" />
   </head>
-  <body>
-    <main class="page">
-      <header class="header">
-        <p class="crumb"><a href="/">← QuiQuiz</a></p>
-        <h1>Admin — photos quiz</h1>
-        <p class="lead">
-          Parcours les quiz comme en référence, ouvre une espèce, puis valide ou blacklist ses photos.
-        </p>
+  <body class="theme-cuicui admin-page">
+    <div class="side-fillers" aria-hidden="true">
+      <img class="side-filler side-filler--left" src="/assets/filler/borderleft.webp" alt="" loading="lazy" decoding="async" />
+      <img class="side-filler side-filler--right" src="/assets/filler/borderright.webp" alt="" loading="lazy" decoding="async" />
+    </div>
+
+    <div class="app">
+      <header class="admin-top">
+        <a class="brand" href="/" aria-label="QuiQuiz — accueil">
+          <img class="brand-mark" src="/assets/mascot/cui-cui.webp" alt="" width="56" height="56" />
+          <span>QuiQuiz</span>
+        </a>
+        <span class="admin-tag">Admin</span>
       </header>
 
-      <section id="gate" class="panel">
-        <p class="status">Vérification de la session Steam…</p>
-      </section>
-
-      <section id="app" class="hidden">
-        <div class="tabs" role="tablist">
-          <button type="button" class="tab is-active" data-tab="browse">Parcourir</button>
-          <button type="button" class="tab" data-tab="reports">Signalements</button>
-          <button type="button" class="tab" data-tab="lists">Listes</button>
+      <main>
+        <a class="back-link crumb" href="/">← QuiQuiz</a>
+        <div class="header">
+          <div class="header-copy">
+            <h1>Admin — photos quiz</h1>
+            <p class="lead">
+              Parcours les quiz comme en référence, ouvre une espèce, puis valide ou blacklist ses photos.
+            </p>
+          </div>
+          <img class="header-mascot" src="/assets/mascot/investigator.webp" alt="" width="96" height="96" />
         </div>
-        <div id="nav" class="nav-bar"></div>
-        <div id="panel" class="panel"></div>
-      </section>
-    </main>
+
+        <section id="gate" class="gate">
+          <p class="status">Vérification de la session…</p>
+        </section>
+
+        <section id="app" class="hidden">
+          <div id="nav" class="nav-bar"></div>
+          <div id="panel" class="panel"></div>
+          <nav class="tabs tab-bar" role="tablist" aria-label="Sections de l’admin">
+            <button type="button" role="tab" aria-selected="true" class="tab tab-bar-btn is-active" data-tab="browse">Parcourir</button>
+            <button type="button" role="tab" aria-selected="false" class="tab tab-bar-btn" data-tab="reports">Signalements</button>
+            <button type="button" role="tab" aria-selected="false" class="tab tab-bar-btn" data-tab="lists">Listes</button>
+          </nav>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>© 2026 Emsacras</p>
+      </footer>
+    </div>
 
     <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Aperçu photo" hidden>
       <button type="button" class="lightbox-backdrop" aria-label="Fermer"></button>
       <div class="lightbox-dialog">
-        <button type="button" class="lightbox-close btn" aria-label="Fermer">Fermer</button>
+        <button type="button" class="lightbox-close btn secondary" aria-label="Fermer">Fermer</button>
         <img id="lightboxImg" class="lightbox-img" alt="" />
         <p id="lightboxCaption" class="lightbox-caption"></p>
       </div>
     </div>
 
-    <script type="module" src="./admin.js"></script>
+    <script type="module" src="/admin/admin.js"></script>
   </body>
 </html>

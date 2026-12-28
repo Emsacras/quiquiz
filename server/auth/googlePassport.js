@@ -19,6 +19,14 @@ function googleAvatar(profile) {
     return photos[0]?.value ? String(photos[0].value) : "";
 }
 
+/** Adresse e-mail seulement si Google la déclare vérifiée. */
+function verifiedGoogleEmail(profile) {
+    const entry = Array.isArray(profile?.emails) ? profile.emails[0] : null;
+    if (!entry?.value) return "";
+    const verified = entry.verified ?? profile._json?.email_verified;
+    return verified === true || verified === "true" ? String(entry.value) : "";
+}
+
 function installGoogleStrategy() {
     if (installed) return;
     if (!GoogleStrategy) {
@@ -50,7 +58,8 @@ function installGoogleStrategy() {
                     {
                         id: googleId,
                         displayName: profile.displayName || profile.emails?.[0]?.value || null,
-                        avatarUrl: googleAvatar(profile)
+                        avatarUrl: googleAvatar(profile),
+                        verifiedEmail: verifiedGoogleEmail(profile)
                     },
                     linkUserId
                 );
@@ -73,6 +82,7 @@ function isGoogleStrategyAvailable() {
 
 module.exports = {
     installGoogleStrategy,
+    verifiedGoogleEmail,
     isGoogleAuthConfigured,
     isGoogleStrategyAvailable
 };

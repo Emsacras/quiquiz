@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { config } = require("../config");
+const { config, normalizeEmail } = require("../config");
 
 const usersDir = () => path.join(config.runtimeDataDir, "users");
 const indexFile = () => path.join(usersDir(), "index.json");
@@ -100,6 +100,8 @@ function sanitizeUser(user) {
         avatarUrl: String(user.avatarUrl || "").slice(0, 500),
         steamId: user.steamId ? String(user.steamId) : null,
         googleId: user.googleId ? String(user.googleId) : null,
+        // Adresse Google vérifiée, gardée seulement pour les comptes admin. Jamais exposée.
+        ...(user.googleId && normalizeEmail(user.googleEmail) ? { googleEmail: normalizeEmail(user.googleEmail) } : {}),
         createdAt: Number(user.createdAt) || Date.now(),
         updatedAt: Number(user.updatedAt) || Date.now(),
         progress: normalizeProgress(user.progress),
@@ -176,13 +178,14 @@ function findByProvider(provider, providerId) {
     return getUser(userId);
 }
 
-function createUser({ displayName, avatarUrl, steamId, googleId }) {
+function createUser({ displayName, avatarUrl, steamId, googleId, googleEmail }) {
     const user = {
         id: crypto.randomUUID(),
         displayName: String(displayName || "Joueur").slice(0, 40),
         avatarUrl: String(avatarUrl || "").slice(0, 500),
         steamId: steamId ? String(steamId) : null,
         googleId: googleId ? String(googleId) : null,
+        googleEmail: googleId && googleEmail ? googleEmail : null,
         createdAt: Date.now(),
         updatedAt: Date.now(),
         progress: emptyProgress(),
@@ -306,6 +309,9 @@ function upsertFromProvider(provider, profile, linkUserId = null) {
         return { user: null, created: false, linked: false, conflict: false };
     }
 
+    const verifiedEmail = provider === "google" ? normalizeEmail(profile.verifiedEmail) : "";
+    const googleEmail = verifiedEmail && config.adminGoogleEmails.includes(verifiedEmail) ? verifiedEmail : null;
+
     const existing = findByProvider(provider, providerId);
     const linkTarget = linkUserId ? getUser(linkUserId) : null;
 
@@ -322,6 +328,10 @@ function upsertFromProvider(provider, profile, linkUserId = null) {
             existing.avatarUrl = String(profile.avatarUrl).slice(0, 500);
             changed = true;
         }
+        if (provider === "google" && (existing.googleEmail || null) !== googleEmail) {
+            existing.googleEmail = googleEmail;
+            changed = true;
+        }
         if (changed) saveUser(existing);
         return { user: existing, created: false, linked: false, conflict: false };
     }
@@ -332,6 +342,7 @@ function upsertFromProvider(provider, profile, linkUserId = null) {
             return { user: null, created: false, linked: false, conflict: true };
         }
         linkTarget[field] = providerId;
+        if (provider === "google") linkTarget.googleEmail = googleEmail;
         if (profile.displayName && !linkTarget.displayName) {
             linkTarget.displayName = String(profile.displayName).slice(0, 40);
         }
@@ -345,7 +356,8 @@ function upsertFromProvider(provider, profile, linkUserId = null) {
         displayName: profile.displayName || "Joueur",
         avatarUrl: profile.avatarUrl || "",
         steamId: provider === "steam" ? providerId : null,
-        googleId: provider === "google" ? providerId : null
+        googleId: provider === "google" ? providerId : null,
+        googleEmail
     });
     return { user, created: true, linked: false, conflict: false };
 }
@@ -363,6 +375,7 @@ function unlinkProvider(userId, provider) {
         if (!hasGoogle) return { ok: false, error: "not_linked" };
         if (!hasSteam) return { ok: false, error: "last_provider" };
         user.googleId = null;
+        delete user.googleEmail;
     } else {
         return { ok: false, error: "provider" };
     }

@@ -3,6 +3,11 @@ require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const ROOT = path.join(__dirname, "..");
 
+function normalizeEmail(raw) {
+    const email = String(raw || "").trim().toLowerCase();
+    return email.length <= 254 && /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email) ? email : "";
+}
+
 const config = {
     port: Number(process.env.PORT) || 4789,
     publicRoot: path.join(ROOT, "public"),
@@ -16,6 +21,11 @@ const config = {
             .map((s) => String(s).trim())
             .filter((s) => /^\d{5,20}$/.test(s));
     })(),
+    // Aucun compte Google admin par défaut.
+    adminGoogleEmails: String(process.env.ADMIN_GOOGLE_EMAILS || "")
+        .split(",")
+        .map(normalizeEmail)
+        .filter(Boolean),
     steam: {
         apiKey: process.env.STEAM_WEB_API_KEY || "",
         returnUrl: process.env.STEAM_RETURN_URL || "http://localhost:4789/auth/steam/return",
@@ -56,4 +66,4 @@ function googleAuthStatus() {
     };
 }
 
-module.exports = { config, isSteamAuthConfigured, isGoogleAuthConfigured, googleAuthStatus };
+module.exports = { config, normalizeEmail, isSteamAuthConfigured, isGoogleAuthConfigured, googleAuthStatus };

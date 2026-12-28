@@ -14,7 +14,7 @@ const QUIZ_BASE = "/";
 const PLACEHOLDER =
   "data:image/svg+xml," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect fill="#0e110e" width="100%" height="100%"/><text x="50%" y="50%" fill="#6b7066" font-size="14" text-anchor="middle" dy=".3em">…</text></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect fill="#d7e4f7" width="100%" height="100%"/><text x="50%" y="50%" fill="#5a6a86" font-size="14" text-anchor="middle" dy=".3em">…</text></svg>`
   );
 
 const gate = document.getElementById("gate");
@@ -104,6 +104,12 @@ function quizUrl(file) {
 
 function flattenCatalogEntries(catalog) {
   return flattenCatalogLeaves(normalizeCatalog(catalog));
+}
+
+function shortQuizName(label, kicker) {
+  const name = String(label || "");
+  const prefix = `${kicker} · `;
+  return kicker && name.startsWith(prefix) ? name.slice(prefix.length) : name;
 }
 
 function normalizeSpeciesKey(name) {
@@ -238,7 +244,7 @@ function renderCategoryFolders(title, items, renderRow) {
     const summary = el("summary", "folder-summary");
     const labels = el("span", "folder-labels");
     if (group.kicker) labels.appendChild(el("span", "folder-kicker", group.kicker));
-    labels.appendChild(el("span", "folder-label", group.label));
+    labels.appendChild(el("span", "folder-label", shortQuizName(group.label, group.kicker)));
     summary.appendChild(labels);
     summary.appendChild(el("span", "folder-count", String(group.items.length)));
     details.appendChild(summary);
@@ -272,14 +278,20 @@ function validatedCount(scientificName) {
 function setNav(parts) {
   nav.replaceChildren();
   parts.forEach((part, index) => {
-    if (index) nav.appendChild(document.createTextNode(" · "));
+    if (index) {
+      const sep = el("span", "nav-sep", "›");
+      sep.setAttribute("aria-hidden", "true");
+      nav.appendChild(sep);
+    }
     if (part.onClick) {
       const btn = el("button", "linkish", part.label);
       btn.type = "button";
       btn.addEventListener("click", part.onClick);
       nav.appendChild(btn);
     } else {
-      nav.appendChild(el("span", "", part.label));
+      const current = el("span", "nav-current", part.label);
+      current.setAttribute("aria-current", "page");
+      nav.appendChild(current);
     }
   });
 }
@@ -349,7 +361,7 @@ async function loadGameCandidates(scientificName, question = null) {
 }
 
 function photoCard(item, speciesName, onChanged) {
-  const card = el("div", "photo-card");
+  const card = el("div", item.validated ? "photo-card is-validated" : "photo-card");
   const img = document.createElement("img");
   img.alt = "";
   img.loading = "lazy";
@@ -359,9 +371,8 @@ function photoCard(item, speciesName, onChanged) {
   card.appendChild(img);
 
   const meta = el("div", "meta");
-  meta.textContent = [item.validated ? "Validée (locale)" : "Candidate", item.title || ""]
-    .filter(Boolean)
-    .join("\n");
+  meta.appendChild(el("span", item.validated ? "badge" : "badge warn", item.validated ? "Validée (locale)" : "Candidate"));
+  if (item.title) meta.appendChild(el("span", "photo-title", item.title));
   card.appendChild(meta);
 
   const actions = el("div", "actions");
@@ -433,9 +444,20 @@ function renderHome() {
   for (const entry of state.quizEntries) {
     const btn = el("button", "card");
     btn.type = "button";
-    btn.appendChild(el("span", "card-kicker", entry.kicker || "Quiz"));
-    btn.appendChild(el("strong", "", entry.nom));
-    if (entry.description) btn.appendChild(el("span", "meta", entry.description));
+    if (entry.id) {
+      const logo = el("img", "tile-logo");
+      logo.src = `/assets/catalog/${encodeURIComponent(entry.id)}.png`;
+      logo.alt = "";
+      logo.loading = "lazy";
+      logo.decoding = "async";
+      logo.addEventListener("error", () => logo.remove(), { once: true });
+      btn.appendChild(logo);
+    }
+    const copy = el("span", "card-copy");
+    copy.appendChild(el("span", "card-kicker", entry.kicker || "Quiz"));
+    copy.appendChild(el("strong", "", shortQuizName(entry.nom, entry.kicker)));
+    if (entry.description) copy.appendChild(el("span", "meta", entry.description));
+    btn.appendChild(copy);
     btn.addEventListener("click", () => void openCategory(entry));
     cards.appendChild(btn);
   }
@@ -450,7 +472,7 @@ async function openCategory(entry) {
   panel.replaceChildren(el("p", "status", `Chargement de ${entry.nom}…`));
   setNav([
     { label: "Quiz", onClick: () => renderHome() },
-    { label: entry.nom },
+    { label: shortQuizName(entry.nom, entry.kicker) },
   ]);
   try {
     const category = await loadCategory(entry.fichier);
@@ -482,7 +504,7 @@ function renderCategory() {
   const entry = category._entry;
   setNav([
     { label: "Quiz", onClick: () => renderHome() },
-    { label: entry?.nom || category.categorie || category.id },
+    { label: shortQuizName(entry?.nom, entry?.kicker) || category.categorie || category.id },
   ]);
 
   panel.replaceChildren();
@@ -498,10 +520,12 @@ function renderCategory() {
     const birds = sortedGroupBirds(group);
     const section = el("section", "group-block");
     section.id = `groupe-${group.id}`;
-    section.appendChild(el("h2", "", group.label || group.id));
-    section.appendChild(
+    const head = el("div", "group-head");
+    head.appendChild(el("h2", "", group.label || group.id));
+    head.appendChild(
       el("p", "meta", `${birds.length} espèce${birds.length > 1 ? "s" : ""}`)
     );
+    section.appendChild(head);
     const grid = el("div", "ref-grid");
     for (const question of birds) {
       const card = el("button", "ref-card");
@@ -547,7 +571,7 @@ async function openSpecies(question) {
   setNav([
     { label: "Quiz", onClick: () => renderHome() },
     {
-      label: entry?.nom || state.category?.categorie || "Quiz",
+      label: shortQuizName(entry?.nom, entry?.kicker) || state.category?.categorie || "Quiz",
       onClick: () => renderCategory(),
     },
     { label: question.nom_commun || question.nom_scientifique },
@@ -695,7 +719,7 @@ async function renderReports() {
             void renderReports();
           } else window.alert(r.data.error || `Erreur ${r.res.status}`);
         });
-        const dismissBtn = el("button", "btn", "Ignorer");
+        const dismissBtn = el("button", "btn secondary", "Ignorer");
         dismissBtn.type = "button";
         dismissBtn.addEventListener("click", async () => {
           const r = await api("/api/admin/photos/reports/dismiss", {
@@ -772,7 +796,7 @@ async function renderLists() {
             restoreBtn.disabled = false;
           }
         });
-        const dropBtn = el("button", "btn", "Retirer");
+        const dropBtn = el("button", "btn secondary", "Retirer");
         dropBtn.type = "button";
         dropBtn.addEventListener("click", async () => {
           const r = await post("unblacklist", { title: item.title });
@@ -791,7 +815,9 @@ async function renderLists() {
 function setTab(which) {
   state.tab = which;
   document.querySelectorAll(".tab").forEach((tab) => {
-    tab.classList.toggle("is-active", tab.dataset.tab === which);
+    const active = tab.dataset.tab === which;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-selected", String(active));
   });
   if (which === "lists") {
     void renderLists();
@@ -801,7 +827,7 @@ function setTab(which) {
     void renderReports();
     return;
   }
-  if (state.view === "species" && state.species) void renderSpecies();
+  if (state.view === "species" && state.species) void openSpecies(state.species);
   else if (state.view === "category" && state.category) renderCategory();
   else renderHome();
 }
@@ -820,19 +846,37 @@ async function boot() {
     const { res, data } = await api("/admin/session");
     if (!res.ok || !data.isAdmin) {
       gate.replaceChildren();
+      gate.appendChild(el("h2", "", "Accès réservé"));
+      const signedIn = Boolean(data.userId);
       gate.appendChild(
         el(
           "p",
           "status",
-          "Accès réservé. Connecte-toi via Steam avec le compte administrateur."
+          signedIn
+            ? "Ce compte n’a pas encore accès à l’admin. Reconnecte-toi avec le compte administrateur Steam ou Google, ou déconnecte-toi pour changer de compte."
+            : "Connecte-toi via Steam ou Google avec le compte administrateur."
         )
       );
-      const link = el("p", "hint");
-      const a = document.createElement("a");
-      a.href = "/auth/steam?returnTo=admin";
-      a.textContent = "Connexion Steam";
-      link.appendChild(a);
-      gate.appendChild(link);
+      const links = el("div", "gate-actions");
+      for (const [provider, label, style] of [
+        ["steam", "Connexion Steam", "btn"],
+        ["google", "Connexion Google", "btn secondary"],
+      ]) {
+        const a = el("a", style, label);
+        a.href = `/auth/${provider}?returnTo=admin`;
+        links.appendChild(a);
+      }
+      if (signedIn) {
+        const out = el("button", "btn secondary", "Se déconnecter");
+        out.type = "button";
+        out.addEventListener("click", async () => {
+          out.disabled = true;
+          await api("/auth/logout", { method: "POST" }).catch(() => null);
+          window.location.replace("/admin/");
+        });
+        links.appendChild(out);
+      }
+      gate.appendChild(links);
       return;
     }
 
@@ -844,6 +888,7 @@ async function boot() {
 
     gate.classList.add("hidden");
     app.classList.remove("hidden");
+    document.body.classList.add("has-tabs");
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => setTab(tab.dataset.tab));
     });
