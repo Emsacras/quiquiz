@@ -113,6 +113,7 @@ import {
   warmDuelSocket,
 } from "./duel.js";
 import { VARIANT_FAMILIES } from "./variant-families.js";
+import { openDiploma, renderDiplomaCard } from "./diplome.js";
 import { notebookPages, notebookSummary, plural, renderCarnet, reviewGroups, stampTotals } from "./carnet.js";
 import { pickGroupTestQuestions, pickQuizTestQuestions, purgeLegacyValidations } from "./validation.js";
 import {
@@ -4127,29 +4128,42 @@ function quizLabelForRecord(categoryId) {
   return categoryId;
 }
 
-const carnet = { page: "", open: new Set(), stamps: null, userId: "", error: "" };
+const carnet = { page: "", open: new Set(), stamps: null, diplomas: [], userId: "", error: "" };
 
 async function refreshCarnetStamps() {
   const me = getCachedMe();
   if (!me) {
     carnet.stamps = null;
+    carnet.diplomas = [];
     carnet.userId = "";
     carnet.error = "";
     return;
   }
   if (carnet.userId !== me.id) {
     carnet.stamps = null;
+    carnet.diplomas = [];
     carnet.userId = me.id;
   }
   const res = await testApi.stamps();
   if (getCachedMe()?.id !== me.id) return;
   if (res.ok) {
     carnet.stamps = Array.isArray(res.data.stamps) ? res.data.stamps : [];
+    carnet.diplomas = Array.isArray(res.data.diplomas) ? res.data.diplomas : [];
     carnet.error = "";
   } else {
     carnet.error = "Impossible de charger tes tampons pour le moment.";
   }
   if (screen === "carnet") remountCarnet();
+}
+
+async function showDiploma(diploma) {
+  if (!diploma?.earned || document.querySelector(".diploma-dialog")) return;
+  try {
+    await openDiploma(h, diploma);
+  } catch {
+    carnet.error = "Impossible de créer l’image du diplôme.";
+    if (screen === "carnet") mount();
+  }
 }
 
 function remountCarnet(focus) {
@@ -4288,6 +4302,13 @@ function mountCarnet() {
         remountCarnet(`[data-carnet-tab="${id}"]`);
       },
       onQuiz: (quizId) => void openCarnetQuiz(quizId),
+      diploma: (page) => {
+        const diploma = stamps ? carnet.diplomas.find((item) => item.categoryId === page.id) : null;
+        return renderDiplomaCard(h, diploma, {
+          mascot: diploma?.earned ? MASCOT.victory : MASCOT.love,
+          onOpen: (item) => void showDiploma(item),
+        });
+      },
       open: carnet.open,
       onSection: (id) => {
         if (carnet.open.has(id)) carnet.open.delete(id);
@@ -4990,6 +5011,12 @@ function mountTest() {
           startRevise();
         },
         onBack: back,
+        onDiploma: () => {
+          carnet.page = flow.result.diploma.categoryId;
+          state.category = null;
+          updateFooter(null);
+          openCarnet();
+        },
         wikiLink: wikipediaLink,
         ficheLink: (item) => {
           const question = (state.category.questions || []).find(

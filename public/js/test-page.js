@@ -1,5 +1,7 @@
 /** Tests contrôlés par le serveur : appels, tampons, règles, question et résultat. */
 
+import { diplomaTitle } from "./diplome.js";
+
 const REVIEWED_KEY = "quiquiz:test-reviewed:v1";
 
 async function call(path, { method = "GET", body, keepalive = false } = {}) {
@@ -375,6 +377,9 @@ export function renderTestResult(h, result, deps) {
       stamp(h, { ...tier, passed: result.passed }, { large: true }),
       h("p", { class: "score-xl", text: `${result.score}/${result.total}` }),
       h("p", { class: "test-outcome", text: outcome }),
+      result.diploma
+        ? h("p", { class: "test-outcome", text: `Cui-Cui te remet le ${diplomaTitle(result.diploma.category).replace(/^D/, "d")}.` })
+        : null,
       reason ? h("p", { class: "meta", text: reason }) : null,
       missed
         ? h("p", { class: "meta", text: `${missed} erreur${missed > 1 ? "s" : ""} ajoutée${missed > 1 ? "s" : ""} à tes cartes à réviser.` })
@@ -382,6 +387,7 @@ export function renderTestResult(h, result, deps) {
       h(
         "div",
         { class: "test-actions" },
+        result.diploma ? h("button", { class: "btn", type: "button", text: "Voir mon diplôme", onClick: deps.onDiploma }) : null,
         deps.canRevise ? h("button", { class: "btn", type: "button", text: "Réviser mes erreurs", onClick: deps.onRevise }) : null,
         h("button", { class: "btn secondary", type: "button", text: "Retour au quiz", onClick: deps.onBack }),
       ),
