@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { config } = require("../config");
+const { kindForAnswer } = require("./photoCatalog");
 
 const GRANT_TTL_MS = 10 * 60 * 1000;
 const indexes = new Map();
@@ -87,7 +88,7 @@ function signBody(body) {
     return crypto.createHmac("sha256", config.sessionSecret).update(body).digest("base64url");
 }
 
-function issueImageGrant({ name, title, answer, ttlMs = GRANT_TTL_MS, root }) {
+function issueImageGrant({ name, title, answer, kind = "", ttlMs = GRANT_TTL_MS, root }) {
     const species = String(name || "").trim();
     const cleanTitle = String(title || "").trim();
     if (!species || species.length > 120) return { ok: false, error: "name" };
@@ -96,6 +97,7 @@ function issueImageGrant({ name, title, answer, ttlMs = GRANT_TTL_MS, root }) {
     const payload = {
         name: species,
         title: cleanTitle,
+        kind: kindForAnswer(species, answer, kind) || "unknown",
         exp: Date.now() + ttlMs,
         nonce: crypto.randomBytes(16).toString("hex")
     };
@@ -132,7 +134,7 @@ function takeImageGrant(token, expected, now = Date.now()) {
     if (usedNonces.has(payload.nonce)) return { ok: false };
     usedNonces.set(payload.nonce, payload.exp);
     pruneNonces(now);
-    return { ok: true };
+    return { ok: true, kind: typeof payload.kind === "string" ? payload.kind : "" };
 }
 
 module.exports = {

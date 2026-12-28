@@ -1,4 +1,4 @@
-import { invalidateSpeciesImages, markTitleRejected, metaForUrl, titleForUrl } from "./images.js";
+import { invalidateSpeciesImages, kindForPhoto, markTitleRejected, metaForUrl, titleForUrl } from "./images.js";
 
 let adminReady = false;
 let isAdminUser = false;
@@ -63,6 +63,7 @@ export function attachPhotoMod(host, options = {}) {
   }
 
   const meta = resolveMeta(url, options);
+  const kind = options.kind || kindForPhoto(name, url);
   if (!meta.title) {
     host.querySelector("[data-admin-mod]")?.remove();
     return;
@@ -100,6 +101,7 @@ export function attachPhotoMod(host, options = {}) {
       setBusy(true);
       const { res, data } = await postMod("validate", {
         name,
+        kind,
         title: meta.title,
         url: meta.downloadUrl,
       });
@@ -111,6 +113,7 @@ export function attachPhotoMod(host, options = {}) {
       invalidateSpeciesImages(name);
       attachPhotoMod(host, {
         name,
+        kind,
         url: data.item?.url || url,
         title: meta.title,
         validated: true,
@@ -133,6 +136,7 @@ export function attachPhotoMod(host, options = {}) {
     setBusy(true);
     const { res, data } = await postMod("blacklist", {
       name,
+      kind,
       title: meta.title,
       url: meta.downloadUrl || meta.sourceUrl || url,
     });

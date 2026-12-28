@@ -4,6 +4,8 @@
 const express = require("express");
 const {
     getPool,
+    getThemedPool,
+    blockedAmong,
     listCandidates,
     validatePhoto,
     confirmImage,
@@ -21,6 +23,7 @@ const {
     dismissReport
 } = require("../services/quizPoolService");
 const { issueImageGrant } = require("../services/imageGrant");
+const { isThemedKind, themedEntry } = require("../services/photoCatalog");
 const { servePhoto, readyCounts } = require("../services/testStockService");
 const { requireAdmin } = require("../middleware/requireAdmin");
 const { requireUser } = require("../middleware/requireUser");
@@ -63,7 +66,8 @@ function createQuizRoutes() {
         const result = issueImageGrant({
             name,
             title,
-            answer: req.body?.answer
+            answer: req.body?.answer,
+            kind: req.body?.kind
         });
         if (!result.ok) {
             res.status(400).json({ error: result.error || "grant" });
@@ -103,9 +107,18 @@ function createQuizRoutes() {
                 String(req.query.validatedOnly || "") === "1" ||
                 String(req.query.validatedOnly || "").toLowerCase() === "true";
             const kind = String(req.query.kind || "").trim().toLowerCase();
+            if (isThemedKind(kind) && !themedEntry(kind, name)) {
+                res.status(404).json({ error: "entry" });
+                return;
+            }
             const items = await getPool(name, { validatedOnly, kind });
             res.set("Cache-Control", "no-store");
-            res.json({ name, items });
+            if (isThemedKind(kind) && !validatedOnly && !items.length) {
+                const themed = await getThemedPool(kind, name);
+                res.json({ name, kind, items, incomplete: themed.incomplete });
+                return;
+            }
+            res.json(isThemedKind(kind) ? { name, kind, items } : { name, items });
         } catch (error) {
             console.error("[quiz-pool]", error);
             res.status(502).json({ error: "pool" });
@@ -115,6 +128,12 @@ function createQuizRoutes() {
     router.get("/blocked-titles", requireUser, (req, res) => {
         res.set("Cache-Control", "no-store");
         res.json({ titles: listBlacklist().map((entry) => entry.title) });
+    });
+
+    /** Vérifie seulement les titres envoyés : liste noire et candidats signalés. */
+    router.post("/blocked-check", poolLimit, (req, res) => {
+        res.set("Cache-Control", "no-store");
+        res.json({ titles: blockedAmong(req.body?.titles) });
     });
 
     /** Image de test : adresse neutre, aucun nom dans l'URL ni les en-têtes. */
@@ -198,7 +217,7 @@ function createQuizAdminRoutes() {
             return;
         }
         try {
-            const data = await listCandidates(name);
+            const data = await listCandidates(name, String(req.query.kind || ""));
             res.set("Cache-Control", "no-store");
             res.json(data);
         } catch (error) {
@@ -221,7 +240,8 @@ function createQuizAdminRoutes() {
         const result = await validatePhoto({
             name: req.body?.name,
             title: req.body?.title,
-            url: req.body?.url
+            url: req.body?.url,
+            kind: req.body?.kind
         });
         if (!result.ok) {
             res.status(400).json({ error: result.error || "validate" });
@@ -234,7 +254,8 @@ function createQuizAdminRoutes() {
         const result = blacklistPhoto({
             name: req.body?.name,
             title: req.body?.title,
-            url: req.body?.url
+            url: req.body?.url,
+            kind: req.body?.kind
         });
         if (!result.ok) {
             res.status(400).json({ error: result.error || "blacklist" });

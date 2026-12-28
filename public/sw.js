@@ -6,6 +6,7 @@ const PRECACHE = [
   "/css/theme-cuicui.css",
   "/js/app.js",
   "/js/images.js",
+  "/js/photo-search.js",
   "/js/country-outlines.js",
   "/js/quiz-play.js",
   "/js/quiz-page.js",

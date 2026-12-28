@@ -1,4 +1,4 @@
-import { isLocalMediaUrl, markTitleRejected, metaForUrl, titleForUrl } from "./images.js";
+import { isLocalMediaUrl, kindForPhoto, markTitleRejected, metaForUrl, titleForUrl } from "./images.js";
 
 const STORAGE_KEY = "quiquiz:reported:v1";
 
@@ -81,6 +81,7 @@ export function confirmGoodImage({ name, title, url, answer } = {}) {
         name: cleanName,
         title: cleanTitle,
         answer: cleanAnswer,
+        kind: kindForPhoto(cleanName, source),
       }),
     });
     if (!grantRes.ok) return;

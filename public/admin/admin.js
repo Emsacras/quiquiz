@@ -9,6 +9,58 @@ import {
   setSafeFish,
 } from "../js/images.js";
 import { flattenCatalogLeaves, normalizeCatalog } from "../js/catalog-nav.js";
+import { isThemedKind } from "../js/photo-search.js";
+
+const KIND_BY_QUIZ = {
+  "drapeaux-monde": "flag",
+  "pays-monde": "map",
+  "capitales-monde": "capital",
+  "rochers-mineraux": "mineral",
+  "fruits-legumes": "fruit",
+  "bebes-animaux": "baby",
+  "feuilles-arbres": "leaf",
+  nuages: "cloud",
+  fossiles: "fossil",
+  coquillages: "shell",
+  "traces-animaux": "track",
+};
+
+const KIND_LABELS = {
+  baby: "Bébés",
+  leaf: "Feuilles",
+  track: "Traces",
+  fruit: "Fruits et légumes",
+  fossil: "Fossiles",
+  shell: "Coquillages",
+  cloud: "Nuages",
+  mineral: "Minéraux",
+  capital: "Capitales",
+};
+
+function kindForQuiz(id) {
+  return KIND_BY_QUIZ[String(id || "").trim()] || "species";
+}
+
+function kindForEntry(entry) {
+  const fileId = String(entry?.fichier || "").replace(/^.*\//, "").replace(/\.json$/i, "");
+  return KIND_BY_QUIZ[fileId] || kindForQuiz(entry?.id);
+}
+
+function currentKind() {
+  return state.category?._entry ? kindForEntry(state.category._entry) : kindForQuiz(state.category?.id);
+}
+
+function splitPoolName(value) {
+  const raw = String(value || "").trim();
+  const match = raw.match(/^([a-z]+)::(.+)$/);
+  if (match && isThemedKind(match[1])) return { kind: match[1], name: match[2] };
+  return { kind: "", name: raw };
+}
+
+function displayPoolName(value) {
+  const { kind, name } = splitPoolName(value);
+  return kind ? `${name} (${KIND_LABELS[kind]})` : name;
+}
 
 const QUIZ_BASE = "/";
 const PLACEHOLDER =
@@ -212,8 +264,13 @@ function groupItemsByCategory(items) {
   );
 
   for (const item of sortedItems) {
-    const name = normalizeSpeciesKey(item.name);
-    const catIds = (index.get(name) || []).filter((id) => buckets.has(id));
+    const pool = splitPoolName(item.name);
+    const name = normalizeSpeciesKey(pool.name);
+    const catIds = (index.get(name) || []).filter((id) => {
+      if (!buckets.has(id)) return false;
+      if (!pool.kind) return true;
+      return kindForEntry(state.quizEntries.find((entry) => entry.id === id)) === pool.kind;
+    });
     if (!catIds.length) {
       other.items.push(item);
       continue;
@@ -272,7 +329,9 @@ async function refreshValidatedIndex() {
 }
 
 function validatedCount(scientificName) {
-  return (state.validatedByName.get(String(scientificName || "").trim()) || []).length;
+  const name = String(scientificName || "").trim();
+  const kind = currentKind();
+  return (state.validatedByName.get(isThemedKind(kind) ? `${kind}::${name}` : name) || []).length;
 }
 
 function setNav(parts) {
@@ -316,24 +375,14 @@ function applyImagePolicy(category) {
 }
 
 function adminImageOptions(questionOrName) {
-  const id = state.category?.id || "";
-  const kind =
-    id === "drapeaux-monde"
-      ? "flag"
-      : id === "pays-monde"
-        ? "map"
-        : id === "capitales-monde"
-          ? "capital"
-          : id === "rochers-mineraux"
-            ? "mineral"
-            : id === "fruits-legumes"
-              ? "fruit"
-              : "species";
   const q = typeof questionOrName === "object" && questionOrName ? questionOrName : null;
   return {
-    kind,
+    kind: currentKind(),
     commonsFile: q ? String(q.commonsFile || "").trim() : "",
     iso2: q ? String(q.iso2 || "").trim() : "",
+    commonName: q ? String(q.nom_commun || "").trim() : "",
+    imageQuery: q ? String(q.imageQuery || "").trim() : "",
+    country: q ? String(q.paysEn || q.pays || "").trim() : "",
   };
 }
 
@@ -383,6 +432,7 @@ function photoCard(item, speciesName, onChanged) {
       blacklistBtn.disabled = true;
       const r = await post("blacklist", {
         name: speciesName,
+        kind: currentKind(),
         title: item.title,
         url: item.sourceUrl || item.url || "",
       });
@@ -400,6 +450,7 @@ function photoCard(item, speciesName, onChanged) {
       approve.disabled = true;
       const r = await post("validate", {
         name: speciesName,
+        kind: currentKind(),
         title: item.title,
         url: item.url,
       });
@@ -415,6 +466,7 @@ function photoCard(item, speciesName, onChanged) {
       reject.disabled = true;
       const r = await post("blacklist", {
         name: speciesName,
+        kind: currentKind(),
         title: item.title,
         url: item.url,
       });
@@ -627,7 +679,7 @@ async function renderSpecies() {
       status.textContent = `${validated.length} validée(s) · ${candidates.length} candidate(s) · ${modeLabel}`;
     } else {
       const { res, data } = await api(
-        `/api/admin/photos/candidates?name=${encodeURIComponent(name)}`
+        `/api/admin/photos/candidates?name=${encodeURIComponent(name)}&kind=${encodeURIComponent(currentKind())}`
       );
       if (!res.ok) {
         status.textContent = `Erreur ${res.status}`;
@@ -666,7 +718,7 @@ function listPhotoRow(item, buttons) {
   row.appendChild(img);
   const meta = el("div", "meta");
   meta.textContent = [
-    item.name ? `Espèce : ${item.name}` : "",
+    item.name ? `Espèce : ${displayPoolName(item.name)}` : "",
     item.title || "",
     item.validated ? "Validée (locale)" : "",
   ]
@@ -694,7 +746,7 @@ async function renderReports() {
       el(
         "p",
         "hint",
-        "Photos signalées par les joueurs. Blacklist pour tous, ou Ignorer pour retirer de la file."
+        "Photos signalées par les joueurs. Une candidate signalée n’est plus montrée tant qu’elle est dans la file ; une photo validée reste visible. Blacklist pour tous, ou Ignorer pour la remettre en jeu."
       )
     );
     panel.appendChild(el("h2", "list-title", `File (${items.length})`));

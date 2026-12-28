@@ -7164,9 +7164,13 @@ function mountRevise() {
     answer,
     actions,
   );
+  const knownQuestion = (category?.questions || []).find(
+    (question) => imageSearchName(question) === card.scientificName || question.nom_scientifique === card.scientificName,
+  );
   const reviseQuestion = {
+    ...(knownQuestion || {}),
     nom_scientifique: card.scientificName,
-    nom_commun: card.commonName || card.scientificName,
+    nom_commun: card.commonName || knownQuestion?.nom_commun || card.scientificName,
   };
   fillSpeciesFrame(
     frame,

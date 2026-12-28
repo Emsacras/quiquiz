@@ -2,6 +2,7 @@
  * Pack QCM partagé pour duels (seed serveur).
  */
 const fs = require("fs");
+const { mediaKindForQuizId } = require("./testStockCatalog");
 const path = require("path");
 const { config } = require("../config");
 const { seededShuffle } = require("./seededShuffle");
@@ -139,6 +140,7 @@ function buildDuelPack({ categoryId, difficulty = "melange", questionCount = 10,
     );
     const picked = shuffled.slice(0, n);
 
+    const quizKind = mediaKindForQuizId(path.basename(file, ".json"));
     const pack = picked.map((q, index) => {
         const options = seededShuffle(
             Array.isArray(q.options) && q.options.length
@@ -156,7 +158,7 @@ function buildDuelPack({ categoryId, difficulty = "melange", questionCount = 10,
             description: q.description || "",
             options,
             correctIndex: correctIndex >= 0 ? correctIndex : 0,
-            mediaKind: q.mediaKind || (quiz.id === "pays-monde" ? "map" : ""),
+            mediaKind: q.mediaKind || (quizKind === "species" ? "" : quizKind),
             iso2: q.iso2 || "",
             commonsFile: q.commonsFile || "",
             pays: q.pays || "",
@@ -217,7 +219,7 @@ async function attachSharedImage(q, seedKey) {
         q.imageCreditHref = "";
         return q;
     }
-    const name = String(q.nom_scientifique || q.imageQuery || "").trim();
+    const name = String(q.nom_scientifique || q.nom_commun || q.imageQuery || "").trim();
     if (!name) return q;
     try {
         const { getPool } = require("./quizPoolService");
