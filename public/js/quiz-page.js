@@ -66,6 +66,29 @@ export function saveLastQuiz(quizId, storage, at = Date.now()) {
   write(LAST_KEY, JSON.stringify({ quizId, at }), storage);
 }
 
+/**
+ * Dernier quiz joué. Sans trace, reprend le dernier quiz découvert
+ * dans les statistiques déjà enregistrées.
+ */
+export function loadLastQuiz(storage) {
+  try {
+    const last = JSON.parse(read(LAST_KEY, storage) || "null");
+    if (typeof last?.quizId === "string" && last.quizId) return last.quizId;
+  } catch {
+    // Valeur illisible : on se rabat sur les statistiques.
+  }
+  try {
+    const played = JSON.parse(read("quiquiz:stats:v1", storage) || "null")?.playedCategories;
+    if (Array.isArray(played)) {
+      const ids = played.filter((id) => typeof id === "string" && id);
+      return ids[ids.length - 1] || "";
+    }
+  } catch {
+    // Statistiques illisibles : rien à reprendre.
+  }
+  return "";
+}
+
 /** Niveau suivant proposé après une partie réussie à 80 % ou plus. */
 export function nextDifficulty(difficulty, score, total) {
   if (!(total > 0) || score / total < 0.8) return "";
