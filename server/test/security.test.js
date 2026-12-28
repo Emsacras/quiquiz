@@ -12,7 +12,7 @@ process.env.RUNTIME_DATA_DIR = runtime;
 process.env.SESSION_SECRET = "test-only-session-secret";
 process.env.NODE_ENV = "test";
 
-const { assessUrl, fetchAllowlisted, isBlockedIp, reencodeRaster } = require("../services/safeImageFetch");
+const { assessUrl, canonicalWikimediaUrl, fetchAllowlisted, isBlockedIp, reencodeRaster } = require("../services/safeImageFetch");
 const { issueImageGrant, recordedCorrectAnswer, takeImageGrant } = require("../services/imageGrant");
 const { confirmImage } = require("../services/quizPoolService");
 const { createQuizRoutes } = require("../routes/quizRoutes");
@@ -66,6 +66,63 @@ test("accepts only https urls on the image host allowlist", () => {
     assert.equal(assessUrl("https://evil.example/a.jpg"), null);
     assert.ok(assessUrl("https://upload.wikimedia.org/wikipedia/commons/a.jpg"));
     assert.ok(assessUrl("https://flagcdn.com/w1280/fr.png"));
+    assert.equal(
+        canonicalWikimediaUrl(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Blackbird.jpg/1280px-Blackbird.jpg"
+        ),
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Blackbird.jpg/1280px-Blackbird.jpg"
+    );
+    const rewritten = assessUrl(
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Blackbird.jpg/1280px-Blackbird.jpg"
+    );
+    assert.ok(rewritten);
+    assert.equal(rewritten.hostname, "upload.wikimedia.org");
+});
+
+test("downloads Commons thumbnails after rewriting thumb.wikimedia.org", async () => {
+    let resolved = "";
+    let requested = "";
+    const result = await fetchAllowlisted(
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Blackbird.jpg/1280px-Blackbird.jpg",
+        {
+            resolve: async (hostname) => {
+                resolved = hostname;
+                return [{ address: "1.1.1.1", family: 4 }];
+            },
+            request: async (url) => {
+                requested = url.hostname;
+                return { status: 200, headers: {}, body: Buffer.from("jpeg-bytes") };
+            }
+        }
+    );
+    assert.equal(resolved, "upload.wikimedia.org");
+    assert.equal(requested, "upload.wikimedia.org");
+    assert.equal(result.body.toString(), "jpeg-bytes");
+});
+
+test("follows a Commons redirect onto thumb.wikimedia.org", async () => {
+    const hosts = [];
+    const result = await fetchAllowlisted("https://upload.wikimedia.org/wikipedia/commons/a.jpg", {
+        resolve: async (hostname) => {
+            hosts.push(hostname);
+            return [{ address: "1.1.1.1", family: 4 }];
+        },
+        request: async (url) => {
+            if (url.hostname === "upload.wikimedia.org" && url.pathname.endsWith("/a.jpg")) {
+                return {
+                    status: 302,
+                    headers: {
+                        location:
+                            "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/a.jpg/1280px-a.jpg"
+                    },
+                    body: Buffer.alloc(0)
+                };
+            }
+            return { status: 200, headers: {}, body: Buffer.from("thumb-bytes") };
+        }
+    });
+    assert.deepEqual(hosts, ["upload.wikimedia.org", "upload.wikimedia.org"]);
+    assert.equal(result.body.toString(), "thumb-bytes");
 });
 
 test("does not follow a redirect off the allowlist or onto a private address", async () => {
@@ -271,6 +328,8 @@ test("error responses omit stacks and the powered-by header", async () => {
         assert.equal(res.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
         assert.match(res.headers.get("permissions-policy") || "", /camera=\(\)/);
         assert.match(res.headers.get("content-security-policy") || "", /frame-ancestors 'none'/);
+        assert.match(res.headers.get("content-security-policy") || "", /https:\/\/\*\.googleusercontent\.com/);
+        assert.match(res.headers.get("content-security-policy") || "", /https:\/\/avatars\.steamstatic\.com/);
         assert.match(res.headers.get("strict-transport-security") || "", /max-age=/);
         assert.equal(body.includes("/var/www/quiquiz"), false);
         assert.equal(body.includes("marker-"), false);
