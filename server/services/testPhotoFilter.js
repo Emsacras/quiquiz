@@ -57,8 +57,49 @@ function isPhotoTitle(title) {
     return !PHOTO_REJECT.test(file);
 }
 
-function isUsefulSubcategory(title) {
-    return !SUBCAT_REJECT.test(String(title || "").replace(/^Category:/i, ""));
+const DRAWING_FILE = /\.(jpe?g|png|svg)$/i;
+const AUDIO_FILE = /\.(ogg|oga|opus|mp3|wav|flac|webm|m4a)$/i;
+
+const DRAWING_KINDS = new Set(["carte", "diagram", "sign", "pictogram", "arms", "sky", "writing"]);
+
+const KIND_DROP = {
+    carte: /\b(flags?|drapeaux?|logo|photo of|street view)\b/i,
+    diagram: /\b(flags?|logo|map of)\b/i,
+    sign: /\b(flags?|logo|map)\b/i,
+    pictogram: /\b(flags?|logo)\b/i,
+    arms: /\b(flags?|logo)\b/i,
+    sky: /\b(flags?|logo)\b/i,
+    writing: /\b(flags?|logo)\b/i,
+    audio: /\b(flags?|logo|map)\b/i
+};
+
+function drawingKind(kind) {
+    return DRAWING_KINDS.has(String(kind || ""));
+}
+
+function isAudioTitle(title) {
+    const clean = normalizeFileTitle(title);
+    if (!clean.startsWith("File:")) return false;
+    return AUDIO_FILE.test(fileBase(clean));
+}
+
+function isMediaTitle(kind, title) {
+    const clean = normalizeFileTitle(title);
+    if (!clean.startsWith("File:")) return false;
+    const file = fileBase(clean);
+    if (kind === "audio") return isAudioTitle(clean);
+    if (!DRAWING_FILE.test(file)) return false;
+    if (isFlagTitle(clean)) return false;
+    const drop = KIND_DROP[kind];
+    if (drop && drop.test(file)) return false;
+    return true;
+}
+
+function isUsefulSubcategory(title, kind) {
+    const text = String(title || "").replace(/^Category:/i, "");
+    if (kind === "audio") return !/distribution|maps?|flags?|logo|videos?/i.test(text);
+    if (drawingKind(kind)) return !/distribution|flags?|logo|videos?/i.test(text);
+    return !SUBCAT_REJECT.test(text);
 }
 
 function stripHtml(value) {
@@ -96,9 +137,18 @@ function kindAcceptsTitle(kind, title) {
     const file = fileBase(clean);
     if (kind === "flag") return isFlagTitle(clean);
     if (kind === "map") return isMapTitle(clean);
+    if (kind === "audio" || drawingKind(kind)) return isMediaTitle(kind, clean);
     if (!isPhotoTitle(clean)) return false;
     const reject = KIND_REJECT[kind] || KIND_REJECT.species;
     return !(reject && reject.test(file));
+}
+
+function mimeAccepted(kind, mime) {
+    const type = String(mime || "").toLowerCase();
+    if (!type) return true;
+    if (kind === "audio") return /^audio\//.test(type) || type === "application/ogg" || type === "video/ogg";
+    if (drawingKind(kind)) return /^image\/(jpeg|png|svg\+xml|webp)$/.test(type);
+    return /^image\/(jpeg|png)$/.test(type);
 }
 
 function creditFromExtmetadata(extmetadata, title) {
@@ -123,9 +173,12 @@ module.exports = {
     isFlagTitle,
     isMapTitle,
     isPhotoTitle,
+    isAudioTitle,
     isUsefulSubcategory,
     isReusableLicense,
     kindAcceptsTitle,
+    mimeAccepted,
+    drawingKind,
     licenseLabel,
     creditFromExtmetadata,
     stripHtml

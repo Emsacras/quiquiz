@@ -139,7 +139,7 @@ function createDailyEngine({ now = () => Date.now(), images = stock } = {}) {
         const photo = { quizId: quiz.quizId, entryKey: entry.entryKey, photoId: item.photoId };
         return {
             ...photo,
-            answer: entry.nomCommun,
+            answer: entry.reponse || entry.nomCommun,
             nomScientifique: entry.nomScientifique,
             explication: entry.explication,
             credit: images.creditForPhoto(photo),

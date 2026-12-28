@@ -21,7 +21,63 @@ const KIND_BY_QUIZ = {
     "traces-animaux": "track"
 };
 
-const SINGLETON_KINDS = new Set(["flag", "map"]);
+/** Types à image unique, comme les drapeaux et les contours. */
+const SINGLETON_KINDS = new Set(["flag", "map", "carte", "diagram", "sign", "pictogram", "arms", "sky", "writing"]);
+
+const MEDIA_ALIASES = {
+    carte: "carte",
+    map: "carte",
+    diagram: "diagram",
+    schema: "diagram",
+    schéma: "diagram",
+    sign: "sign",
+    panneau: "sign",
+    pictogram: "pictogram",
+    pictogramme: "pictogram",
+    arms: "arms",
+    blason: "arms",
+    sky: "sky",
+    ciel: "sky",
+    audio: "audio",
+    writing: "writing",
+    ecriture: "writing",
+    écriture: "writing"
+};
+
+const ANSWER_FIELDS = {
+    nom_commun: "nom_commun",
+    style: "style",
+    sculpteur: "sculpteur",
+    sculptor: "sculpteur",
+    peintre: "peintre",
+    painter: "peintre",
+    region: "region",
+    région: "region",
+    usage: "usage",
+    use: "usage",
+    ecriture: "ecriture",
+    écriture: "ecriture",
+    writing: "ecriture",
+    code: "code",
+    numero: "code",
+    numéro: "code",
+    symbole: "symbole",
+    symbol: "symbole"
+};
+
+const ANSWER_ALIASES = {
+    nom_commun: ["nom_commun"],
+    style: ["style"],
+    sculpteur: ["sculpteur", "sculptor"],
+    peintre: ["peintre", "painter"],
+    region: ["region", "région"],
+    usage: ["usage", "use"],
+    ecriture: ["ecriture", "écriture", "writing"],
+    code: ["code", "numero", "numéro"],
+    symbole: ["symbole", "symbol"]
+};
+
+const EXACT_FIELDS = new Set(["code", "symbole"]);
 
 function publicRoot() {
     return config.publicRoot;
@@ -39,8 +95,42 @@ function catalogLeaves(nodes, out = []) {
     return out;
 }
 
+function normalizeMediaKind(raw) {
+    const key = String(raw || "")
+        .trim()
+        .toLowerCase();
+    return MEDIA_ALIASES[key] || "";
+}
+
+function catalogLeafFor(quizId) {
+    const id = String(quizId || "").trim();
+    if (!id) return null;
+    const catalog = readJson(path.join(publicRoot(), "data", "catalog.json"));
+    return (
+        catalogLeaves(catalog.domains).find((item) => {
+            const fileId = String(item.fichier || "")
+                .replace(/^data\//, "")
+                .replace(/\.json$/i, "");
+            return fileId === id || item.id === id;
+        }) || null
+    );
+}
+
 function mediaKindForQuizId(quizId) {
-    return KIND_BY_QUIZ[String(quizId || "").trim()] || "species";
+    const id = String(quizId || "").trim();
+    if (KIND_BY_QUIZ[id]) return KIND_BY_QUIZ[id];
+    const leaf = catalogLeafFor(id);
+    if (!leaf) return "species";
+    const fileId = String(leaf.fichier || "")
+        .replace(/^data\//, "")
+        .replace(/\.json$/i, "");
+    if (KIND_BY_QUIZ[fileId]) return KIND_BY_QUIZ[fileId];
+    try {
+        const quiz = readJson(path.join(publicRoot(), leaf.fichier));
+        return normalizeMediaKind(quiz.media || leaf.media) || "species";
+    } catch {
+        return normalizeMediaKind(leaf.media) || "species";
+    }
 }
 
 function isSingletonKind(kind) {
@@ -70,27 +160,61 @@ function loadGroupQuestions(quiz, groupRef) {
     };
 }
 
+function canonicalAnswerField(raw) {
+    const key = String(raw || "nom_commun").trim();
+    return ANSWER_FIELDS[key] || ANSWER_FIELDS[key.toLowerCase()] || "nom_commun";
+}
+
+function questionField(question, names) {
+    for (const name of names) {
+        const value = String(question?.[name] || "").trim();
+        if (value) return value;
+    }
+    return "";
+}
+
+function answerOf(question, field) {
+    if (field === "nom_commun") return String(question.nom_commun || "").trim();
+    return questionField(question, ANSWER_ALIASES[field] || [field]) || String(question.nom_commun || "").trim();
+}
+
+function wantsExactCorrection(quiz, question, field) {
+    if (question?.correctionExacte === true || quiz?.correctionExacte === true) return true;
+    if (String(question?.correction || quiz?.correction || "").toLowerCase() === "exacte") return true;
+    return EXACT_FIELDS.has(field);
+}
+
+function fillAnswerOptions(entries) {
+    const labels = [...new Set(entries.map((entry) => entry.reponse).filter(Boolean))];
+    for (const entry of entries) {
+        const kept = (entry.options || []).filter((option) => labels.includes(option));
+        if (kept.includes(entry.reponse) && kept.length >= 4) {
+            entry.options = kept;
+            continue;
+        }
+        const others = labels.filter((label) => label !== entry.reponse);
+        entry.options = [entry.reponse, ...others.slice(0, 3)];
+    }
+}
+
 function loadQuizEntries(quizId) {
     const id = String(quizId || "").trim();
-    const catalog = readJson(path.join(publicRoot(), "data", "catalog.json"));
-    const leaf = catalogLeaves(catalog.domains).find((item) => {
-        const fileId = String(item.fichier || "")
-            .replace(/^data\//, "")
-            .replace(/\.json$/i, "");
-        return fileId === id || item.id === id;
-    });
+    const leaf = catalogLeafFor(id);
     if (!leaf) return null;
     const fileId = String(leaf.fichier || "")
         .replace(/^data\//, "")
         .replace(/\.json$/i, "");
     const quiz = readJson(path.join(publicRoot(), leaf.fichier));
-    const kind = mediaKindForQuizId(fileId);
+    const kind = KIND_BY_QUIZ[fileId] || normalizeMediaKind(quiz.media || leaf.media) || "species";
+    const champReponse = canonicalAnswerField(quiz.champReponse || quiz.answerField || leaf.champReponse);
     const entries = [];
     let index = 0;
     for (const groupRef of quiz.groupes || []) {
         const group = loadGroupQuestions(quiz, groupRef);
         for (const question of group.questions) {
             const groupId = String(question.groupe || group.groupId || "").trim();
+            const field = canonicalAnswerField(question.champReponse || champReponse);
+            const reponse = answerOf(question, field);
             entries.push({
                 quizId: fileId,
                 entryKey: entryKey(groupId, question.id, index),
@@ -107,12 +231,23 @@ function loadQuizEntries(quizId) {
                 iso2: String(question.iso2 || "")
                     .trim()
                     .toLowerCase(),
-                kind
+                kind,
+                champReponse: field,
+                reponse,
+                correctionExacte: wantsExactCorrection(quiz, question, field)
             });
             index += 1;
         }
     }
-    return { quizId: fileId, catalogId: leaf.id, nom: leaf.nom || quiz.categorie || fileId, kind, entries };
+    if (champReponse !== "nom_commun") fillAnswerOptions(entries);
+    return {
+        quizId: fileId,
+        catalogId: leaf.id,
+        nom: leaf.nom || quiz.categorie || fileId,
+        kind,
+        champReponse,
+        entries
+    };
 }
 
 function listQuizIds() {
@@ -132,7 +267,10 @@ function loadAllQuizzes() {
 
 module.exports = {
     KIND_BY_QUIZ,
+    SINGLETON_KINDS,
     mediaKindForQuizId,
+    normalizeMediaKind,
+    canonicalAnswerField,
     isSingletonKind,
     readyThreshold,
     entryKey,

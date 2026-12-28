@@ -9,7 +9,7 @@ const { config } = require("../config");
 const { loadQuizEntries, listQuizIds } = require("./testStockCatalog");
 const stock = require("./testStockService");
 const ledger = require("./pointsLedger");
-const { diplomasFor } = require("./diplomas");
+const { diplomasForUser, rememberAllDiplomas } = require("./diplomas");
 const { QUESTION_KINDS, tierById, isTierAvailable, availableTiers, tierSlots, publicTier } = require("./testTiers");
 
 const MIN_READY = 30;
@@ -150,7 +150,7 @@ function createTestEngine({ now = () => Date.now(), images = stock, bootId = cry
             entryKey: entry.entryKey,
             photoId: item.photoId,
             token: item.token,
-            answer: entry.nomCommun,
+            answer: entry.reponse || entry.nomCommun,
             nomScientifique: entry.nomScientifique,
             explication: entry.explication,
             ...kind.build(entry, quiz),
@@ -333,7 +333,7 @@ function createTestEngine({ now = () => Date.now(), images = stock, bootId = cry
             ok: true,
             stamps: list,
             points: ledger.userPoints(userId),
-            diplomas: diplomasFor(user.records, getUser(userId)?.displayName)
+            diplomas: diplomasForUser(userId, user.records, getUser(userId)?.displayName)
         };
     }
 
@@ -538,7 +538,7 @@ function createTestEngine({ now = () => Date.now(), images = stock, bootId = cry
     function diplomaFrom(session) {
         if (session.tier !== "or" || !session.passed) return null;
         const records = readUser(session.userId).records;
-        const diploma = diplomasFor(records, "").find((item) => item.earned && item.at === session.closedAt);
+        const diploma = diplomasForUser(session.userId, records, "").find((item) => item.earned && item.at === session.closedAt);
         return diploma ? { categoryId: diploma.categoryId, category: diploma.category } : null;
     }
 
@@ -591,6 +591,7 @@ function createTestEngine({ now = () => Date.now(), images = stock, bootId = cry
     function recover() {
         fs.mkdirSync(testsDir(), { recursive: true });
         fs.mkdirSync(sessionsDir(), { recursive: true });
+        rememberAllDiplomas();
         for (const name of fs.readdirSync(sessionsDir())) {
             const file = path.join(sessionsDir(), name);
             if (!name.endsWith(".json")) {

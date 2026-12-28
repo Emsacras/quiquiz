@@ -109,7 +109,7 @@ async function defaultResolve(hostname) {
     return records.map((record) => ({ address: record.address, family: record.family }));
 }
 
-function defaultRequest(url, address, family) {
+function defaultRequest(url, address, family, accept = "image/jpeg,image/png") {
     return new Promise((resolve, reject) => {
         const req = https.request(
             {
@@ -122,7 +122,7 @@ function defaultRequest(url, address, family) {
                 headers: {
                     Host: url.host,
                     "User-Agent": USER_AGENT,
-                    Accept: "image/jpeg,image/png"
+                    Accept: accept
                 },
                 lookup(_hostname, _options, callback) {
                     callback(null, address, family);
@@ -181,7 +181,8 @@ async function fetchAllowlisted(rawUrl, deps = {}, hops = 0) {
     if (records.some((record) => isBlockedIp(record.address))) throw new Error("address");
     const chosen = records[0];
     const request = deps.request || defaultRequest;
-    const response = await request(url, chosen.address, chosen.family || (net.isIPv4(chosen.address) ? 4 : 6));
+    const accept = deps.accept || "image/jpeg,image/png";
+    const response = await request(url, chosen.address, chosen.family || (net.isIPv4(chosen.address) ? 4 : 6), accept);
     const status = Number(response.status) || 0;
     if (status >= 300 && status < 400) {
         const location = headerValue(response.headers, "location");

@@ -28,7 +28,7 @@ const {
   isReusableLicense,
   kindAcceptsTitle
 } = require("../services/testPhotoFilter");
-const { loadQuizEntries, entryKey, readyThreshold } = require("../services/testStockCatalog");
+const { loadQuizEntries, entryKey, readyThreshold, isSingletonKind } = require("../services/testStockCatalog");
 const {
   drawEntries,
   markAnswered,
@@ -39,7 +39,9 @@ const {
   photoIdFor,
   readQuizStock,
   buildQuizStock,
-  validateShownPhoto
+  validateShownPhoto,
+  tokenForPhoto,
+  usablePhotos
 } = require("../services/testStockService");
 const { outlineSlug, neutralOutlineSvg } = require("../services/testOutline");
 const { config } = require("../config");
@@ -90,6 +92,27 @@ test("écarte cartes, drapeaux, logos, dessins et peintures", () => {
   assert.equal(kindAcceptsTitle("map", "File:Flag of France.svg"), false);
   assert.equal(kindAcceptsTitle("map", "File:France blank map.svg"), false);
   assert.equal(kindAcceptsTitle("map", "Outline:france"), true);
+});
+
+test("chaque type de média a son filtre, sans écarter les dessins", () => {
+  assert.equal(kindAcceptsTitle("species", "File:Bird drawing.jpg"), false);
+  assert.equal(kindAcceptsTitle("diagram", "File:Bird drawing.jpg"), true);
+  assert.equal(kindAcceptsTitle("diagram", "File:Skeleton diagram.svg"), true);
+  assert.equal(kindAcceptsTitle("carte", "File:France blank map.svg"), true);
+  assert.equal(kindAcceptsTitle("sign", "File:France road sign B14 (60).svg"), true);
+  assert.equal(kindAcceptsTitle("pictogram", "File:DANGER-electricite.jpg"), true);
+  assert.equal(kindAcceptsTitle("arms", "File:Blason ville.svg"), true);
+  assert.equal(kindAcceptsTitle("sky", "File:Celestial map Ori.svg"), true);
+  assert.equal(kindAcceptsTitle("writing", "File:Greek inscription.jpg"), true);
+  assert.equal(kindAcceptsTitle("audio", "File:Bird drawing.jpg"), false);
+  assert.equal(kindAcceptsTitle("audio", "File:Turdus merula song.ogg"), true);
+  assert.equal(kindAcceptsTitle("carte", "File:Flag of France.svg"), false);
+  for (const kind of ["carte", "diagram", "sign", "pictogram", "arms", "sky", "writing"]) {
+    assert.equal(isSingletonKind(kind), true, kind);
+    assert.equal(readyThreshold(kind), 1, kind);
+  }
+  assert.equal(isSingletonKind("audio"), false);
+  assert.equal(readyThreshold("audio"), 10);
 });
 
 test("n'accepte que les licences réutilisables avec crédit", () => {
@@ -170,6 +193,52 @@ test("une bonne réponse valide la photo, le crédit attend la réponse", async 
   assert.equal(credit.artist, "Auteur");
   const stored = readQuizStock("nuages").entries[entry.entryKey].photos.find((photo) => photo.id === drawn.items[0].photoId);
   assert.equal(stored.validated, true);
+});
+
+test("un dessin de schéma n'est pas écarté de la réserve", () => {
+  const quiz = loadQuizEntries("nuages");
+  const entry = quiz.entries[0];
+  const title = "File:Cloud diagram.svg";
+  const photo = {
+    id: photoIdFor("nuages", entry.entryKey, title),
+    title,
+    url: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Cloud_diagram.svg",
+    validated: false
+  };
+  assert.equal(usablePhotos({ photos: [photo] }, "species", new Set(), new Set()).length, 0);
+  assert.equal(usablePhotos({ photos: [photo] }, "diagram", new Set(), new Set()).length, 1);
+});
+
+test("l'audio de test passe par une adresse neutre et le crédit attend la réponse", async () => {
+  const quiz = loadQuizEntries("nuages");
+  const entry = quiz.entries[0];
+  const title = "File:Turdus merula song.ogg";
+  const photo = {
+    id: photoIdFor("nuages", entry.entryKey, title),
+    title,
+    url: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Turdus_merula_song.ogg",
+    artist: "Auteur",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    commonsPage: "https://commons.wikimedia.org/wiki/File:Turdus_merula_song.ogg",
+    validated: false
+  };
+  writeStock("nuages", "cloud", {
+    [entry.entryKey]: { entryKey: entry.entryKey, photos: [photo] }
+  });
+  const ogg = Buffer.concat([Buffer.from("OggS"), Buffer.alloc(32, 1)]);
+  const cacheDir = path.join(runtime, "test-stock", "cache", photo.id.slice(0, 2));
+  fs.mkdirSync(cacheDir, { recursive: true });
+  fs.writeFileSync(path.join(cacheDir, `${photo.id}.aud`), ogg);
+  const token = tokenForPhoto({ quizId: "nuages", entryKey: entry.entryKey, photoId: photo.id });
+  assert.match(`/api/test-images/${token}`, /^\/api\/test-images\/[A-Za-z0-9_-]+$/);
+  assert.equal(`/api/test-images/${token}`.includes("Turdus"), false);
+  assert.equal(creditForToken(token), null);
+  const served = await servePhoto(token);
+  assert.equal(served.ok, true);
+  assert.equal(served.contentType, "audio/ogg");
+  markAnswered(token, { correct: true });
+  assert.equal(creditForToken(token).artist, "Auteur");
 });
 
 test("sert une image neutre depuis le cache, sans nom dans les en-têtes", async () => {

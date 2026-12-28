@@ -90,6 +90,75 @@ test("every entry accepts its own names and gets four close choices", () => {
   }
 });
 
+test("correction reads the quiz answer field, not only the common name", () => {
+  const quiz = {
+    entries: [
+      {
+        entryKey: "a",
+        nomCommun: "Notre-Dame de Paris",
+        nomScientifique: "Notre-Dame de Paris",
+        champReponse: "style",
+        reponse: "Gothique",
+        kind: "species",
+      },
+      {
+        entryKey: "b",
+        nomCommun: "Opéra Garnier",
+        nomScientifique: "Opéra Garnier",
+        champReponse: "style",
+        reponse: "Éclectique",
+        kind: "species",
+      },
+    ],
+  };
+  const entry = quiz.entries[0];
+  assert.equal(matchesWrittenAnswer("Gothique", entry, quiz), true);
+  assert.equal(matchesWrittenAnswer("gothique", entry, quiz), true);
+  assert.equal(matchesWrittenAnswer("Notre-Dame de Paris", entry, quiz), false);
+  assert.equal(matchesWrittenAnswer("Eclectique", entry, quiz), false);
+  const sculptor = {
+    entries: [
+      { entryKey: "s", nomCommun: "Le Penseur", champReponse: "sculpteur", reponse: "Auguste Rodin", kind: "species" },
+    ],
+  };
+  assert.equal(matchesWrittenAnswer("Auguste Rodin", sculptor.entries[0], sculptor), true);
+  assert.equal(matchesWrittenAnswer("Le Penseur", sculptor.entries[0], sculptor), false);
+});
+
+test("department numbers, 2A, 2B and chemical symbols compare exactly", () => {
+  const quiz = {
+    entries: [
+      { entryKey: "dept", nomCommun: "Corse-du-Sud", champReponse: "code", reponse: "2A", correctionExacte: true },
+      { entryKey: "hb", nomCommun: "Haute-Corse", champReponse: "code", reponse: "2B", correctionExacte: true },
+      { entryKey: "num", nomCommun: "Paris", champReponse: "code", reponse: "75", correctionExacte: true },
+      { entryKey: "na", nomCommun: "Sodium", champReponse: "symbole", reponse: "Na", correctionExacte: true },
+    ],
+  };
+  assert.equal(matchesWrittenAnswer("2A", quiz.entries[0], quiz), true);
+  assert.equal(matchesWrittenAnswer("2a", quiz.entries[0], quiz), false);
+  assert.equal(matchesWrittenAnswer("2B", quiz.entries[1], quiz), true);
+  assert.equal(matchesWrittenAnswer("2b", quiz.entries[1], quiz), false);
+  assert.equal(matchesWrittenAnswer("75", quiz.entries[2], quiz), true);
+  assert.equal(matchesWrittenAnswer("75 ", quiz.entries[2], quiz), true);
+  assert.equal(matchesWrittenAnswer("075", quiz.entries[2], quiz), false);
+  assert.equal(matchesWrittenAnswer("Na", quiz.entries[3], quiz), true);
+  assert.equal(matchesWrittenAnswer("na", quiz.entries[3], quiz), false);
+  assert.equal(matchesWrittenAnswer("NA", quiz.entries[3], quiz), false);
+  assert.equal(matchesWrittenAnswer("Ma", quiz.entries[3], quiz), false);
+  const ifTree = find("plantes-france", "If");
+  assert.equal(ifTree.check("if"), true);
+});
+
+test("existing quizzes still answer with the common name", () => {
+  for (const quiz of quizzes.values()) {
+    assert.equal(quiz.champReponse, "nom_commun");
+    for (const entry of quiz.entries) {
+      assert.equal(entry.reponse, entry.nomCommun);
+      assert.equal(entry.correctionExacte, false);
+    }
+  }
+});
+
 test("close choices use genus, first word and bird family before group and difficulty", () => {
   assert.equal(birdFamilies().size, VARIANT_FAMILIES.flat().length);
   const { quiz, entry } = find("oiseaux-francais", "Merle noir");
