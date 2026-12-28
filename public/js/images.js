@@ -13,8 +13,16 @@
  * La liste d'URL est mise en cache 30 jours. Le choix affiché reste aléatoire.
  * Sur QuiQuiz, le bassin serveur (jusqu'à 10 photos pour les espèces) est lu en premier.
  * Les drapeaux sont un singleton : flagcdn (iso2) ou 1 validée admin — pas Commons.
+ * Les contours de pays sont des SVG fixes du dépôt (Natural Earth).
  * Les photos validées (locales) y sont prioritaires. Ce cache ne remplace pas le bassin.
  */
+
+import {
+  COUNTRY_OUTLINE_CREDIT,
+  COUNTRY_OUTLINE_SOURCE,
+  countryOutlineUrl,
+  isCountryOutlineUrl,
+} from "./country-outlines.js";
 
 const COMMONS = "https://commons.wikimedia.org/w/api.php";
 const WIKIDATA = "https://www.wikidata.org/w/api.php";
@@ -42,12 +50,6 @@ let flagImages = false;
 let capitalImages = false;
 let mineralImages = false;
 let fruitImages = false;
-
-const MAP_FILE_REJECT =
-  /province|department|d[ée]partement|arrondissement|municip|communes?\b|county|oblast|canton|district|electoral|election|[ée]lection|population|language|religion|climate|satellite|relief|orthophoto|historical|history|histoire|flag map|locator map of|highlighted|globe scheme|subdivisions?|\bregions?\b|r[ée]gions?\b|states of|borders of (states|provinces|regions|departments|communes)|gemeinden|kommunen|prefectur|\badm\b|overseas territories|maploc|basemap|physical map|topograph/i;
-
-const MAP_FILE_PREFER =
-  /\bcontour\b|\bsilhouette\b|\bkoort\b|black contour|blank map(?! of communes)|ohne\b|no[_ ]?(labels?|text|names?|cities|departments?)|without[_ ]?(labels?|text|names?|borders)|simple map/i;
 
 export function setSafeFish(enabled) {
   safeFish = Boolean(enabled);
@@ -85,11 +87,11 @@ function resolveMediaKind(explicit) {
   return "species";
 }
 
-function poolKey(scientificName, kind = "species", commonsOnly = false) {
+function poolKey(scientificName, kind = "species") {
   const name = String(scientificName || "").trim();
   // flag3: source flagcdn (plus de search / Commons photos).
   if (kind === "flag") return `flag3:${name}`;
-  if (kind === "map") return commonsOnly ? `map-commons:${name}` : `map:${name}`;
+  if (kind === "map") return `map:${name}`;
   if (kind === "safe") return `safe:${name}`;
   if (kind === "capital") return `capital:${name}`;
   if (kind === "mineral") return `mineral:${name}`;
@@ -219,6 +221,7 @@ export function titleForUrl(url) {
 }
 
 export function metaForUrl(url) {
+  if (isCountryOutlineUrl(url)) return countryOutlineItem(url);
   for (const key of urlLookupKeys(url)) {
     if (metaByUrl.has(key)) return metaByUrl.get(key);
   }
@@ -278,13 +281,13 @@ export function invalidateSpeciesImages(scientificName) {
     "track",
   ]) {
     memoryPools.delete(poolKey(name, kind));
-    if (kind === "map") memoryPools.delete(poolKey(name, kind, true));
   }
 }
 
 export function creditLabel(meta, kind = "photo") {
   const prefix = kind === "carte" ? "Carte" : kind === "drapeau" ? "Drapeau" : "Photo";
   if (!meta) return `${prefix} : Wikimedia Commons`;
+  if (isCountryOutlineUrl(meta.url)) return COUNTRY_OUTLINE_CREDIT;
   if (/^Flag:[a-z]{2}$/i.test(meta.title || "") || /flagcdn\.com/i.test(meta.url || meta.sourceUrl || "")) {
     return "Drapeau : flagcdn.com";
   }
@@ -731,132 +734,7 @@ async function fetchSafeFishImages(scientificName) {
   return applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
 }
 
-function isMapTitle(title) {
-  if (typeof title !== "string" || !/^File:/i.test(title)) return false;
-  const name = title.replace(/^File:/i, "");
-  if (!/\.(jpe?g|png|svg)$/i.test(name)) return false;
-  return !MAP_FILE_REJECT.test(name);
-}
-
-function mapCategoryCandidates(countryName) {
-  const name = countryName.trim().replace(/_/g, " ");
-  const underscored = name.replace(/\s+/g, "_");
-  return [
-    `Category:SVG blank maps of ${name}`,
-    `Category:Blank SVG maps of ${name}`,
-    `Category:SVG blank maps of the ${name}`,
-    `Category:Blank maps of ${name}`,
-    `Category:Outline maps of ${name}`,
-    `Category:SVG maps of ${name}`,
-    `Category:Location maps of ${name}`,
-    `Category:SVG_blank_maps_of_${underscored}`,
-    `Category:Blank_maps_of_${underscored}`,
-  ];
-}
-
-async function listMapFileTitles(categoryTitle, limit) {
-  const titles = [];
-  let cont = null;
-  for (let page = 0; page < 4 && titles.length < limit; page += 1) {
-    let data;
-    try {
-      data = await throttledJson(
-        apiUrl(COMMONS, {
-          action: "query",
-          list: "categorymembers",
-          cmtitle: categoryTitle,
-          cmtype: "file",
-          cmlimit: "50",
-          cmcontinue: cont,
-        }),
-      );
-    } catch {
-      break;
-    }
-    for (const member of data?.query?.categorymembers ?? []) {
-      if (!isMapTitle(member.title)) continue;
-      titles.push(member.title);
-      if (titles.length >= limit) break;
-    }
-    cont = data?.continue?.cmcontinue ?? null;
-    if (!cont) break;
-  }
-  return titles;
-}
-
-async function searchMapTitles(countryName) {
-  const queries = [
-    `${countryName} blank map`,
-    `${countryName} outline map`,
-    `${countryName} location map`,
-  ];
-  const found = [];
-  const seen = new Set();
-  for (const query of queries) {
-    let data;
-    try {
-      data = await throttledJson(
-        apiUrl(COMMONS, {
-          action: "query",
-          list: "search",
-          srsearch: `${query} filetype:bitmap|drawing`,
-          srnamespace: "6",
-          srlimit: "12",
-        }),
-      );
-    } catch {
-      continue;
-    }
-    for (const hit of data?.query?.search ?? []) {
-      if (!isMapTitle(hit.title) || seen.has(hit.title)) continue;
-      seen.add(hit.title);
-      found.push(hit.title);
-    }
-    if (found.length >= 12) break;
-  }
-  return found;
-}
-
-function mapTitleScore(title, countryName) {
-  const blob = title.replace(/^File:/i, "").toLowerCase().replace(/_/g, " ");
-  const country = countryName.trim().toLowerCase();
-  const short = country.replace(/^the\s+/, "");
-  let score = 0;
-  if (blob.includes(country) || blob.includes(short)) score += 4;
-  if (MAP_FILE_PREFER.test(title)) score += 3;
-  if (/\bblank\b/.test(blob)) score += 1;
-  if (/\b(sea|ocean|gulf|basin|aegean|mediterranean|caribbean)\b/.test(blob) && !blob.includes(short)) score -= 4;
-  return score;
-}
-
-async function collectMapTitles(countryName) {
-  const found = [];
-  const seen = new Set();
-  const add = (titles) => {
-    for (const title of titles) {
-      if (seen.has(title) || found.length >= 30) continue;
-      seen.add(title);
-      found.push(title);
-    }
-  };
-
-  for (const category of mapCategoryCandidates(countryName)) {
-    if (found.length >= 16) break;
-    add(await listMapFileTitles(category, 24));
-  }
-  if (found.length < 6) add(await searchMapTitles(countryName));
-
-  const ranked = [...found].sort((left, right) => mapTitleScore(right, countryName) - mapTitleScore(left, countryName));
-  const country = countryName.trim().toLowerCase();
-  const short = country.replace(/^the\s+/, "");
-  const named = ranked.filter((title) => {
-    const blob = title.replace(/^File:/i, "").toLowerCase().replace(/_/g, " ");
-    return blob.includes(country) || blob.includes(short);
-  });
-  return (named.length ? named : ranked).slice(0, MAX_IMAGES);
-}
-
-async function resolveFileItems(fileTitles, { requireMapTitle = false } = {}) {
+async function resolveFileItems(fileTitles) {
   const items = [];
   for (let index = 0; index < fileTitles.length; index += 8) {
     const batch = fileTitles.slice(index, index + 8);
@@ -878,9 +756,8 @@ async function resolveFileItems(fileTitles, { requireMapTitle = false } = {}) {
     const pages = Object.values(data?.query?.pages ?? {});
     for (const page of pages) {
       if (!page?.title || page.missing !== undefined) continue;
-      if (requireMapTitle && !isMapTitle(page.title)) continue;
-      if (!requireMapTitle && !/^File:/i.test(page.title)) continue;
-      if (!requireMapTitle && !/\.(jpe?g|png|svg)$/i.test(page.title.replace(/^File:/i, ""))) continue;
+      if (!/^File:/i.test(page.title)) continue;
+      if (!/\.(jpe?g|png|svg)$/i.test(page.title.replace(/^File:/i, ""))) continue;
       const info = page?.imageinfo?.[0];
       if (!info) continue;
       const mimeOk = !info.mime || /^image\/(jpeg|png|svg\+xml)$/i.test(info.mime);
@@ -898,19 +775,24 @@ async function resolveFileItems(fileTitles, { requireMapTitle = false } = {}) {
   return items;
 }
 
-async function resolveMapItems(fileTitles) {
-  return resolveFileItems(fileTitles, { requireMapTitle: true });
+/** Sans titre : un contour fixe n'est ni validé, ni signalé, ni blacklisté. */
+function countryOutlineItem(url) {
+  return {
+    title: "",
+    url,
+    validated: false,
+    sourceUrl: "",
+    artist: "Natural Earth",
+    license: "domaine public",
+    licenseUrl: COUNTRY_OUTLINE_SOURCE,
+    commonsPage: "",
+  };
 }
 
-async function fetchOutlineMapImages(countryName) {
-  try {
-    const titles = await collectMapTitles(countryName);
-    if (!titles.length) return { urls: [], items: [], source: "none" };
-    const items = await resolveMapItems(titles);
-    return applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
-  } catch {
-    return { urls: [], items: [], source: "none" };
-  }
+function countryOutlineImages(countryName) {
+  const url = countryOutlineUrl(countryName);
+  if (!url) return { urls: [], items: [], source: "none" };
+  return { urls: [url], items: [countryOutlineItem(url)], source: "outline" };
 }
 
 /** Drapeaux via flagcdn (ISO2) — toujours un vrai drapeau, jamais une photo Commons. */
@@ -921,21 +803,9 @@ function normalizeIso2(value) {
   return /^[a-z]{2}$/.test(iso) ? iso : "";
 }
 
-export function isFlagPoolTitle(title) {
+function isFlagPoolTitle(title) {
   const clean = normalizeFileTitle(title);
   return /^Flag:[a-z]{2}$/i.test(clean) || /^File:Flag of /i.test(clean);
-}
-
-export function isFlagPoolItem(item) {
-  if (!item) return false;
-  if (isFlagPoolTitle(item.title)) return true;
-  const blob = `${item.url || ""} ${item.sourceUrl || ""}`;
-  return /flagcdn\.com/i.test(blob) || /\/api\/flag\//i.test(blob);
-}
-
-/** Les contours ignorent les drapeaux déjà validés sous le même nom de pays. */
-export function outlineItemsFromPool(items) {
-  return (items || []).filter((item) => item && !isFlagPoolItem(item));
 }
 
 export function flagCdnUrl(iso2, width = 1280) {
@@ -1041,7 +911,7 @@ async function fetchCapitalImages(cityName, country = "") {
       }
       return { urls: [], items: [], source: "none" };
     }
-    const items = await resolveFileItems(titles, { requireMapTitle: false });
+    const items = await resolveFileItems(titles);
     return applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
   } catch {
     return { urls: [], items: [], source: "none" };
@@ -1063,7 +933,7 @@ async function fetchMineralImages(mineralName) {
       const fallback = await fetchSpeciesImages(name);
       return fallback;
     }
-    const items = await resolveFileItems(titles, { requireMapTitle: false });
+    const items = await resolveFileItems(titles);
     return applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
   } catch {
     return { urls: [], items: [], source: "none" };
@@ -1082,7 +952,7 @@ async function fetchFruitImages(scientificName, commonName = "") {
       }
     );
     if (titles.length) {
-      const items = await resolveFileItems(titles, { requireMapTitle: false });
+      const items = await resolveFileItems(titles);
       const result = applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
       if (result.urls?.length || result.items?.length) return result;
     }
@@ -1118,7 +988,7 @@ async function fetchTopicImages({ name, commonName = "", imageQuery = "", querie
     limit: 12,
   });
   if (titles.length) {
-    const items = await resolveFileItems(titles, { requireMapTitle: false });
+    const items = await resolveFileItems(titles);
     const result = applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
     if (result.urls?.length || result.items?.length) return result;
   }
@@ -1360,9 +1230,10 @@ function enqueueSpecies(scientificName, options = {}) {
   const commonsFile = String(options.commonsFile || "").trim();
   const imageQuery = String(options.imageQuery || "").trim();
   const iso2 = normalizeIso2(options.iso2);
-  const commonsOnly = kind === "map" && Boolean(options.commonsOnly);
-  const key = poolKey(name, kind, commonsOnly);
+  const key = poolKey(name, kind);
   if (!name) return Promise.resolve({ urls: [], source: "none" });
+  // Contour fixe : jamais le bassin validé (partagé avec les drapeaux) ni Commons.
+  if (kind === "map") return Promise.resolve(countryOutlineImages(name));
   const remembered = memoryPools.get(key);
   if (remembered?.urls?.length) {
     // Toujours refiltrer : une blacklist/validation peut être intervenue depuis.
@@ -1395,7 +1266,6 @@ function enqueueSpecies(scientificName, options = {}) {
       commonsFile,
       imageQuery,
       iso2,
-      commonsOnly,
       resolve,
       reject,
     });
@@ -1474,26 +1344,6 @@ async function runSpeciesJob(job) {
   } else if (job.kind === "track") {
     await ensureBlockedTitles();
     result = await fetchTrackImages(job.name, job.commonName, job.imageQuery);
-  } else if (job.kind === "map") {
-    await ensureBlockedTitles();
-    if (!job.commonsOnly && servedFromQuizApi()) {
-      try {
-        const pooled = await fetchServerPool(job.name, { validatedOnly: true });
-        // Le bassin validé est rangé par nom : « France » mélange drapeau et contour.
-        const outlines = outlineItemsFromPool(pooled.items);
-        if (outlines.length) {
-          const only = applyRejections({ urls: [], items: outlines, source: "pool" });
-          if (only.urls.length) {
-            memoryPools.set(job.key, only);
-            job.resolve(only);
-            return;
-          }
-        }
-      } catch {
-        /* repli contours Commons */
-      }
-    }
-    result = await fetchOutlineMapImages(job.name);
   } else {
     if (servedFromQuizApi()) {
       try {

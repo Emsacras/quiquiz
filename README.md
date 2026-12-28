@@ -28,6 +28,8 @@ npm run sitemap
 
 Cela met à jour `public/sitemap.xml` et la liste des quiz dans `public/index.html` (JSON-LD + noscript).
 
+Les contours de pays sont des SVG fixes dans `public/assets/contours/`, tirés de [Natural Earth](https://www.naturalearthdata.com/) (domaine public). Pour les régénérer : `node scripts/build-country-outlines.mjs`.
+
 Pour Steam/Google en local, mets des URLs `http://localhost:4789/...` dans `.env` (voir `.env.example`).
 
 Profil joueur : bouton en haut à droite → Steam et/ou Google ; scores, badges, défi du jour et SRS sont synchronisés sur le serveur.

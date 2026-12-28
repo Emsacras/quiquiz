@@ -726,6 +726,14 @@ function preloadQuizQuestions(questions, priorityQuestion = null) {
     }
     const name = imageSearchName(question);
     if (!name) continue;
+    if (opts.kind === "map") {
+      getSpeciesImages(name, opts)
+        .then((result) => {
+          if (result.urls?.[0]) new Image().src = result.urls[0];
+        })
+        .catch(() => {});
+      continue;
+    }
     getSpeciesImages(name, opts).catch(() => {});
   }
 }
@@ -792,9 +800,9 @@ function quizCopy(category = state.category) {
       mediaSignaled: "Carte signalée",
       noMedia: "Pas de carte pour ce nom.",
       unavailable: "Image indisponible",
-      creditCommons: "Carte : Wikimedia Commons",
-      creditWiki: "Carte : Wikipédia",
-      creditList: "Cartes : Wikimedia Commons",
+      creditCommons: "Carte : Natural Earth · domaine public",
+      creditWiki: "Carte : Natural Earth · domaine public",
+      creditList: "Cartes : Natural Earth · domaine public",
       otherMedia: "Autres cartes",
       nameField: "Nom du pays",
       sameItemPrompt: "Ces deux cartes montrent-elles le même pays ?",
@@ -5456,31 +5464,15 @@ async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, image
     .map((item) => item.url);
   const urls = shuffle(validatedUrls.length ? validatedUrls : result.urls || []);
   if (!urls.length) {
-    if (imageOptions?.kind === "map" && !imageOptions?.commonsOnly) {
-      void fillSpeciesFrame(frame, scientificName, stillHere, onReady, {
-        ...imageOptions,
-        commonsOnly: true,
-      });
-      return;
-    }
     showPlaceholder();
     return;
   }
 
   let cursor = 0;
-  let triedCommons = Boolean(imageOptions?.commonsOnly);
   const tryNext = () => {
     if (!stillHere()) return;
     cancelAttempt?.();
     if (cursor >= urls.length) {
-      if (imageOptions?.kind === "map" && !triedCommons) {
-        triedCommons = true;
-        void fillSpeciesFrame(frame, scientificName, stillHere, onReady, {
-          ...imageOptions,
-          commonsOnly: true,
-        });
-        return;
-      }
       showPlaceholder();
       return;
     }

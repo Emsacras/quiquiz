@@ -3,12 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { createRequire } from "node:module";
 import {
   browserImageUrl,
-  isFlagPoolItem,
-  isFlagPoolTitle,
-  outlineItemsFromPool,
+  creditHref,
+  creditLabel,
+  getSpeciesImages,
+  metaForUrl,
 } from "../../public/js/images.js";
+import { countryOutlineUrl } from "../../public/js/country-outlines.js";
 import {
   descriptionModeText,
   shouldRecordTrainingScore,
@@ -40,34 +43,62 @@ function memoryStorage() {
   };
 }
 
-test("country outlines reject stored flag titles and keep real maps", () => {
-  assert.equal(isFlagPoolTitle("Flag:us"), true);
-  assert.equal(isFlagPoolTitle("File:Flag of the United States.svg"), true);
-  assert.equal(isFlagPoolTitle("File:Usa edcp location map.svg"), false);
-  assert.equal(
-    isFlagPoolItem({
-      title: "Flag:fr",
-      url: "/api/media/france/e57d0cfaad12cf6d.png",
-      sourceUrl: "https://flagcdn.com/w1280/fr.png",
-    }),
-    true,
-  );
+test("all 197 countries have a fixed outline and never search online", async () => {
+  const countries = loadQuestions("pays-monde.json");
+  assert.equal(countries.length, 197);
 
-  const kept = outlineItemsFromPool([
-    { title: "Flag:us", url: "/api/media/united-states/f7b54a8bb6af0873.png" },
-    { title: "File:Usa edcp location map.svg", url: "https://upload.wikimedia.org/wikipedia/commons/a/a1/map.svg" },
-    { title: "File:Arica Departament (Chile) (1911-1921).svg", url: "/api/media/chile/abcd1234.png" },
-  ]);
-  assert.deepEqual(
-    kept.map((item) => item.title),
-    ["File:Usa edcp location map.svg", "File:Arica Departament (Chile) (1911-1921).svg"],
-  );
-  assert.equal(outlineItemsFromPool([{ title: "Flag:us", url: "/api/media/united-states/x.png" }]).length, 0);
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    throw new Error("no network for outlines");
+  };
+  try {
+    const seen = new Set();
+    for (const question of countries) {
+      const url = countryOutlineUrl(question.nom_scientifique);
+      assert.ok(url, `missing outline for ${question.nom_scientifique}`);
+      assert.equal(seen.has(url), false, `duplicate outline ${url}`);
+      seen.add(url);
+
+      const svg = fs.readFileSync(path.join(root, "public", url), "utf8");
+      assert.match(svg, /^<svg [^>]*width="800" height="600"/);
+      assert.match(svg, /<path [^>]*d="M\d+ \d+l/);
+      assert.doesNotMatch(svg, /<(text|image|use|script|title)\b/);
+      assert.equal((svg.match(/<path\b/g) || []).length, 1);
+      assert.deepEqual(new Set(svg.match(/#[0-9a-f]{6}/gi)), new Set(["#eef3fb", "#1f3f7a"]));
+
+      const result = await getSpeciesImages(question.nom_scientifique, { kind: "map" });
+      assert.deepEqual(result.urls, [url]);
+    }
+    const files = fs.readdirSync(path.join(root, "public/assets/contours")).filter((f) => f.endsWith(".svg"));
+    assert.equal(files.length, 197);
+    assert.deepEqual((await getSpeciesImages("Atlantis", { kind: "map" })).urls, []);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.deepEqual(calls, []);
+
+  const meta = metaForUrl("https://quiquiz.fr/assets/contours/united-states.svg");
+  assert.equal(meta.title, "");
+  assert.equal(creditLabel(meta, "carte"), "Carte : Natural Earth · domaine public");
+  assert.equal(creditLabel(meta, "photo"), "Carte : Natural Earth · domaine public");
+  assert.equal(creditHref(meta), "https://www.naturalearthdata.com/");
+});
+
+test("duel questions for country outlines use the fixed silhouette", async () => {
+  const require = createRequire(import.meta.url);
+  const { buildDuelPack, attachSharedImage } = require("../services/duelPackService.js");
+  const { pack } = buildDuelPack({ categoryId: "pays-monde", seed: "outlines" });
+  const question = await attachSharedImage(pack[0], "outlines");
+  assert.equal(question.imageUrl, countryOutlineUrl(question.nom_scientifique));
+  assert.match(question.imageCredit, /Natural Earth/);
+});
+
+test("Commons thumbnails on thumb.wikimedia.org load from upload.wikimedia.org", () => {
   assert.equal(
-    browserImageUrl(
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Blank_schematic_map_of_the_United_States_%28opt%29.svg/1920px-Blank_schematic_map_of_the_United_States_%28opt%29.svg.png",
-    ),
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Blank_schematic_map_of_the_United_States_%28opt%29.svg/1920px-Blank_schematic_map_of_the_United_States_%28opt%29.svg.png",
+    browserImageUrl("https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/a.svg/1920px-a.svg.png"),
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/a.svg/1920px-a.svg.png",
   );
 });
 
