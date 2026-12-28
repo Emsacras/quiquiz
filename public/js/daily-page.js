@@ -53,7 +53,7 @@ export function dailyOutcome(result) {
 /** Texte et bouton du bloc Défi du jour de l’accueil. */
 export function dailyPanel(payload, local) {
   const daily = payload?.daily;
-  if (!daily) return { kicker: "10 questions · 1 essai", blurb: "Aujourd’hui : catégorie surprise", cta: "Jouer", done: false };
+  if (!daily) return { kicker: "10 questions · 1 essai", blurb: "Aujourd’hui : un quiz surprise", cta: "Jouer", done: false };
   if (daily.mode === "practice") {
     return local
       ? { kicker: "10 questions · sans points", blurb: `Déjà joué · ${local.score}/${local.total}`, cta: "Classement", done: true }

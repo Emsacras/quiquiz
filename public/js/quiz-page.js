@@ -299,7 +299,7 @@ export function renderQuizPage(h, model) {
   const panelId = "qp-custom-body";
   const custom = h(
     "section",
-    { class: model.open ? "qp-card qp-custom is-open" : "qp-card qp-custom", "data-onboarding": "groups" },
+    { class: model.open ? "qp-card qp-custom is-open" : "qp-card qp-custom" },
     h(
       "button",
       {

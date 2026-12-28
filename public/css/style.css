@@ -365,13 +365,6 @@ button:disabled {
 .daily-cal-dot.tint-letter-c { background: var(--letter-c, #f08a2e); }
 .daily-cal-dot.tint-letter-d { background: var(--letter-d, #e24b4b); }
 
-.profile-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 16px;
-}
-
 .profile-tab {
   appearance: none;
   border: 1px solid var(--line, #c9d2c4);
@@ -893,11 +886,6 @@ button:disabled {
     justify-items: start;
   }
 
-  .profile-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .profile-tab {
     width: 100%;
     text-align: center;
@@ -1060,38 +1048,6 @@ button:disabled {
   color: var(--accent);
 }
 
-.home-mix {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  margin: 0 0 16px;
-  padding: 14px 16px;
-  text-align: left;
-  border: 2px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.home-mix strong {
-  font-size: 1.05rem;
-}
-
-.home-mix span {
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.home-mix:hover {
-  border-style: solid;
-  border-color: var(--accent);
-}
-
-.levels-grid {
-  gap: 12px;
-}
-
 h1 {
   margin: 0;
   font-size: clamp(1.8rem, 4vw, 2.35rem);
@@ -1228,16 +1184,6 @@ h1 {
   text-transform: uppercase;
 }
 
-.validated-pastille {
-  display: inline-flex;
-  width: fit-content;
-  margin-top: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 750;
-}
-
 .card:disabled {
   opacity: 0.72;
   cursor: default;
@@ -1283,8 +1229,6 @@ h1 {
 }
 
 .groups > .meta { margin: 4px 0 8px; }
-
-.group-list { display: grid; gap: 2px; }
 
 .group-option {
   display: flex;
@@ -1482,7 +1426,6 @@ h1 {
   border-radius: 14px;
   background: var(--surface);
 }
-
 
 .image-search {
   display: inline-flex;
@@ -1791,8 +1734,6 @@ body.lightbox-open { overflow: hidden; }
   color: var(--accent-ink);
   border-color: var(--accent);
 }
-
-.mode-help { margin: 0 0 16px; }
 
 .note {
   margin: 0 0 16px;
