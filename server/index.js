@@ -17,7 +17,10 @@ const { createDuelRoutes } = require("./routes/duelRoutes");
 const { createFriendRoutes } = require("./routes/friendRoutes");
 const { createDailyRoutes } = require("./routes/dailyRoutes");
 const { attachDuelHub } = require("./realtime/duelHub");
-const { steamIdOf } = require("./services/userStore");
+const { createTestRoutes } = require("./routes/testRoutes");
+const { createTestEngine } = require("./services/testEngine");
+const { safeReturnTo, returnPath } = require("./auth/returnTo");
+const { steamIdOf, purgeLegacyValidations } = require("./services/userStore");
 
 fs.mkdirSync(config.runtimeDataDir, { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "quiz-pools"), { recursive: true });
@@ -26,6 +29,10 @@ fs.mkdirSync(path.join(config.runtimeDataDir, "test-stock", "quizzes"), { recurs
 fs.mkdirSync(path.join(config.runtimeDataDir, "test-stock", "cache"), { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "users"), { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "daily"), { recursive: true });
+fs.mkdirSync(path.join(config.runtimeDataDir, "points"), { recursive: true });
+purgeLegacyValidations();
+const testEngine = createTestEngine();
+testEngine.recover();
 
 const app = express();
 app.disable("x-powered-by");
@@ -74,15 +81,11 @@ function authRedirectTarget(req, status) {
     delete req.session.linkUserId;
     const flash = status || req.session?.authFlash || "ok";
     delete req.session.authFlash;
-    if (returnTo === "admin") {
-        return `/admin/?auth=${encodeURIComponent(flash)}`;
-    }
-    return `/#profil?auth=${encodeURIComponent(flash)}`;
+    return returnPath(returnTo, flash);
 }
 
 function beginAuth(req, returnToDefault) {
-    const returnTo = String(req.query.returnTo || returnToDefault || "profil").slice(0, 40);
-    req.session.authReturnTo = returnTo === "admin" ? "admin" : "profil";
+    req.session.authReturnTo = safeReturnTo(req.query.returnTo || returnToDefault || "profil");
     req.session.linkUserId = req.user && req.user.id ? String(req.user.id) : null;
     req.session.authFlash = null;
 }
@@ -181,6 +184,7 @@ app.use("/api", createProfileRoutes());
 app.use("/api", createFriendRoutes());
 app.use("/api", createDuelRoutes());
 app.use("/api", createDailyRoutes());
+app.use("/api", createTestRoutes(testEngine));
 app.use("/api", createQuizRoutes());
 app.use("/api/admin/photos", createQuizAdminRoutes());
 

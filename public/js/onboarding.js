@@ -47,7 +47,7 @@ export function startOnboarding(hooks = {}) {
     },
     {
       pose: "assets/mascot/investigator.png",
-      text: "Pour apprendre : entraîne-toi, révise tes erreurs, puis passe le test de validation.",
+      text: "Pour apprendre : entraîne-toi, révise tes erreurs, puis passe le test Bronze.",
     },
   ];
 

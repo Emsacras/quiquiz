@@ -1,7 +1,7 @@
 /**
- * Profil joueur : auth Steam/Google + sync progress (scores, badges, daily, SRS, validations).
+ * Profil joueur : auth Steam/Google + sync progress (scores, badges, daily, SRS).
  */
-import { mergeValidations, readValidations, writeValidations } from "./validation.js";
+import { purgeLegacyValidations } from "./validation.js";
 
 const SCORE_PREFIX = "quiquiz:score:";
 const BADGES_KEY = "quiquiz:badges:v1";
@@ -88,6 +88,11 @@ export function loginGoogle() {
   location.href = "/auth/google?returnTo=profil";
 }
 
+export function loginForTest(provider, quizId) {
+  const path = provider === "google" ? "/auth/google" : "/auth/steam";
+  location.href = `${path}?returnTo=${encodeURIComponent(`test:${quizId}`)}`;
+}
+
 export async function logout() {
   try {
     await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });
@@ -161,6 +166,7 @@ function collectLocalDaily() {
 }
 
 export function collectLocalProgress() {
+  purgeLegacyValidations();
   return {
     scores: collectLocalScores(),
     badges: readJson(BADGES_KEY, []).filter((b) => typeof b === "string"),
@@ -169,7 +175,6 @@ export function collectLocalProgress() {
     stats: readJson(STATS_KEY, { perfectCount: 0, playedCategories: [] }),
     daily: collectLocalDaily(),
     srs: readJson(SRS_KEY, {}),
-    validations: readValidations(),
     syncedAt: Date.now(),
   };
 }
@@ -269,7 +274,6 @@ export function mergeProgress(local, remote) {
     },
     daily,
     srs,
-    validations: mergeValidations(left.validations, right.validations),
     syncedAt: Date.now(),
   };
 }
@@ -315,7 +319,7 @@ export function applyLocalProgress(progress) {
   }
 
   writeJson(SRS_KEY, progress.srs && typeof progress.srs === "object" ? progress.srs : {});
-  writeValidations(mergeValidations(readValidations(), progress.validations));
+  purgeLegacyValidations();
 }
 
 async function pullRemoteProgress() {
@@ -339,6 +343,7 @@ async function pushProgress(progress) {
 }
 
 export async function syncProgressNow() {
+  purgeLegacyValidations();
   if (!cachedMe) {
     lastSyncLabel = "";
     return { ok: false, reason: "guest" };
@@ -401,6 +406,7 @@ export function clearAuthFlashFromLocation() {
 }
 
 export async function bootstrapProfile() {
+  purgeLegacyValidations();
   await fetchProviders();
   const me = await fetchMe();
   if (me) await syncProgressNow();

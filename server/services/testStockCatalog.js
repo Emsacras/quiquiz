@@ -100,6 +100,9 @@ function loadQuizEntries(quizId) {
                 nomCommun: String(question.nom_commun || "").trim(),
                 nomScientifique: String(question.nom_scientifique || question.nom_commun || "").trim(),
                 imageQuery: String(question.imageQuery || "").trim(),
+                options: Array.isArray(question.options) ? question.options.map((option) => String(option).trim()) : [],
+                difficulte: String(question.difficulte || ""),
+                explication: String(question.explication || ""),
                 pays: String(question.paysEn || question.pays || "").trim(),
                 iso2: String(question.iso2 || "")
                     .trim()

@@ -43,7 +43,7 @@ Profil joueur : bouton en haut à droite → Steam et/ou Google ; scores, badges
 
 ## Réserve photo des tests
 
-Les tests et le défi du jour tirent leurs images dans `data-runtime/test-stock/`. Rien n'est montré aux joueurs tant que les étapes suivantes n'ouvrent pas ces modes.
+Les tests et le défi du jour tirent leurs images dans `data-runtime/test-stock/`. Un quiz ouvre son test Bronze dès qu'il a 30 entrées prêtes.
 
 ```bash
 npm run test-stock
@@ -54,6 +54,10 @@ La commande parcourt les 20 quiz, cherche au moins 10 photos réutilisables par 
 Les fichiers image ne sont pas tous stockés : le serveur récupère la photo à l'affichage, la ré-encode sans métadonnée, et garde un cache d'au plus 400 Mo. Les métadonnées (titre, crédit, licence) restent à côté, hors des URL.
 
 Mise en production, après accord et déploiement du code : sur le VPS, `npm run test-stock` dans le dossier de l'application, puis vérifier `GET /api/test-stock/ready`. Ne pas lancer cette commande depuis un autre environnement vers le serveur.
+
+## Tests
+
+Le serveur tire les questions, tient le chronomètre, corrige et limite les essais (`server/services/testEngine.js`). Les paliers et types de questions sont décrits dans `server/services/testTiers.js`. Les données sont rangées dans `data-runtime/tests/`, `data-runtime/test-sessions/` et `data-runtime/points/`, à sauvegarder avec le reste.
 
 ## Admin
 
