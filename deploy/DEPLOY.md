@@ -103,7 +103,7 @@ La réserve est dans `data-runtime/test-stock/` (métadonnées + cache d'images 
 
 ## 8c. Tests, tampons et points
 
-Le test Bronze écrit dans trois dossiers à part de `data-runtime/`. Inclus-les dans la sauvegarde :
+Les tests Bronze, Argent et Or écrivent dans trois dossiers à part de `data-runtime/`. Inclus-les dans la sauvegarde :
 
 - `data-runtime/tests/` : un fichier par compte, avec les essais par jour (heure de Paris), les meilleurs scores et les tampons obtenus.
 - `data-runtime/test-sessions/` : les tests en cours et ceux des deux derniers jours (tirage, échéances, réponses).

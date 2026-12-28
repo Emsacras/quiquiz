@@ -112,6 +112,7 @@ import {
   resetDuelUi,
   warmDuelSocket,
 } from "./duel.js";
+import { VARIANT_FAMILIES } from "./variant-families.js";
 import { pickGroupTestQuestions, pickQuizTestQuestions, purgeLegacyValidations } from "./validation.js";
 import {
   nextTier,
@@ -1359,45 +1360,6 @@ const CHANT_LOOKS = [
 
 const CHANT_LABELS = ["", "Très pixelisé", "Pixelisé", "Flou", "Presque net", "Photo nette"];
 
-const VARIANT_FAMILIES = [
-  ["Pic épeiche", "Pic mar", "Pic épeichette"],
-  ["Mésange bleue", "Mésange charbonnière"],
-  ["Mésange boréale", "Mésange nonnette", "Mésange noire", "Mésange huppée"],
-  ["Pigeon ramier", "Pigeon biset", "Pigeon colombin", "Tourterelle turque"],
-  ["Corneille noire", "Corbeau freux", "Choucas des tours", "Grand corbeau"],
-  ["Chocard à bec jaune", "Crave à bec rouge"],
-  ["Goéland argenté", "Goéland brun", "Goéland marin", "Goéland cendré"],
-  ["Mouette rieuse", "Mouette tridactyle", "Mouette mélanocéphale"],
-  ["Sterne pierregarin", "Sterne caugek", "Sterne arctique", "Sterne naine"],
-  ["Merle noir", "Grive musicienne", "Grive litorne", "Merle à plastron"],
-  ["Pouillot véloce", "Pouillot fitis"],
-  ["Roitelet huppé", "Roitelet triple-bandeau"],
-  ["Fauvette à tête noire", "Fauvette des jardins", "Fauvette grisette", "Fauvette mélanocéphale", "Fauvette pitchou"],
-  ["Moineau domestique", "Moineau friquet"],
-  ["Canard colvert", "Canard chipeau", "Canard souchet", "Sarcelle d'hiver", "Sarcelle d'été"],
-  ["Fuligule milouin", "Fuligule morillon", "Fuligule milouinan", "Nette rousse"],
-  ["Cygne tuberculé", "Cygne chanteur"],
-  ["Aigrette garzette", "Grande aigrette"],
-  ["Grèbe huppé", "Grèbe castagneux", "Grèbe à cou noir"],
-  ["Busard des roseaux", "Busard Saint-Martin", "Busard cendré"],
-  ["Milan royal", "Milan noir"],
-  ["Hibou moyen-duc", "Hibou des marais", "Hibou grand-duc"],
-  ["Chouette hulotte", "Chouette de Tengmalm", "Chevêche d'Athéna"],
-  ["Épervier d'Europe", "Autour des palombes"],
-  ["Pipit farlouse", "Pipit des arbres", "Pipit spioncelle"],
-  ["Bergeronnette grise", "Bergeronnette des ruisseaux"],
-  ["Accenteur mouchet", "Accenteur alpin"],
-  ["Traquet motteux", "Traquet oreillard", "Tarier des prés"],
-  ["Courlis cendré", "Courlis corlieu"],
-  ["Pingouin torda", "Guillemot de Troïl", "Mergule nain"],
-  ["Grand cormoran", "Cormoran huppé"],
-  ["Harle bièvre", "Harle huppé"],
-  ["Bernache cravant", "Bernache du Canada"],
-  ["Faucon crécerelle", "Faucon hobereau", "Faucon pèlerin"],
-  ["Buse variable", "Bondrée apivore"],
-  ["Pinson des arbres", "Verdier d'Europe", "Serin cini", "Tarin des aulnes"],
-  ["Marouette ponctuée", "Marouette poussin", "Râle d'eau"],
-];
 
 const DIMORPHIC = new Set([
   "Merle noir",
@@ -4658,8 +4620,10 @@ function showTestQuestion(flow, question) {
   flow.notice = "";
   flow.imageRetried = false;
   flow.imageChecked = false;
+  flow.draft = "";
   mount();
   window.scrollTo(0, 0);
+  view.querySelector("[data-test-input]")?.focus({ preventScroll: true });
   paintTestTimer(flow);
   testTimer = setInterval(() => paintTestTimer(flow), 200);
 }
@@ -4675,7 +4639,7 @@ function paintTestTimer(flow) {
   if (value) value.textContent = `${Math.ceil(left / 1000)} s`;
   if (bar) bar.style.width = `${Math.round((left / flow.question.timeMs) * 100)}%`;
   view.querySelector(".test-timer")?.classList.toggle("is-low", left <= 5000);
-  if (left <= 0 && !flow.sending) void sendTestAnswer(null);
+  if (left <= 0 && !flow.sending) void sendTestAnswer(flow.draft?.trim() || null);
 }
 
 async function sendTestAnswer(value) {
@@ -4683,7 +4647,9 @@ async function sendTestAnswer(value) {
   if (flow.phase !== "question" || flow.sending) return;
   flow.sending = true;
   stopTestTimer();
-  for (const button of view.querySelectorAll("[data-answer]")) button.disabled = true;
+  for (const control of view.querySelectorAll("[data-answer], .test-written input, .test-written button")) {
+    control.disabled = true;
+  }
   const res = await testApi.answer(flow.id, flow.question.index, value);
   if (!isCurrentFlow(flow)) return;
   if (!res.ok && (res.status === 0 || res.status === 429 || (res.status >= 500 && res.data.error !== "refunded"))) {
@@ -4794,6 +4760,7 @@ function mountTest() {
       renderTestRules(h, {
         header: renderQuizHeader(h, head),
         tier: flow.tier,
+        scientific: !["pays-monde", "capitales-monde", "drapeaux-monde"].includes(quizRouteId()),
         signedIn: flow.signedIn,
         providers: getProviders(),
         notice: flow.notice,
@@ -4829,6 +4796,11 @@ function mountTest() {
       renderTestQuestion(h, question, {
         optionButtons,
         notice: flow.notice,
+        fieldLabel: quizCopy().nameField,
+        draft: flow.draft,
+        onDraft: (value) => {
+          flow.draft = value;
+        },
         confirmQuit: flow.confirmQuit,
         onAnswer: (value) => void sendTestAnswer(value),
         onImageError: () => void onTestImageError(),
@@ -4841,6 +4813,7 @@ function mountTest() {
           flow.confirmQuit = false;
           mount();
           paintTestTimer(flow);
+          view.querySelector("[data-test-input]")?.focus({ preventScroll: true });
         },
         onQuit: () => void quitTest(),
       }),
@@ -7347,7 +7320,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (screen !== "test" || testFlow.phase !== "question" || testFlow.question.kind !== "qcm") return;
+  if (screen !== "test" || testFlow.phase !== "question" || !Array.isArray(testFlow.question.choices)) return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const index = Number(event.key) - 1;
   const choice = Number.isInteger(index) ? testFlow.question.choices[index] : undefined;

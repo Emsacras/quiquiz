@@ -1,9 +1,8 @@
 /**
  * Paliers des tests et types de questions.
- * Pour ajouter Argent ou Or : enregistrer le type de question manquant dans
- * QUESTION_KINDS, puis passer `enabled` à true sur le palier.
  */
 const crypto = require("crypto");
+const { closeChoices, matchesWrittenAnswer } = require("./testAnswers");
 
 function shuffle(items) {
     const copy = [...items];
@@ -30,7 +29,7 @@ const TIERS = {
         points: 200,
         passScore: 16,
         requires: "bronze",
-        enabled: false,
+        enabled: true,
         sections: [
             { kind: "close-qcm", count: 10, timeMs: 20_000 },
             { kind: "text", count: 10, timeMs: 30_000 }
@@ -42,7 +41,7 @@ const TIERS = {
         points: 300,
         passScore: 16,
         requires: "argent",
-        enabled: false,
+        enabled: true,
         sections: [{ kind: "text", count: 20, timeMs: 30_000 }]
     }
 };
@@ -63,6 +62,30 @@ const QUESTION_KINDS = {
         },
         grade(question, value) {
             return typeof value === "string" && value === question.answer;
+        }
+    },
+    "close-qcm": {
+        build(entry, quiz) {
+            return { choices: closeChoices(entry, quiz) };
+        },
+        view(question) {
+            return { choices: [...question.choices] };
+        },
+        grade(question, value) {
+            return typeof value === "string" && value === question.answer;
+        }
+    },
+    text: {
+        build() {
+            return {};
+        },
+        view() {
+            return {};
+        },
+        grade(question, value, quiz) {
+            if (typeof value !== "string") return false;
+            const entry = quiz.entries.find((candidate) => candidate.entryKey === question.entryKey);
+            return Boolean(entry) && matchesWrittenAnswer(value, entry, quiz);
         }
     }
 };
