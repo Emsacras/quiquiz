@@ -271,11 +271,21 @@ function drawEntries(quizId, count) {
     return { ok: true, items };
 }
 
+/** Nouvelle adresse neutre pour une photo déjà tirée. */
+function tokenForPhoto({ quizId, entryKey, photoId }) {
+    return issueToken({ quizId, entryKey, photoId });
+}
+
 function creditForToken(token) {
     const row = readToken(token);
     if (!row) return null;
     if (!row.answered) return null;
-    const photo = findPhoto(row.quizId, row.entryKey, row.photoId);
+    return creditForPhoto(row);
+}
+
+/** Crédit d’une photo. À n’envoyer qu’après la réponse. */
+function creditForPhoto({ quizId, entryKey, photoId }) {
+    const photo = findPhoto(quizId, entryKey, photoId);
     if (!photo) return null;
     const credit = {
         artist: photo.artist || "",
@@ -622,6 +632,8 @@ module.exports = {
     rebuildIndex,
     drawEntries,
     creditForToken,
+    creditForPhoto,
+    tokenForPhoto,
     markAnswered,
     markAnsweredBatch,
     readyCountFor,
