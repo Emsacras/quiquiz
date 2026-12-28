@@ -149,7 +149,81 @@ const GLOBAL = {
     star(46, 15, 8, C.gold),
 };
 
+const DOMAIN = {
+  france: {
+    tint: "accent",
+    art: () =>
+      p("M14 18L28 12L48 20L44 48L18 46Z", C.sky) +
+      p("M28 12V32L44 48", "none", thin) +
+      c(24, 28, 2.2, C.gold, none) +
+      c(36, 36, 2.2, C.red, none),
+  },
+  "vie-quotidienne": {
+    tint: "bec",
+    art: () =>
+      r(16, 22, 30, 24, 3, C.gold) +
+      p("M22 22V16Q31 8 40 16V22", "none", thin) +
+      p("M24 34H38", "none", thin),
+  },
+  arts: {
+    tint: "tassel",
+    art: () =>
+      e(31, 28, 14, 10, C.cream) +
+      c(24, 26, 2, C.red, none) + c(31, 22, 2, C.blue, none) + c(38, 27, 2, C.green, none) +
+      p("M31 38V48", "none", thin),
+  },
+  ecritures: {
+    tint: "ok",
+    art: () =>
+      r(14, 16, 34, 28, 3, C.white) +
+      p("M20 24H42M20 31H38M20 38H34", "none", thin),
+  },
+};
+
 const QUIZ = {
+  france: {
+    tint: "accent",
+    art: () =>
+      p("M18 46L24 16H40L46 46Z", C.sky) +
+      p("M24 28H42", "none", thin) +
+      c(33, 22, 3, C.gold) +
+      p("M22 46H48", "none", thin),
+  },
+  "vie-quotidienne": {
+    tint: "bec",
+    art: () =>
+      p("M31 12L50 46H12Z", C.gold) +
+      p("M31 22V34", "none", ` stroke="${C.ink}" stroke-width="3"`) +
+      c(31, 40, 2, C.ink, none),
+  },
+  departements: {
+    tint: "accent",
+    art: () =>
+      p("M16 20L28 14L46 20L42 46L20 48Z", C.blue) +
+      p("M28 14V34L42 46", "none", thin),
+  },
+  constellations: {
+    tint: "tassel",
+    art: () =>
+      c(20, 22, 2.2, C.gold, none) + c(34, 18, 2.4, C.white, none) + c(44, 30, 2, C.gold, none) +
+      c(28, 36, 2.2, C.white, none) + c(40, 44, 2.4, C.gold, none) +
+      p("M20 22L34 18L44 30L40 44L28 36Z", "none", thin),
+  },
+  "panneaux-routiers": {
+    tint: "bec",
+    art: () =>
+      p("M31 12L52 48H10Z", C.white) +
+      p("M31 16L48 46H14Z", "none", ` stroke="${C.red}" stroke-width="3"`) +
+      p("M31 26V36", "none", ` stroke="${C.ink}" stroke-width="2.6"`) +
+      c(31, 41, 1.8, C.ink, none),
+  },
+  pictogrammes: {
+    tint: "ok",
+    art: () =>
+      c(31, 31, 16, C.blue) +
+      p("M31 20V34", "none", ` stroke="${C.white}" stroke-width="3.2"`) +
+      c(31, 40, 2.2, C.white, none),
+  },
   "oiseaux-francais": {
     tint: "accent",
     art: () =>
@@ -441,8 +515,10 @@ function medal(tint, art) {
 export function achievementLogoSvg(badge) {
   let body;
   if (badge.group === "category") {
-    const entry = QUIZ[badge.categoryId] || MIXES[badge.categoryId] || FALLBACK;
-    body = String(badge.id).startsWith("cat_perfect:") ? medal(entry.tint, entry.art()) : sticker(entry.tint, entry.art());
+    const domain = String(badge.id).startsWith("domain_");
+    const entry = (domain && DOMAIN[badge.categoryId]) || QUIZ[badge.categoryId] || MIXES[badge.categoryId] || FALLBACK;
+    const perfect = String(badge.id).startsWith("cat_perfect:") || String(badge.id).startsWith("domain_perfect:");
+    body = perfect ? medal(entry.tint, entry.art()) : sticker(entry.tint, entry.art());
   } else {
     body = sticker(badge.tint, (GLOBAL[badge.id] || FALLBACK.art)());
   }

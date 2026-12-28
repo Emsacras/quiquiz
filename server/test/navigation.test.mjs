@@ -37,11 +37,12 @@ function memoryStorage(initial = {}) {
   };
 }
 
-test("catalog has four categories and twenty quizzes, birds inside animaux", () => {
+test("catalog has the lot 2 categories and keeps the twenty original quizzes", () => {
   assert.deepEqual(
     catalog.domains.map((domain) => domain.id),
-    ["animaux", "plantes-champignons", "geographie", "sciences-terre"],
+    ["animaux", "plantes-champignons", "geographie", "sciences-terre", "france", "vie-quotidienne"],
   );
+  assert.equal(catalog.domains.find((domain) => domain.id === "sciences-terre")?.nom, "Sciences");
   const animaux = catalog.domains.find((domain) => domain.id === "animaux");
   const animalIds = animaux.children.map((leaf) => leaf.id);
   assert.equal(animalIds.includes("oiseaux-france"), true);
@@ -54,8 +55,9 @@ test("catalog has four categories and twenty quizzes, birds inside animaux", () 
   assert.equal(plants.children.length, 5);
 
   const leaves = playableLeaves(collectAllLeaves(catalog.domains));
-  assert.equal(leaves.length, 20);
-  assert.equal(new Set(leaves.map((leaf) => leaf.id)).size, 20);
+  assert.equal(leaves.length, 24);
+  assert.equal(new Set(leaves.map((leaf) => leaf.id)).size, 24);
+  assert.equal(leaves.filter((leaf) => ["oiseaux-france", "pays-monde-quiz", "drapeaux", "nuages"].includes(leaf.id)).length, 4);
   assert.equal(findCategoryForLeaf(catalog.domains, "oiseaux-francais")?.id, "animaux");
   assert.equal(leaves.find((leaf) => leaf.id === "oiseaux-france")?.fichier, "data/oiseaux-francais.json");
   assert.ok(leaves.some((leaf) => leaf.fichier === "data/plantes-france.json"));

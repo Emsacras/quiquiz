@@ -183,7 +183,7 @@ function updateShownCredit(url) {
   const media = quizCopy().media;
   const label = creditLabel(
     meta,
-    media === "carte" ? "carte" : media === "drapeau" ? "drapeau" : "photo",
+    media === "carte" || media === "sky" ? "carte" : media === "drapeau" ? "drapeau" : "photo",
   );
   const href = creditHref(meta);
   credit.replaceChildren();
@@ -554,6 +554,10 @@ const MODES_BY_KIND = {
   fossiles: CORE_MODES,
   coquillages: CORE_MODES,
   traces: CORE_MODES,
+  departements: CORE_MODES,
+  constellations: CORE_MODES,
+  panneaux: CORE_MODES,
+  pictogrammes: CORE_MODES,
   capitales: BIO_MODES,
   pays: CORE_MODES,
   drapeaux: CORE_MODES,
@@ -604,6 +608,14 @@ function mediaKindForQuizId(quizId) {
       return "shell";
     case "traces-animaux":
       return "track";
+    case "departements":
+      return "carte";
+    case "constellations":
+      return "sky";
+    case "panneaux-routiers":
+      return "sign";
+    case "pictogrammes":
+      return "pictogram";
     default:
       return "";
   }
@@ -649,6 +661,14 @@ function quizKind(category = state.category) {
       return "coquillages";
     case "traces-animaux":
       return "traces";
+    case "departements":
+      return "departements";
+    case "constellations":
+      return "constellations";
+    case "panneaux-routiers":
+      return "panneaux";
+    case "pictogrammes":
+      return "pictogrammes";
     case "oiseaux-francais":
     case "oiseaux-royaume-uni":
       return "oiseaux";
@@ -735,6 +755,8 @@ function imageOptionsForQuestion(question, category = state.category) {
     commonsFile: question?.commonsFile || "",
     imageQuery: question?.imageQuery || "",
     iso2,
+    imageUrl: question?.image || "",
+    credit: question?.credit || null,
   };
 }
 
@@ -807,8 +829,100 @@ const DRAPEAUX_LEVEL_COPY = {
   melange: "Tous les drapeaux · une seule fois chacun · arrêt possible.",
 };
 
+const FIXED_COPY = {
+  departements: {
+    unit: "département",
+    units: "départements",
+    media: "carte",
+    qcm: "Une carte, quatre départements.",
+    texte: "Une carte, tu écris le nom du département.",
+    description: "Pas de carte : la région est indiquée, puis quatre départements.",
+    alt: "Département à identifier",
+    groupes: "Ranger par région",
+    otherMedia: "Autres cartes",
+  },
+  constellations: {
+    unit: "constellation",
+    units: "constellations",
+    media: "sky",
+    qcm: "Une carte du ciel, quatre constellations.",
+    texte: "Une carte du ciel, tu écris le nom de la constellation.",
+    description: "Pas de carte : la zone du ciel est indiquée, puis quatre constellations.",
+    alt: "Constellation à identifier",
+    groupes: "Ranger par zone du ciel",
+    otherMedia: "Autres cartes",
+  },
+  panneaux: {
+    unit: "panneau",
+    units: "panneaux",
+    media: "sign",
+    qcm: "Un panneau, quatre sens.",
+    texte: "Un panneau, tu écris son sens.",
+    description: "Pas de dessin : la famille est indiquée, puis quatre sens.",
+    alt: "Panneau à identifier",
+    groupes: "Ranger par famille",
+    otherMedia: "Autres panneaux",
+  },
+  pictogrammes: {
+    unit: "pictogramme",
+    units: "pictogrammes",
+    media: "pictogram",
+    qcm: "Un pictogramme, quatre noms.",
+    texte: "Un pictogramme, tu écris son nom.",
+    description: "Pas de dessin : la famille est indiquée, puis quatre noms.",
+    alt: "Pictogramme à identifier",
+    groupes: "Ranger par famille",
+    otherMedia: "Autres pictogrammes",
+  },
+};
+
 function quizCopy(category = state.category) {
   const kind = quizKind(category);
+  const fixed = FIXED_COPY[kind];
+  if (fixed) {
+    return {
+      kind,
+      unit: fixed.unit,
+      units: fixed.units,
+      groupLegend: "Groupes",
+      levels: {
+        facile: "Jusqu’à 16 questions · les plus reconnaissables.",
+        moyen: "Jusqu’à 16 questions · il faut y regarder de plus près.",
+        difficile: "Jusqu’à 16 questions · formes proches.",
+        melange: "Toutes les questions · une seule fois chacune · arrêt possible.",
+      },
+      modes: {
+        qcm: { label: "Choix multiple", blurb: fixed.qcm },
+        texte: { label: "Texte libre", blurb: fixed.texte },
+        description: { label: "Description", blurb: fixed.description },
+        groupes: { label: fixed.groupes, blurb: "Jusqu’à six images à classer dans les groupes cochés." },
+      },
+      media: fixed.media,
+      loading: "Chargement de l’image…",
+      alt: fixed.alt,
+      mediaSignaled: "Image signalée",
+      noMedia: "Pas d’image pour cette entrée.",
+      creditCommons: "Image : source créditée",
+      creditWiki: "Image : source créditée",
+      creditList: "Images : sources créditées",
+      otherMedia: fixed.otherMedia,
+      nameField: "Réponse",
+      sameItemPrompt: "Ces deux images montrent-elles la même entrée ?",
+      sortLede: "Choisis le groupe de chaque image, puis valide.",
+      pairAria: "Même entrée",
+      compareAlt: fixed.alt,
+      preparingTitle: "Préparation des images",
+      preparingPair: `On tire des images pour comparer les ${fixed.units}.`,
+      preparingDefault: "On prépare les images de la partie.",
+      pairFail: "Pas assez d’images différentes pour ce mode.",
+      resultsPerfectGroupes: "Toutes les images sont dans le bon groupe.",
+      resultsPerfect: `Tous les ${fixed.units} ont été reconnus.`,
+      referenceEmpty: `Aucun ${fixed.unit} à afficher.`,
+      referenceLede: `Les ${fixed.units} par groupe. Ouvre une fiche pour l’image.`,
+      ficheNoMedia: "Pas d’image pour cette fiche.",
+      groupWord: "groupe",
+    };
+  }
   if (kind === "pays") {
     return {
       kind,
@@ -3490,6 +3604,10 @@ function quizCountLabel(leaf) {
   if (kind === "rochers-mineraux") return `${n} roches`;
   if (kind === "champignons-france") return `${n} champignons`;
   if (kind === "fruits-legumes") return `${n} fruits et légumes`;
+  if (kind === "departements") return `${n} départements`;
+  if (kind === "constellations") return `${n} constellations`;
+  if (kind === "panneaux-routiers") return `${n} panneaux`;
+  if (kind === "pictogrammes") return `${n} pictogrammes`;
   return `${n} espèces`;
 }
 
@@ -7724,7 +7842,9 @@ async function boot() {
           .replace(/^data\//, "")
           .replace(/\.json$/i, "") || leaf.id,
         nom: leaf.nom || leaf.id,
+        domainId: findCategoryForLeaf(catalogDomains(), leaf.id)?.id || "",
       })),
+      catalogDomains(),
     );
     screen = "home";
   } catch {

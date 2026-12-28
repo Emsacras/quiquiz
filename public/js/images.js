@@ -162,6 +162,7 @@ function rememberItems(items) {
       license: item.license || prev.license || "",
       licenseUrl: item.licenseUrl || prev.licenseUrl || "",
       commonsPage: item.commonsPage || prev.commonsPage || "",
+      creditLabel: item.creditLabel || prev.creditLabel || "",
     });
   }
 }
@@ -205,7 +206,7 @@ function urlLookupKeys(url) {
   const keys = [raw];
   try {
     const parsed = new URL(raw, "https://quiquiz.invalid");
-    if (parsed.pathname.startsWith("/api/media/")) {
+    if (parsed.pathname.startsWith("/api/media/") || parsed.pathname.startsWith("/assets/")) {
       keys.push(parsed.pathname);
       try {
         const decoded = decodeURIComponent(parsed.pathname);
@@ -311,6 +312,7 @@ export function invalidateSpeciesImages(scientificName) {
 
 export function creditLabel(meta, kind = "photo") {
   const prefix = kind === "carte" ? "Carte" : kind === "drapeau" ? "Drapeau" : "Photo";
+  if (meta?.creditLabel) return meta.creditLabel;
   if (!meta) return `${prefix} : Wikimedia Commons`;
   if (isCountryOutlineUrl(meta.url)) return COUNTRY_OUTLINE_CREDIT;
   if (/^Flag:[a-z]{2}$/i.test(meta.title || "") || /flagcdn\.com/i.test(meta.url || meta.sourceUrl || "")) {
@@ -1013,6 +1015,23 @@ function enqueueSpecies(scientificName, options = {}) {
   if (!name) return Promise.resolve({ urls: [], source: "none" });
   // Contour fixe : jamais le bassin validé (partagé avec les drapeaux) ni Commons.
   if (kind === "map") return Promise.resolve(countryOutlineImages(name));
+  const fixedUrl = String(options.imageUrl || "").trim();
+  if (fixedUrl.startsWith("/assets/") && !fixedUrl.includes("..")) {
+    const credit = options.credit || {};
+    const item = {
+      title: `File:lot2-fixed.${(fixedUrl.match(/\.([a-z0-9]+)$/i) || [])[1] || "png"}`,
+      url: fixedUrl,
+      validated: false,
+      sourceUrl: credit.sourceUrl || "",
+      artist: credit.artist || "",
+      license: credit.license || "",
+      licenseUrl: credit.licenseUrl || "",
+      commonsPage: credit.sourceUrl || "",
+      creditLabel: credit.label || "",
+    };
+    rememberItems([item]);
+    return Promise.resolve({ urls: [fixedUrl], items: [item], source: "fixed" });
+  }
   const remembered = memoryPools.get(key);
   if (remembered?.urls?.length) {
     // Toujours refiltrer : une blacklist/validation peut être intervenue depuis.
