@@ -7,14 +7,13 @@ const DAILY_PERFECT_LOG_KEY = "quiquiz:daily-perfect-log:v1";
 
 const PASTILLE_COLORS = ["accent", "ok", "tassel", "bec", "letter-a", "letter-b", "letter-c", "letter-d"];
 
-/** Succès de base (sans image — glyphe CSS). Pose mascotte retirée. */
+/** Succès de base. Leurs logos sont dessinés dans achievement-logos.js. */
 const GLOBAL_BADGES = [
   {
     id: "first_play",
     group: "global",
     label: "Première partie",
     description: "Termine n’importe quel quiz.",
-    glyph: "1",
     tint: "accent",
   },
   {
@@ -22,7 +21,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Sans faute",
     description: "Termine un quiz avec 100 %.",
-    glyph: "SF",
     tint: "ok",
   },
   {
@@ -30,7 +28,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Cinq sans faute",
     description: "Cumule 5 parties parfaites.",
-    glyph: "5×",
     tint: "ok",
   },
   {
@@ -38,7 +35,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Vingt-cinq sans faute",
     description: "Cumule 25 parties parfaites.",
-    glyph: "25",
     tint: "ok",
   },
   {
@@ -46,7 +42,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Série de 3 jours",
     description: "Joue 3 jours d’affilée.",
-    glyph: "3J",
     tint: "tassel",
   },
   {
@@ -54,7 +49,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Série de 7 jours",
     description: "Joue 7 jours d’affilée.",
-    glyph: "7J",
     tint: "tassel",
   },
   {
@@ -62,7 +56,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Oreille fine",
     description: "Termine une partie en mode chant.",
-    glyph: "♪",
     tint: "bec",
   },
   {
@@ -70,7 +63,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Plume libre",
     description: "Termine une partie en texte libre.",
-    glyph: "Aa",
     tint: "accent",
   },
   {
@@ -78,7 +70,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Œil double",
     description: "Termine une partie en mode paire.",
-    glyph: "2",
     tint: "accent",
   },
   {
@@ -86,7 +77,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Range-tout",
     description: "Termine une partie en mode groupes.",
-    glyph: "Gp",
     tint: "accent",
   },
   {
@@ -94,7 +84,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Explorateur",
     description: "Joue dans 3 quiz différents.",
-    glyph: "3Q",
     tint: "bec",
   },
   {
@@ -102,7 +91,6 @@ const GLOBAL_BADGES = [
     group: "global",
     label: "Tour du catalogue",
     description: "Joue au moins une fois dans chaque quiz du catalogue.",
-    glyph: "★",
     tint: "tassel",
   },
 ];
@@ -114,12 +102,6 @@ let badgeDefs = Object.fromEntries(GLOBAL_BADGES.map((b) => [b.id, b]));
 
 function categoryBadgeDefs(categoryId, nom) {
   const label = String(nom || categoryId).trim() || categoryId;
-  const short = label
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 3)
-    .toUpperCase();
   return [
     {
       id: `cat_play:${categoryId}`,
@@ -127,7 +109,6 @@ function categoryBadgeDefs(categoryId, nom) {
       categoryId,
       label: `${label} · première partie`,
       description: `Termine une partie dans « ${label} ».`,
-      glyph: short || "Q",
       tint: "accent",
     },
     {
@@ -136,7 +117,6 @@ function categoryBadgeDefs(categoryId, nom) {
       categoryId,
       label: `${label} · sans faute`,
       description: `Termine un quiz parfait dans « ${label} ».`,
-      glyph: "SF",
       tint: "ok",
     },
   ];
@@ -161,12 +141,18 @@ export function configureAchievementCategories(entries) {
   rebuildBadgeDefs();
 }
 
-/** Ajoute / met à jour un quiz (sessions fusionnées, etc.). */
+/** Ajoute un quiz absent du catalogue (mélanges). Un nom déjà connu ne change jamais. */
 export function ensureCategoryAchievement(categoryId, nom) {
   const id = String(categoryId || "").trim();
-  if (!id) return;
+  if (!id || categoryMeta.has(id)) return;
   categoryMeta.set(id, { id, nom: String(nom || id) });
   rebuildBadgeDefs();
+}
+
+/** Définition à jour d’un succès, pour afficher partout le même nom. */
+export function getBadge(id) {
+  const def = badgeDefs[id];
+  return def ? { ...def } : null;
 }
 
 function readJson(key, fallback) {
