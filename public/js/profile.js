@@ -93,6 +93,11 @@ export function loginForTest(provider, quizId) {
   location.href = `${path}?returnTo=${encodeURIComponent(`test:${quizId}`)}`;
 }
 
+export function loginForDaily(provider) {
+  const path = provider === "google" ? "/auth/google" : "/auth/steam";
+  location.href = `${path}?returnTo=daily`;
+}
+
 export async function logout() {
   try {
     await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });

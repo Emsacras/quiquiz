@@ -279,7 +279,7 @@ function safeUrl(value) {
   return /^https:\/\//i.test(String(value || "")) ? String(value) : "";
 }
 
-function creditLine(h, credit) {
+export function creditLine(h, credit) {
   if (!credit) return null;
   if (credit.label) {
     const href = safeUrl(credit.licenseUrl);

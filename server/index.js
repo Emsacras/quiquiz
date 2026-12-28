@@ -15,7 +15,8 @@ const { createQuizRoutes, createQuizAdminRoutes } = require("./routes/quizRoutes
 const { createProfileRoutes } = require("./routes/profileRoutes");
 const { createDuelRoutes } = require("./routes/duelRoutes");
 const { createFriendRoutes } = require("./routes/friendRoutes");
-const { createDailyRoutes } = require("./routes/dailyRoutes");
+const { createDailyRoutes, claimGuestDaily } = require("./routes/dailyRoutes");
+const { createDailyEngine } = require("./services/dailyChallengeService");
 const { attachDuelHub } = require("./realtime/duelHub");
 const { createTestRoutes } = require("./routes/testRoutes");
 const { createTestEngine } = require("./services/testEngine");
@@ -33,6 +34,8 @@ fs.mkdirSync(path.join(config.runtimeDataDir, "points"), { recursive: true });
 purgeLegacyValidations();
 const testEngine = createTestEngine();
 testEngine.recover();
+const dailyEngine = createDailyEngine();
+dailyEngine.recover();
 
 const app = express();
 app.disable("x-powered-by");
@@ -125,6 +128,7 @@ app.get(
         })(req, res, next);
     },
     (req, res) => {
+        claimGuestDaily(dailyEngine, req, res);
         res.redirect(authRedirectTarget(req));
     }
 );
@@ -153,6 +157,7 @@ app.get(
         })(req, res, next);
     },
     (req, res) => {
+        claimGuestDaily(dailyEngine, req, res);
         res.redirect(authRedirectTarget(req));
     }
 );
@@ -183,7 +188,7 @@ app.get("/auth/providers", (_req, res) => {
 app.use("/api", createProfileRoutes());
 app.use("/api", createFriendRoutes());
 app.use("/api", createDuelRoutes());
-app.use("/api", createDailyRoutes());
+app.use("/api", createDailyRoutes(dailyEngine));
 app.use("/api", createTestRoutes(testEngine));
 app.use("/api", createQuizRoutes());
 app.use("/api/admin/photos", createQuizAdminRoutes());

@@ -9,6 +9,7 @@
     "dev": "node server/index.js",
     "sitemap": "node scripts/build-sitemap.mjs",
     "test-stock": "node scripts/build-test-stock.js",
+    "check:screens": "node scripts/check-screens.mjs",
     "test": "node --test server/test/*.js server/test/*.mjs"
   },
   "engines": {

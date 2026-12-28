@@ -2735,3 +2735,33 @@ html.is-admin .admin-mod {
   gap: 10px;
   margin-top: 14px;
 }
+
+/* Défi du jour */
+.theme-cuicui .daily-play .test-credit {
+  margin: 0;
+}
+.theme-cuicui .daily-feedback {
+  margin: 0;
+}
+.theme-cuicui .daily-answer {
+  font-weight: 800;
+  font-size: 1.15rem;
+  margin: 0.25rem 0;
+}
+.theme-cuicui .daily-gain {
+  font-weight: 800;
+  color: var(--ok, #1f8a4c);
+}
+.theme-cuicui .daily-result .daily-ranking {
+  margin: 1rem 0;
+}
+.theme-cuicui .daily-claim {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.theme-cuicui .daily-claim p {
+  flex-basis: 100%;
+}
+.theme-cuicui .daily-play.is-answered .test-frame {
+  width: min(100%, 320px);
+}

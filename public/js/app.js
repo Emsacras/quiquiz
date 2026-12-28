@@ -60,9 +60,11 @@ import {
   getStreak,
   listBadgesByGroup,
   onQuizFinished,
+  parisDateKey,
+  recordServerDaily,
+  rememberParisTransition,
   saveDailyResult,
   seededShuffle,
-  utcDateKey,
 } from "./progress.js";
 import { onHashChange, parseHash, setHashRoute } from "./router.js";
 import {
@@ -93,6 +95,7 @@ import {
   loginGoogle,
   loginSteam,
   loginForTest,
+  loginForDaily,
   logout,
   saveDisplayName,
   scheduleProgressSync,
@@ -114,6 +117,7 @@ import {
 } from "./duel.js";
 import { VARIANT_FAMILIES } from "./variant-families.js";
 import { openDiploma, renderDiplomaCard } from "./diplome.js";
+import { createDailyFlow, dailyApi, dailyPanel, formatDailyMs } from "./daily-page.js";
 import { notebookPages, notebookSummary, plural, renderCarnet, reviewGroups, stampTotals } from "./carnet.js";
 import { pickGroupTestQuestions, pickQuizTestQuestions, purgeLegacyValidations } from "./validation.js";
 import {
@@ -302,6 +306,10 @@ function syncRouteFromScreen() {
   }
   if (screen === "classement") {
     writeRoute({ name: "classement" });
+    return;
+  }
+  if (screen === "defi") {
+    writeRoute({ name: "defi" });
     return;
   }
   if (screen === "grand-melange") {
@@ -1486,8 +1494,8 @@ const state = {
   isDaily: false,
   dailyStartedAt: 0,
   dailyMeta: null,
-  dailyLeaderboard: null,
-  dailyRank: null,
+  dailyToday: null,
+  dailyFor: "",
   reviseQueue: [],
   reviseIndex: 0,
   reviseRevealed: false,
@@ -1670,6 +1678,7 @@ function setScreen(next) {
   const screenChanged = screen !== next;
   if (next === "levels" && screenChanged) restoreTrainingSettings();
   if (screen === "test" && next !== "test") leaveTestScreen();
+  if (screen === "defi" && next !== "defi") dailyFlow.leave();
   if (next !== "revise") state.reviseFromCarnet = false;
   screen = next;
   if (next === "levels" && (screenChanged || testStatusFor !== state.category?.id)) void refreshTestStatus();
@@ -2084,33 +2093,7 @@ function dailyElapsedMs() {
   return Math.max(0, Math.min(60 * 60 * 1000, Date.now() - state.dailyStartedAt));
 }
 
-async function submitDailyToServer(score, total, totalMs) {
-  try {
-    const res = await fetch("/api/daily/submit", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({
-        date: state.dailyMeta?.date || utcDateKey(),
-        score,
-        total,
-        totalMs,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (data.leaderboard) state.dailyLeaderboard = data.leaderboard;
-    if (data.rank) state.dailyRank = data.rank;
-    else if (data.mine && data.leaderboard?.entries) {
-      const mine = data.leaderboard.entries.find((e) => e.userId === getCachedMe()?.id);
-      state.dailyRank = mine?.rank || null;
-    }
-    return data;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchDailyLeaderboard(date = utcDateKey()) {
+async function fetchDailyLeaderboard(date = parisDateKey()) {
   try {
     const res = await fetch(`/api/daily/leaderboard?date=${encodeURIComponent(date)}`, {
       headers: { Accept: "application/json" },
@@ -2123,60 +2106,81 @@ async function fetchDailyLeaderboard(date = utcDateKey()) {
   }
 }
 
-/** Ouvre l’écran résultat / classement sans rejouer (après défi déjà fait). */
-async function openDailyLeaderboard(dailyLocal = getGlobalDailyResult()) {
-  const date = state.dailyMeta?.date || utcDateKey();
-  if (!state.dailyMeta || state.dailyMeta.date !== date) {
-    const payload = await fetchDailyToday();
-    if (payload?.daily) state.dailyMeta = payload.daily;
-  }
-  const catId = state.dailyMeta?.categoryId || dailyLocal?.categoryId || "";
-  if (catId && state.category?.id !== catId) {
-    const category = await ensureCategoryById(catId);
-    if (category) {
-      rememberCategory(category);
-      state.category = category;
-      state.selectedGroups = loadSelectedGroups(category);
-      state.mode = "qcm";
-      syncImagePolicy();
-      updateFooter(category);
-    }
-  }
-  if (!state.difficulty) state.difficulty = "melange";
-  if (!state.mode) state.mode = "qcm";
-
-  const data = await fetchDailyLeaderboard(date);
-  state.dailyLeaderboard = data;
-  state.isDaily = true;
-  state.dailyStartedAt = 0;
-  state.score = dailyLocal?.score || 0;
-  state.resultTotal = dailyLocal?.total || state.dailyMeta?.questionCount || 10;
-  state.missed = [];
-  state.outcome = null;
-  state.notice = data ? "" : "Classement indisponible pour le moment.";
-  setScreen("results");
-}
-
 async function fetchDailyToday() {
-  try {
-    const res = await fetch("/api/daily/today", {
-      headers: { Accept: "application/json" },
-      credentials: "same-origin",
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
+  const res = await dailyApi.today();
+  if (!res.ok || !res.data?.daily) return null;
+  const payload = res.data;
+  state.dailyToday = payload;
+  state.dailyFor = `${parisDateKey()}:${getCachedMe()?.id || ""}`;
+  state.dailyMeta = payload.daily;
+  rememberParisTransition(payload.transitionDay);
+  if (payload.mine?.status === "closed") keepDailyResult(payload.mine);
+  return payload;
 }
 
-function formatDailyMs(ms) {
-  const n = Math.max(0, Number(ms) || 0);
-  const s = Math.floor(n / 1000);
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  if (m <= 0) return `${r}s`;
-  return `${m}m ${String(r).padStart(2, "0")}s`;
+function keepDailyResult(result) {
+  const unlocked = recordServerDaily(result);
+  if (!unlocked) return;
+  scheduleProgressSync();
+  if (unlocked.length) showBadgeToasts(unlocked);
+}
+
+const dailyFlow = createDailyFlow({
+  h,
+  view,
+  renderTop,
+  optionButtons,
+  feedbackHead,
+  wikiLink: wikipediaLink,
+  isOpen: () => screen === "defi",
+  show: () => {
+    state.notice = "";
+    setScreen("defi");
+  },
+  remount: () => {
+    if (screen === "defi") mount();
+  },
+  guardTop: (ask) => {
+    for (const button of top.querySelectorAll(".brand, .profile-account-btn")) {
+      button.addEventListener(
+        "click",
+        (event) => {
+          event.stopImmediatePropagation();
+          ask();
+        },
+        { capture: true },
+      );
+    }
+  },
+  onUpdate: (summary) => {
+    if (state.dailyToday?.daily?.date === summary.date) state.dailyToday.mine = summary;
+    if (summary.status === "closed") keepDailyResult(summary);
+  },
+  onResult: (result) => {
+    if (state.dailyToday?.daily?.date === result.date) state.dailyToday.mine = result;
+    else state.dailyToday = null;
+    keepDailyResult(result);
+  },
+  ficheLink: (quizId, item) =>
+    quizId && item.nomScientifique
+      ? h("a", {
+          class: "wiki-link",
+          href: `#/fiche/${encodeURIComponent(quizId)}/${encodeURIComponent(item.nomScientifique)}`,
+          target: "_blank",
+          rel: "noopener",
+          text: "Fiche et autres photos",
+        })
+      : null,
+  mascot: (ratio) => mascotImg(ratio >= 0.5 ? MASCOT.victory : MASCOT.fail, "results-mascot", "96"),
+  providers: getProviders,
+  meId: () => getCachedMe()?.id || "",
+  onLogin: loginForDaily,
+  onHome: () => goHome(),
+});
+
+function mountDaily() {
+  setPageSeo({ title: "Défi du jour — QuiQuiz", description: "Le défi du jour de QuiQuiz." });
+  dailyFlow.mount();
 }
 
 function backToMenu() {
@@ -2185,8 +2189,7 @@ function backToMenu() {
     // Abandon = tentative consommée (score partiel / total du défi).
     const total = scoreTotal();
     const totalMs = dailyElapsedMs();
-    saveDailyResult(state.category.id, state.score, total, utcDateKey(), totalMs);
-    void submitDailyToServer(state.score, total, totalMs);
+    saveDailyResult(state.category.id, state.score, total, state.dailyMeta?.date || parisDateKey(), totalMs);
     state.isDaily = false;
     state.dailyStartedAt = 0;
     scheduleProgressSync();
@@ -2243,13 +2246,7 @@ function finishQuiz(options = {}) {
   });
   if (state.isDaily) {
     const totalMs = dailyElapsedMs();
-    unlocked.push(...saveDailyResult(state.category.id, state.score, total, utcDateKey(), totalMs));
-    void submitDailyToServer(state.score, total, totalMs).then(async () => {
-      if (!state.dailyLeaderboard) {
-        state.dailyLeaderboard = await fetchDailyLeaderboard(state.dailyMeta?.date || utcDateKey());
-      }
-      if (screen === "results") mount();
-    });
+    unlocked.push(...saveDailyResult(state.category.id, state.score, total, state.dailyMeta?.date || parisDateKey(), totalMs));
   }
   state.pendingBadges = unlocked.filter(Boolean);
   state.resultTotal = total;
@@ -2303,36 +2300,37 @@ function replayMissed() {
 }
 
 async function startDailyChallenge() {
-  const already = finalizeStaleDailyAttempt() || getGlobalDailyResult();
-  if (already?.status === "done" || already?.status === "started") {
-    state.notice =
-      already.status === "done"
-        ? `Défi du jour déjà joué : ${already.score}/${already.total}${already.totalMs ? ` · ${formatDailyMs(already.totalMs)}` : ""}.`
-        : "Défi du jour déjà tenté aujourd’hui.";
-    if (screen !== "levels" && screen !== "home") setScreen("levels");
-    else mount();
-    return;
-  }
-
   state.notice = "Préparation du défi du jour…";
   mount();
 
   const payload = await fetchDailyToday();
   const daily = payload?.daily;
-  if (!daily?.categoryId || !daily?.seed) {
+  if (!daily?.categoryId) {
     state.notice = "Impossible de charger le défi du jour.";
     mount();
     return;
   }
+  if (daily.mode === "server") {
+    state.notice = "";
+    await dailyFlow.open({ start: !payload.mine });
+    return;
+  }
 
-  const category = await ensureCategoryById(daily.categoryId);
+  const already = finalizeStaleDailyAttempt("", daily.date) || getGlobalDailyResult(daily.date);
+  if (already?.status === "done" || already?.status === "started") {
+    state.notice = `Défi du jour déjà joué : ${already.score}/${already.total}.`;
+    mount();
+    return;
+  }
+
+  const category = await ensureCategoryById(daily.quizId || daily.categoryId);
   if (!category) {
     state.notice = "Catégorie du défi introuvable.";
     mount();
     return;
   }
 
-  // Même série pour tous : pool complet, seed serveur (date UTC + categoryId).
+  // Sans réserve de photos : défi local, sans points ni classement.
   const source = [...(category.questions || [])]
     .map(normalizeQuestion)
     .sort((a, b) =>
@@ -2347,10 +2345,10 @@ async function startDailyChallenge() {
     return;
   }
 
-  const seed = daily.seed || dailySeed(category.id, daily.date);
+  const seed = dailySeed(category.id, daily.date);
   const count = Math.min(Number(daily.questionCount) || 10, source.length, 10);
   const picked = seededShuffle(source, seed).slice(0, count);
-  if (!claimDailyAttempt(category.id, picked.length, daily.date || utcDateKey())) {
+  if (!claimDailyAttempt(category.id, picked.length, daily.date)) {
     state.notice = "Défi du jour déjà tenté aujourd’hui.";
     mount();
     return;
@@ -2369,8 +2367,6 @@ async function startDailyChallenge() {
   state.isValidationTest = false;
   state.lastValidation = null;
   state.dailyMeta = daily;
-  state.dailyLeaderboard = null;
-  state.dailyRank = null;
   state.dailyStartedAt = Date.now();
   state.difficulty = "melange";
   state.questions = picked.map((question, index) => ({
@@ -2920,9 +2916,9 @@ function achievementCard(badge) {
 }
 
 function profileDailyCalendar() {
-  const now = new Date();
+  const today = parisDateKey();
   if (!state.calendarMonth) {
-    state.calendarMonth = { year: now.getUTCFullYear(), month: now.getUTCMonth() };
+    state.calendarMonth = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1 };
   }
   const { year, month } = state.calendarMonth;
   const log = getDailyPerfectLog();
@@ -2932,7 +2928,6 @@ function profileDailyCalendar() {
     year: "numeric",
     timeZone: "UTC",
   });
-  const today = utcDateKey();
   const total = countDailyPerfectEntries(log);
   const weekdays = ["L", "M", "M", "J", "V", "S", "D"];
 
@@ -3037,6 +3032,7 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
     Boolean(state.category) &&
     screen !== "levels" &&
     screen !== "test" &&
+    screen !== "defi" &&
     !(screen === "revise" && state.reviseFromCarnet) &&
     screen !== "profil" &&
     screen !== "duel" &&
@@ -3327,6 +3323,8 @@ function profileSettingsPanel(me, providers, googleHint) {
           text: "Se déconnecter",
           onClick: async () => {
             await logout();
+            state.dailyToday = null;
+            state.dailyMeta = null;
             profileTab = "profil";
             mountProfile();
           },
@@ -3861,16 +3859,23 @@ function homeSearch(domains, browse) {
   return h("div", { class: "home-search", role: "search" }, input, results);
 }
 
+let dailyLoading = "";
+
 function mountHomeRoot(domains) {
-  const dailyLocal = finalizeStaleDailyAttempt() || getGlobalDailyResult();
-  if (!state.dailyMeta || state.dailyMeta.date !== utcDateKey()) {
+  const today = parisDateKey();
+  const meId = getCachedMe()?.id || "";
+  const dailyKey = `${today}:${meId}`;
+  if (state.dailyToday && state.dailyFor !== dailyKey) state.dailyToday = null;
+  if (!state.dailyToday && dailyLoading !== dailyKey) {
+    dailyLoading = dailyKey;
     void fetchDailyToday().then((payload) => {
-      if (!payload?.daily) return;
-      state.dailyMeta = payload.daily;
+      dailyLoading = "";
+      if (!payload) return;
       if (screen === "home") mount();
     });
   }
-  const dailyLabel = state.dailyMeta?.label || "catégorie surprise";
+  const dailyLocal = state.dailyToday?.daily.mode === "practice" ? finalizeStaleDailyAttempt("", today) || getGlobalDailyResult(today) : null;
+  const panel = dailyPanel(state.dailyToday, dailyLocal);
   renderTop({ title: "S’entraîner" });
   const searchFocused = document.activeElement?.classList?.contains("home-search-input");
   const browse = h("div", { class: "home-browse" });
@@ -3879,23 +3884,21 @@ function mountHomeRoot(domains) {
       state.notice ? h("p", { class: "note", text: state.notice }) : null,
       h(
         "section",
-        { class: dailyLocal ? "challenge-panel is-done" : "challenge-panel" },
+        { class: panel.done ? "challenge-panel is-done" : "challenge-panel" },
         h(
           "div",
           { class: "challenge-panel-copy" },
-          h("p", { class: "challenge-kicker", text: "10 questions · 1 essai" }),
+          h("p", { class: "challenge-kicker", text: panel.kicker }),
           h("h2", { class: "challenge-title", text: "Défi du jour" }),
           h("p", {
             class: "challenge-blurb",
-            text: dailyLocal
-              ? `Déjà joué · ${dailyLocal.score}/${dailyLocal.total}${dailyLocal.totalMs ? ` · ${formatDailyMs(dailyLocal.totalMs)}` : ""}`
-              : `Aujourd’hui : ${dailyLabel}`,
+            text: panel.blurb,
           }),
         ),
         h("button", {
           class: "challenge-cta",
           type: "button",
-          text: dailyLocal ? "Classement" : "Jouer",
+          text: panel.cta,
           onClick: () => {
             if (dailyLocal) {
               openClassement();
@@ -4088,7 +4091,8 @@ function mountGrandMix() {
     onBack: goHome,
     backLabel: "S’entraîner",
   });
-  view.replaceChildren(
+  show(
+    view,
     h("p", {
       class: "lede",
       text: "Un mélange réunit plusieurs quiz. Les records restent attachés à chaque mélange.",
@@ -4351,14 +4355,15 @@ async function mountClassement() {
     description: "Classement du défi du jour.",
   });
   renderTop({ title: "Classement" });
-  const dailyLocal = finalizeStaleDailyAttempt() || getGlobalDailyResult();
   view.replaceChildren(h("p", { class: "lede", text: "Chargement du classement du jour…" }));
-  const date = utcDateKey();
-  const data = await fetchDailyLeaderboard(date);
+  const date = parisDateKey();
+  const [data, payload] = await Promise.all([fetchDailyLeaderboard(date), fetchDailyToday()]);
+  const dailyLocal = payload?.daily.mode === "server" ? payload.mine : finalizeStaleDailyAttempt("", date) || getGlobalDailyResult(date);
   if (screen !== "classement") return;
   const entries = Array.isArray(data?.entries) ? data.entries : [];
   const me = getCachedMe();
-  view.replaceChildren(
+  show(
+    view,
     h("p", {
       class: "lede",
       text: data?.label
@@ -4374,7 +4379,7 @@ async function mountClassement() {
     !me
       ? h("p", {
           class: "meta",
-          text: "Sans compte, ton score reste sur cet appareil et n’entre pas au classement.",
+          text: "Sans compte, ton score n’entre pas au classement.",
         })
       : null,
     entries.length
@@ -5551,7 +5556,7 @@ function mountClassicQuiz() {
       }),
     );
   }
-  if (!state.isValidationTest) {
+  if (!state.isValidationTest && !state.isDaily) {
     actions.append(
       h("button", {
         class: "btn secondary",
@@ -6717,69 +6722,14 @@ function mountResults() {
                     : `Aucune erreur. ${quizCopy().resultsPerfect}`,
       });
 
-  const dailyDone = state.isDaily || Boolean(getGlobalDailyResult());
+  const dailyDone = state.isDaily;
   const dailyLocal = getGlobalDailyResult();
   const dailyMs = state.dailyStartedAt
     ? dailyElapsedMs()
     : dailyLocal?.totalMs || 0;
-  const lb = state.dailyLeaderboard;
-  const ranking = !dailyDone
-    ? null
-    : !lb
-      ? h("p", {
-          class: "meta",
-          text: "Classement en cours de chargement…",
-        })
-      : h(
-          "section",
-          { class: "daily-ranking" },
-          h("h2", { text: "Classement du jour" }),
-          h("p", {
-            class: "meta",
-            text: lb.label
-              ? `${lb.label} · score puis temps`
-              : "Meilleurs scores, puis temps le plus bas",
-          }),
-          state.dailyRank
-            ? h("p", { class: "note", text: `Ta place : #${state.dailyRank}` })
-            : !getCachedMe()
-              ? h("p", { class: "note", text: "Connecte-toi pour apparaître au classement." })
-              : null,
-          lb.entries?.length
-            ? h(
-                "ol",
-                { class: "daily-ranking-list" },
-                ...lb.entries.slice(0, 15).map((entry) =>
-                  h(
-                    "li",
-                    {
-                      class:
-                        getCachedMe()?.id && entry.userId === getCachedMe().id
-                          ? "daily-ranking-row is-me"
-                          : "daily-ranking-row",
-                    },
-                    h("span", { class: "daily-rank", text: `#${entry.rank}` }),
-                    h("span", { class: "daily-name", text: entry.displayName || "Joueur" }),
-                    h("span", { class: "daily-score", text: `${entry.score}/${entry.total}` }),
-                    h("span", { class: "daily-time meta", text: formatDailyMs(entry.totalMs) }),
-                  ),
-                ),
-              )
-            : h("p", {
-                class: "meta",
-                text: getCachedMe()
-                  ? "Pas encore d’autres scores publiés aujourd’hui."
-                  : "Connecte-toi pour publier ton score au classement.",
-              }),
-        );
-
-  if (dailyDone && !lb) {
-    void fetchDailyLeaderboard(state.dailyMeta?.date || utcDateKey()).then((data) => {
-      if (!data) return;
-      state.dailyLeaderboard = data;
-      if (screen === "results") mount();
-    });
-  }
+  const ranking = dailyDone
+    ? h("p", { class: "note", text: "Les photos du défi ne sont pas encore prêtes : ce défi compte pour ta série, sans points ni classement." })
+    : null;
 
   show(
     view,
@@ -6797,7 +6747,7 @@ function mountResults() {
         dailyDone
           ? h("p", {
               class: "record",
-              text: `Défi du jour${dailyMs ? ` · ${formatDailyMs(dailyMs)}` : ""}`,
+              text: `Défi du jour${dailyMs ? ` · ${formatDailyMs(dailyMs)}` : ""} · sans points`,
             })
           : null,
       ),
@@ -7297,6 +7247,7 @@ function mount() {
   else if (screen === "classement") void mountClassement();
   else if (screen === "levels") mountLevels();
   else if (screen === "test") mountTest();
+  else if (screen === "defi") mountDaily();
   else if (screen === "preparing") mountPreparing();
   else if (screen === "quiz") mountQuiz();
   else if (screen === "results") mountResults();
@@ -7343,6 +7294,12 @@ async function applyRouteInner(route) {
   }
   if (route.name === "classement") {
     openClassement();
+    return;
+  }
+  if (route.name === "defi") {
+    if (screen === "defi") return;
+    if (authFlashFromLocation()) clearAuthFlashFromLocation();
+    void dailyFlow.open();
     return;
   }
   if (route.name === "grand-melange") {
@@ -7515,6 +7472,10 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (screen === "defi") dailyFlow.onKey(event);
+});
+
+document.addEventListener("keydown", (event) => {
   if (screen !== "test" || testFlow.phase !== "question" || !Array.isArray(testFlow.question.choices)) return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const index = Number(event.key) - 1;
@@ -7670,6 +7631,7 @@ async function boot() {
 
   const initial = parseHash();
   if (initial.name !== "home" && screen !== "error") {
+    void fetchDailyToday();
     applyingRoute = true;
     try {
       await applyRouteInner(initial);

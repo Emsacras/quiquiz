@@ -24,6 +24,7 @@ export function parseHash(hash = location.hash) {
   if (parts[0] === "carnet" && parts[1] === "reviser") return { name: "carnet-revise" };
   if (parts[0] === "carnet") return { name: "carnet" };
   if (parts[0] === "classement") return { name: "classement" };
+  if (parts[0] === "defi") return { name: "defi" };
   if (parts[0] === "grand-melange") return { name: "grand-melange" };
   if (parts[0] === "categorie" && parts[1]) {
     return { name: "categorie", categoryId: decodeName(parts[1]) };
@@ -65,6 +66,7 @@ export function routeToHash(route) {
   if (route.name === "carnet") return "#/carnet";
   if (route.name === "carnet-revise") return "#/carnet/reviser";
   if (route.name === "classement") return "#/classement";
+  if (route.name === "defi") return "#/defi";
   if (route.name === "grand-melange") return "#/grand-melange";
   if (route.name === "categorie") return `#/categorie/${encodeURIComponent(route.categoryId || "")}`;
   if (route.name === "melange") return `#/melange/${encodeURIComponent(route.mixId || "")}`;

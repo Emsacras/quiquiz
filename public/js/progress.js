@@ -204,6 +204,48 @@ export function utcDateKey(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }
 
+const PARIS_FORMAT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Paris",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const TRANSITION_KEY = "quiquiz:paris-day-since:v1";
+
+/** Jour de Paris, celui du défi du jour et de la série. */
+export function parisDateKey(date = new Date()) {
+  const parts = Object.fromEntries(PARIS_FORMAT.formatToParts(date).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+export function shiftDateKey(key, delta) {
+  return new Date(Date.parse(`${key}T12:00:00Z`) + delta * 86400000).toISOString().slice(0, 10);
+}
+
+/** Mémorise le jour du passage de l’heure UTC à l’heure de Paris. */
+export function rememberParisTransition(day) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(day || ""))) writeJson(TRANSITION_KEY, day);
+}
+
+function inParisTransition(today) {
+  let since = readJson(TRANSITION_KEY, "");
+  if (!since) {
+    since = today;
+    writeJson(TRANSITION_KEY, since);
+  }
+  return today >= since && today <= shiftDateKey(since, 1);
+}
+
+/** Vrai si la série se poursuit depuis `last`. */
+export function streakContinues(last, now = new Date()) {
+  const today = parisDateKey(now);
+  if (!last) return false;
+  if (last === shiftDateKey(today, -1)) return true;
+  if (!inParisTransition(today)) return false;
+  const utcToday = utcDateKey(now);
+  return last === utcToday || last === shiftDateKey(utcToday, -1);
+}
+
 export function listBadges() {
   const owned = new Set(readJson(BADGES_KEY, []));
   return Object.values(badgeDefs).map((def) => ({
@@ -244,10 +286,12 @@ function hydratePerfectLogFromDailyResults(log) {
       const colon = short.indexOf(":");
       if (colon < 0) continue;
       const date = short.slice(0, colon);
-      const categoryId = short.slice(colon + 1);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !categoryId) continue;
+      const suffix = short.slice(colon + 1);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !suffix) continue;
       const data = readJson(key, null);
       if (!data || data.status === "started") continue;
+      const categoryId = suffix === "__global__" ? String(data.categoryId || "") : suffix;
+      if (!categoryId) continue;
       const score = Number(data.score) || 0;
       const total = Number(data.total) || 0;
       if (total <= 0 || score !== total) continue;
@@ -280,7 +324,7 @@ export function categoryLabel(categoryId) {
   return categoryMeta.get(categoryId)?.nom || categoryId;
 }
 
-function recordDailyPerfect(categoryId, date = utcDateKey()) {
+function recordDailyPerfect(categoryId, date = parisDateKey()) {
   const id = String(categoryId || "").trim();
   if (!id) return;
   const log = getDailyPerfectLog();
@@ -330,12 +374,11 @@ export function unlockBadge(id) {
   return { ...def };
 }
 
-export function recordPlayDay() {
-  const today = utcDateKey();
+export function recordPlayDay(now = new Date()) {
+  const today = parisDateKey(now);
   const data = readJson(STREAK_KEY, { last: "", count: 0 });
-  if (data.last === today) return { count: data.count, unlocked: [] };
-  const yesterday = utcDateKey(new Date(Date.now() - 86400000));
-  const count = data.last === yesterday ? Number(data.count || 0) + 1 : 1;
+  if (data.last && data.last >= today) return { count: data.count, unlocked: [] };
+  const count = streakContinues(data.last, now) ? Number(data.count || 0) + 1 : 1;
   writeJson(STREAK_KEY, { last: today, count });
   const unlocked = [];
   if (count >= 3) {
@@ -349,11 +392,10 @@ export function recordPlayDay() {
   return { count, unlocked };
 }
 
-export function getStreak() {
+export function getStreak(now = new Date()) {
   const data = readJson(STREAK_KEY, { last: "", count: 0 });
-  const today = utcDateKey();
-  const yesterday = utcDateKey(new Date(Date.now() - 86400000));
-  if (data.last !== today && data.last !== yesterday) return 0;
+  const today = parisDateKey(now);
+  if (data.last !== today && !streakContinues(data.last, now)) return 0;
   return Number(data.count || 0);
 }
 
@@ -380,16 +422,16 @@ export function seededShuffle(items, seedStr) {
   return copy;
 }
 
-/** Clé locale du défi global du jour (une tentative / UTC day pour tout le monde). */
-export function globalDailyStorageKey(date = utcDateKey()) {
+/** Clé locale du défi global du jour (une tentative / jour de Paris pour tout le monde). */
+export function globalDailyStorageKey(date = parisDateKey()) {
   return `${date}:__global__`;
 }
 
-export function dailySeed(categoryId, date = utcDateKey()) {
+export function dailySeed(categoryId, date = parisDateKey()) {
   return `${date}:${categoryId}`;
 }
 
-export function getDailyResult(categoryId, date = utcDateKey()) {
+export function getDailyResult(categoryId, date = parisDateKey()) {
   // Nouveau défi global
   const global = readJson(`${DAILY_PREFIX}${globalDailyStorageKey(date)}`, null);
   if (global) return global;
@@ -398,12 +440,12 @@ export function getDailyResult(categoryId, date = utcDateKey()) {
   return null;
 }
 
-export function getGlobalDailyResult(date = utcDateKey()) {
+export function getGlobalDailyResult(date = parisDateKey()) {
   return readJson(`${DAILY_PREFIX}${globalDailyStorageKey(date)}`, null);
 }
 
 /** Réserve la tentative du jour (une seule, même en cas d’abandon). */
-export function claimDailyAttempt(categoryId, total, date = utcDateKey()) {
+export function claimDailyAttempt(categoryId, total, date = parisDateKey()) {
   if (getGlobalDailyResult(date) || (categoryId && getDailyResult(categoryId, date))) return false;
   const n = Math.max(0, Number(total) || 0);
   writeJson(`${DAILY_PREFIX}${globalDailyStorageKey(date)}`, {
@@ -421,7 +463,7 @@ export function claimDailyAttempt(categoryId, total, date = utcDateKey()) {
  * Clôture le défi du jour. Un sans-faute ajoute une pastille au calendrier.
  * @returns {object[]} badges débloqués (vide — le calendrier remplace les succès défi)
  */
-export function saveDailyResult(categoryId, score, total, date = utcDateKey(), totalMs = 0) {
+export function saveDailyResult(categoryId, score, total, date = parisDateKey(), totalMs = 0) {
   const payload = {
     score: Math.max(0, Number(score) || 0),
     total: Math.max(0, Number(total) || 0),
@@ -438,7 +480,7 @@ export function saveDailyResult(categoryId, score, total, date = utcDateKey(), t
 }
 
 /** Si une partie a été interrompue (rechargement), clôture la tentative. */
-export function finalizeStaleDailyAttempt(categoryId, date = utcDateKey()) {
+export function finalizeStaleDailyAttempt(categoryId, date = parisDateKey()) {
   const current = getGlobalDailyResult(date) || (categoryId ? getDailyResult(categoryId, date) : null);
   if (!current || current.status !== "started") return current;
   writeJson(`${DAILY_PREFIX}${globalDailyStorageKey(date)}`, {
@@ -450,6 +492,18 @@ export function finalizeStaleDailyAttempt(categoryId, date = utcDateKey()) {
     status: "done",
   });
   return getGlobalDailyResult(date);
+}
+
+/** Recopie une seule fois le résultat vérifié du défi dans la progression locale. */
+export function recordServerDaily(result) {
+  const key = `${DAILY_PREFIX}${globalDailyStorageKey(result.date)}`;
+  const current = readJson(key, null);
+  if (current?.attemptId === result.id) return null;
+  const categoryId = result.quizId || result.categoryId;
+  const unlocked = onQuizFinished({ mode: "qcm", score: result.score, total: result.total, isDaily: true, categoryId });
+  saveDailyResult(categoryId, result.score, result.total, result.date, result.totalMs);
+  writeJson(key, { ...readJson(key, {}), attemptId: result.id });
+  return unlocked;
 }
 
 function modeBadgeId(mode) {
