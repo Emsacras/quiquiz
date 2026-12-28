@@ -107,6 +107,30 @@ function isHttps(value) {
     return typeof value === "string" && value.startsWith("https://");
 }
 
+/** Même choix d’URL que le client (photo-search) : évite les originaux trop lourds. */
+function commonsRasterUrl(info) {
+    if (!info) return "";
+    const tooHeavy = typeof info.size === "number" && info.size > 1_800_000;
+    const original = String(info.url || "");
+    const thumb = String(info.thumburl || "");
+    let chosen =
+        original && !tooHeavy && isHttps(original)
+            ? original
+            : isHttps(thumb)
+              ? thumb
+              : isHttps(original)
+                ? original
+                : "";
+    if (!chosen) return "";
+    try {
+        const parsed = new URL(chosen);
+        if (parsed.hostname === "thumb.wikimedia.org") parsed.hostname = "upload.wikimedia.org";
+        return parsed.toString();
+    } catch {
+        return "";
+    }
+}
+
 function isPhotoTitle(title) {
     if (typeof title !== "string" || !title.startsWith("File:")) return false;
     const file = title.slice(5);
@@ -445,7 +469,7 @@ async function resolveItems(fileTitles, scientificName = "") {
             if (!info || !isPhotoTitle(title)) continue;
             if (info.mime && !/^image\/(jpeg|png)$/i.test(info.mime)) continue;
             if (!search.speciesPageAccepted(search.describePage(page), scientificName)) continue;
-            const chosen = isHttps(info.url) ? info.url : info.thumburl;
+            const chosen = commonsRasterUrl(info);
             if (!isHttps(chosen)) continue;
             const credit = creditFromExtmetadata(info.extmetadata, title);
             items.push({ title, url: chosen, ...credit });
@@ -709,15 +733,7 @@ async function lookupCommonsRasterUrl(title) {
     const info = page.imageinfo?.[0];
     if (!info) return "";
     if (!/^image\/(jpeg|png)$/i.test(String(info.mime || ""))) return "";
-    const size = Number(info.size) || 0;
-    const original = String(info.url || "");
-    const thumb = String(info.thumburl || "");
-    const fileUrl =
-        isHttps(original) && (!size || size <= 8 * 1024 * 1024)
-            ? original
-            : isHttps(thumb)
-              ? thumb
-              : original;
+    const fileUrl = commonsRasterUrl(info);
     if (!isHttps(fileUrl)) return "";
     const returned = normalizeFileTitle(page.title || "").toLowerCase();
     if (!returned || returned !== normalizeFileTitle(title).toLowerCase()) return "";
@@ -819,7 +835,8 @@ async function validatePhoto({ name, title, url, auto = false, kind = "" }) {
     const cleanTitle = normalizeFileTitle(title);
     if (!species || species.length > 130) return { ok: false, error: "name" };
     if (!isModerationTitle(cleanTitle) || cleanTitle.length > 300) return { ok: false, error: "title" };
-    const sourceUrl = auto ? await resolveAutoDownloadUrl(cleanTitle) : preferredDownloadUrl(cleanTitle, url);
+    let sourceUrl = auto ? await resolveAutoDownloadUrl(cleanTitle) : preferredDownloadUrl(cleanTitle, url);
+    if (!auto && !isHttps(sourceUrl)) sourceUrl = await resolveAutoDownloadUrl(cleanTitle);
     if (!isHttps(sourceUrl)) return { ok: false, error: auto ? "commons" : "url" };
     if (auto && blacklistTitleSet().has(cleanTitle)) return { ok: false, error: "blacklisted" };
 
@@ -831,11 +848,23 @@ async function validatePhoto({ name, title, url, auto = false, kind = "" }) {
     removeTitleFromPool(species, cleanTitle);
 
     let local;
+    let usedUrl = sourceUrl;
     try {
-        local = await downloadLocalImage(species, cleanTitle, sourceUrl);
+        local = await downloadLocalImage(species, cleanTitle, usedUrl);
     } catch (error) {
-        console.warn("[quiz-validate]", error && error.message ? error.message : error);
-        return { ok: false, error: "download" };
+        const fallback = !auto ? await resolveAutoDownloadUrl(cleanTitle) : "";
+        if (isHttps(fallback) && fallback !== usedUrl) {
+            try {
+                usedUrl = fallback;
+                local = await downloadLocalImage(species, cleanTitle, usedUrl);
+            } catch (retryError) {
+                console.warn("[quiz-validate]", retryError && retryError.message ? retryError.message : retryError);
+                return { ok: false, error: "download" };
+            }
+        } else {
+            console.warn("[quiz-validate]", error && error.message ? error.message : error);
+            return { ok: false, error: "download" };
+        }
     }
 
     // Un signalement peut arriver pendant le téléchargement.
@@ -849,7 +878,7 @@ async function validatePhoto({ name, title, url, auto = false, kind = "" }) {
     const list = Array.isArray(store[species]) ? store[species] : [];
     list.push({
         title: cleanTitle,
-        sourceUrl,
+        sourceUrl: usedUrl,
         local,
         savedAt: Date.now(),
         auto: Boolean(auto),
@@ -865,7 +894,7 @@ async function validatePhoto({ name, title, url, auto = false, kind = "" }) {
             name: species,
             title: cleanTitle,
             url: mediaPublicUrl(local),
-            sourceUrl,
+            sourceUrl: usedUrl,
             validated: true,
             savedAt: Date.now(),
             ...credit

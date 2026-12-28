@@ -10,6 +10,7 @@ import {
 } from "../js/images.js";
 import { flattenCatalogLeaves, normalizeCatalog } from "../js/catalog-nav.js";
 import { isThemedKind } from "../js/photo-search.js";
+import { moderationErrorMessage } from "../js/moderation-errors.js";
 
 const KIND_BY_QUIZ = {
   "drapeaux-monde": "flag",
@@ -85,6 +86,7 @@ const state = {
   categoryByFile: new Map(),
   nameToCategoryIds: null,
   scrollGroupId: "",
+  flash: null,
 };
 
 async function api(path, options = {}) {
@@ -113,6 +115,34 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text != null) node.textContent = text;
   return node;
+}
+
+function showModerationError(code, status) {
+  const text = moderationErrorMessage(code, status);
+  setFlash("err", text);
+  const panel = document.getElementById("panel");
+  if (panel) {
+    panel.querySelectorAll(".flash").forEach((node) => node.remove());
+    renderFlash(panel);
+  }
+  window.alert(text);
+}
+
+function setFlash(kind, text) {
+  state.flash = kind && text ? { kind, text } : null;
+}
+
+function renderFlash(container) {
+  if (!state.flash || !container) return;
+  const box = el(
+    "p",
+    state.flash.kind === "ok" ? "flash flash--ok" : "flash flash--err",
+    state.flash.text
+  );
+  box.setAttribute("role", "status");
+  if (container.firstChild) container.insertBefore(box, container.firstChild);
+  else container.appendChild(box);
+  state.flash = null;
 }
 
 function openLightbox(url, caption = "") {
@@ -436,9 +466,11 @@ function photoCard(item, speciesName, onChanged) {
         title: item.title,
         url: item.sourceUrl || item.url || "",
       });
-      if (r.res.ok) onChanged();
-      else {
-        window.alert(r.data.error || `Erreur ${r.res.status}`);
+      if (r.res.ok) {
+        setFlash("ok", "Photo retirée de la liste des validées (blacklist).");
+        onChanged();
+      } else {
+        showModerationError(r.data.error, r.res.status);
         blacklistBtn.disabled = false;
       }
     });
@@ -452,11 +484,13 @@ function photoCard(item, speciesName, onChanged) {
         name: speciesName,
         kind: currentKind(),
         title: item.title,
-        url: item.url,
+        url: item.sourceUrl || item.url,
       });
-      if (r.res.ok) onChanged();
-      else {
-        window.alert(r.data.error || `Erreur ${r.res.status}`);
+      if (r.res.ok) {
+        setFlash("ok", `Photo validée : « ${item.title || "sans titre"} » est enregistrée sur le serveur.`);
+        onChanged();
+      } else {
+        showModerationError(r.data.error, r.res.status);
         approve.disabled = false;
       }
     });
@@ -468,11 +502,13 @@ function photoCard(item, speciesName, onChanged) {
         name: speciesName,
         kind: currentKind(),
         title: item.title,
-        url: item.url,
+        url: item.sourceUrl || item.url,
       });
-      if (r.res.ok) onChanged();
-      else {
-        window.alert(r.data.error || `Erreur ${r.res.status}`);
+      if (r.res.ok) {
+        setFlash("ok", "Photo blacklistée.");
+        onChanged();
+      } else {
+        showModerationError(r.data.error, r.res.status);
         reject.disabled = false;
       }
     });
@@ -639,6 +675,7 @@ async function renderSpecies() {
   }
   const name = String(question.nom_scientifique || "").trim();
   panel.replaceChildren();
+  renderFlash(panel);
 
   const head = el("div", "species-head");
   head.appendChild(el("h2", "", question.nom_commun || name));
@@ -769,7 +806,7 @@ async function renderReports() {
               body: JSON.stringify({ title: item.title }),
             });
             void renderReports();
-          } else window.alert(r.data.error || `Erreur ${r.res.status}`);
+          } else showModerationError(r.data.error, r.res.status);
         });
         const dismissBtn = el("button", "btn secondary", "Ignorer");
         dismissBtn.type = "button";
@@ -779,7 +816,7 @@ async function renderReports() {
             body: JSON.stringify({ title: item.title }),
           });
           if (r.res.ok) void renderReports();
-          else window.alert(r.data.error || `Erreur ${r.res.status}`);
+          else showModerationError(r.data.error, r.res.status);
         });
         queue.appendChild(listPhotoRow(item, [blacklistBtn, dismissBtn]));
       }
@@ -828,7 +865,7 @@ async function renderLists() {
             url: item.sourceUrl || "",
           });
           if (r.res.ok) void renderLists();
-          else window.alert(r.data.error || `Erreur ${r.res.status}`);
+          else showModerationError(r.data.error, r.res.status);
         });
         return listPhotoRow(item, [blacklistBtn]);
       })
@@ -844,7 +881,7 @@ async function renderLists() {
           const r = await post("restore-validated", { title: item.title });
           if (r.res.ok) void renderLists();
           else {
-            window.alert(r.data.error || `Erreur ${r.res.status}`);
+            showModerationError(r.data.error, r.res.status);
             restoreBtn.disabled = false;
           }
         });
@@ -853,7 +890,7 @@ async function renderLists() {
         dropBtn.addEventListener("click", async () => {
           const r = await post("unblacklist", { title: item.title });
           if (r.res.ok) void renderLists();
-          else window.alert(r.data.error || `Erreur ${r.res.status}`);
+          else showModerationError(r.data.error, r.res.status);
         });
         return listPhotoRow(item, [restoreBtn, dropBtn]);
       })

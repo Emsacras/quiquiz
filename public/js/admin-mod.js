@@ -1,4 +1,5 @@
 import { invalidateSpeciesImages, kindForPhoto, markTitleRejected, metaForUrl, titleForUrl } from "./images.js";
+import { moderationErrorMessage } from "./moderation-errors.js";
 
 let adminReady = false;
 let isAdminUser = false;
@@ -106,11 +107,13 @@ export function attachPhotoMod(host, options = {}) {
         url: meta.downloadUrl,
       });
       if (!res.ok) {
-        window.alert(data.error || `Erreur ${res.status}`);
+        window.alert(moderationErrorMessage(data.error, res.status));
         setBusy(false);
         return;
       }
       invalidateSpeciesImages(name);
+      badge.className = "admin-mod-badge is-ok";
+      badge.textContent = "Validée";
       attachPhotoMod(host, {
         name,
         kind,
@@ -141,7 +144,7 @@ export function attachPhotoMod(host, options = {}) {
       url: meta.downloadUrl || meta.sourceUrl || url,
     });
     if (!res.ok) {
-      window.alert(data.error || `Erreur ${res.status}`);
+      window.alert(moderationErrorMessage(data.error, res.status));
       setBusy(false);
       return;
     }
