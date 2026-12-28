@@ -1,0 +1,2138 @@
+{
+  "id": "constellations",
+  "categorie": "Constellations",
+  "description": "Reconnaître une constellation sur sa carte. Les 88 cartes retenues n’impriment ni nom, ni lettre, ni coordonnée.",
+  "media": "sky",
+  "groupes": [
+    {
+      "id": "nord",
+      "label": "Calotte nord",
+      "questions": [
+        {
+          "id": "cAnd",
+          "difficulte": "facile",
+          "nom_commun": "Andromède",
+          "nom_scientifique": "Andromède",
+          "groupe": "nord",
+          "options": [
+            "Andromède",
+            "Machine pneumatique",
+            "Oiseau de Paradis",
+            "Verseau"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Andromède : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/b1dbf30cf6b83ab4.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cAur",
+          "difficulte": "moyen",
+          "nom_commun": "Cocher",
+          "nom_scientifique": "Cocher",
+          "groupe": "nord",
+          "options": [
+            "Cocher",
+            "Bouvier",
+            "Burin",
+            "Girafe"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Cocher : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e9ce7028d270fb81.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCam",
+          "difficulte": "difficile",
+          "nom_commun": "Girafe",
+          "nom_scientifique": "Girafe",
+          "groupe": "nord",
+          "options": [
+            "Girafe",
+            "Cancer",
+            "Chiens de chasse",
+            "Grand Chien"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Girafe : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/1a01058ec2599551.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCVn",
+          "difficulte": "facile",
+          "nom_commun": "Chiens de chasse",
+          "nom_scientifique": "Chiens de chasse",
+          "groupe": "nord",
+          "options": [
+            "Chiens de chasse",
+            "Grand Chien",
+            "Petit Chien",
+            "Capricorne"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Chiens de chasse : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/b6ca00398978105f.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCas",
+          "difficulte": "moyen",
+          "nom_commun": "Cassiopée",
+          "nom_scientifique": "Cassiopée",
+          "groupe": "nord",
+          "options": [
+            "Cassiopée",
+            "Centaure",
+            "Céphée",
+            "Baleine"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Cassiopée : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/7f6820bcfa0cffcb.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCep",
+          "difficulte": "difficile",
+          "nom_commun": "Céphée",
+          "nom_scientifique": "Céphée",
+          "groupe": "nord",
+          "options": [
+            "Céphée",
+            "Baleine",
+            "Caméléon",
+            "Compas"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Céphée : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/f0f62d93bfb80d8a.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCrB",
+          "difficulte": "facile",
+          "nom_commun": "Couronne boréale",
+          "nom_scientifique": "Couronne boréale",
+          "groupe": "nord",
+          "options": [
+            "Couronne boréale",
+            "Corbeau",
+            "Coupe",
+            "Croix du Sud"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Couronne boréale : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/1de57d93dee8ec53.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCyg",
+          "difficulte": "moyen",
+          "nom_commun": "Cygne",
+          "nom_scientifique": "Cygne",
+          "groupe": "nord",
+          "options": [
+            "Cygne",
+            "Dauphin",
+            "Dorade",
+            "Dragon"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Cygne : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/7166ca3480a56233.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cDra",
+          "difficulte": "difficile",
+          "nom_commun": "Dragon",
+          "nom_scientifique": "Dragon",
+          "groupe": "nord",
+          "options": [
+            "Dragon",
+            "Petit Cheval",
+            "Éridan",
+            "Fourneau"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Dragon : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/19239f1b5bf1dee0.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cHer",
+          "difficulte": "facile",
+          "nom_commun": "Hercule",
+          "nom_scientifique": "Hercule",
+          "groupe": "nord",
+          "options": [
+            "Hercule",
+            "Horloge",
+            "Hydre femelle",
+            "Hydre mâle"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Hercule : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/4376b1e77b18844b.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLac",
+          "difficulte": "moyen",
+          "nom_commun": "Lézard",
+          "nom_scientifique": "Lézard",
+          "groupe": "nord",
+          "options": [
+            "Lézard",
+            "Lion",
+            "Petit Lion",
+            "Lièvre"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Lézard : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/3ac94c6951ba65da.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLMi",
+          "difficulte": "difficile",
+          "nom_commun": "Petit Lion",
+          "nom_scientifique": "Petit Lion",
+          "groupe": "nord",
+          "options": [
+            "Petit Lion",
+            "Lièvre",
+            "Balance",
+            "Loup"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Petit Lion : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/bbe7ba5f3809b2f7.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLyn",
+          "difficulte": "facile",
+          "nom_commun": "Lynx",
+          "nom_scientifique": "Lynx",
+          "groupe": "nord",
+          "options": [
+            "Lynx",
+            "Lyre",
+            "Table",
+            "Microscope"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Lynx : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/6acf0cca41fff24f.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLyr",
+          "difficulte": "moyen",
+          "nom_commun": "Lyre",
+          "nom_scientifique": "Lyre",
+          "groupe": "nord",
+          "options": [
+            "Lyre",
+            "Table",
+            "Microscope",
+            "Licorne"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Lyre : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/bb5e911d9ae5ef20.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPer",
+          "difficulte": "difficile",
+          "nom_commun": "Persée",
+          "nom_scientifique": "Persée",
+          "groupe": "nord",
+          "options": [
+            "Persée",
+            "Phénix",
+            "Peintre",
+            "Poissons"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Persée : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/ae825b4cb5b94872.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cTri",
+          "difficulte": "facile",
+          "nom_commun": "Triangle",
+          "nom_scientifique": "Triangle",
+          "groupe": "nord",
+          "options": [
+            "Triangle",
+            "Triangle austral",
+            "Toucan",
+            "Grande Ourse"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Triangle : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/a9b10944686d30b4.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cUMa",
+          "difficulte": "moyen",
+          "nom_commun": "Grande Ourse",
+          "nom_scientifique": "Grande Ourse",
+          "groupe": "nord",
+          "options": [
+            "Grande Ourse",
+            "Petite Ourse",
+            "Voiles",
+            "Vierge"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Grande Ourse : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/9a00e9772bc4f0d8.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cUMi",
+          "difficulte": "difficile",
+          "nom_commun": "Petite Ourse",
+          "nom_scientifique": "Petite Ourse",
+          "groupe": "nord",
+          "options": [
+            "Petite Ourse",
+            "Voiles",
+            "Vierge",
+            "Poisson volant"
+          ],
+          "indice": "Calotte nord",
+          "description": "Carte de la constellation, sans nom. Calotte nord.",
+          "explication": "Petite Ourse : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/bf6bfa63b101bb08.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "equateur",
+      "label": "Bande équatoriale",
+      "questions": [
+        {
+          "id": "cAqr",
+          "difficulte": "facile",
+          "nom_commun": "Verseau",
+          "nom_scientifique": "Verseau",
+          "groupe": "equateur",
+          "options": [
+            "Verseau",
+            "Aigle",
+            "Autel",
+            "Bélier"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Verseau : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e3fec3bb8b76c213.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cAql",
+          "difficulte": "moyen",
+          "nom_commun": "Aigle",
+          "nom_scientifique": "Aigle",
+          "groupe": "equateur",
+          "options": [
+            "Aigle",
+            "Autel",
+            "Bélier",
+            "Cocher"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Aigle : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/81eb415b21c1f16f.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cAri",
+          "difficulte": "difficile",
+          "nom_commun": "Bélier",
+          "nom_scientifique": "Bélier",
+          "groupe": "equateur",
+          "options": [
+            "Bélier",
+            "Cocher",
+            "Bouvier",
+            "Burin"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Bélier : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/44f75a7e21b303d2.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cBoo",
+          "difficulte": "facile",
+          "nom_commun": "Bouvier",
+          "nom_scientifique": "Bouvier",
+          "groupe": "equateur",
+          "options": [
+            "Bouvier",
+            "Burin",
+            "Girafe",
+            "Cancer"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Bouvier : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/995a99a3b37b2946.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCnc",
+          "difficulte": "moyen",
+          "nom_commun": "Cancer",
+          "nom_scientifique": "Cancer",
+          "groupe": "equateur",
+          "options": [
+            "Cancer",
+            "Chiens de chasse",
+            "Grand Chien",
+            "Petit Chien"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Cancer : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/7b24387d60812286.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCMa",
+          "difficulte": "difficile",
+          "nom_commun": "Grand Chien",
+          "nom_scientifique": "Grand Chien",
+          "groupe": "equateur",
+          "options": [
+            "Grand Chien",
+            "Petit Chien",
+            "Capricorne",
+            "Carène"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Grand Chien : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/b2e6422393ff9127.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCMi",
+          "difficulte": "facile",
+          "nom_commun": "Petit Chien",
+          "nom_scientifique": "Petit Chien",
+          "groupe": "equateur",
+          "options": [
+            "Petit Chien",
+            "Capricorne",
+            "Carène",
+            "Cassiopée"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Petit Chien : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/b5dca9720adcaa22.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCap",
+          "difficulte": "moyen",
+          "nom_commun": "Capricorne",
+          "nom_scientifique": "Capricorne",
+          "groupe": "equateur",
+          "options": [
+            "Capricorne",
+            "Carène",
+            "Cassiopée",
+            "Centaure"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Capricorne : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/2c9f67334ede4a9a.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCet",
+          "difficulte": "difficile",
+          "nom_commun": "Baleine",
+          "nom_scientifique": "Baleine",
+          "groupe": "equateur",
+          "options": [
+            "Baleine",
+            "Caméléon",
+            "Compas",
+            "Colombe"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Baleine : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/706a112e82af08f9.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCom",
+          "difficulte": "facile",
+          "nom_commun": "Chevelure de Bérénice",
+          "nom_scientifique": "Chevelure de Bérénice",
+          "groupe": "equateur",
+          "options": [
+            "Chevelure de Bérénice",
+            "Couronne australe",
+            "Couronne boréale",
+            "Corbeau"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Chevelure de Bérénice : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/27ec602667fdb475.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCrv",
+          "difficulte": "moyen",
+          "nom_commun": "Corbeau",
+          "nom_scientifique": "Corbeau",
+          "groupe": "equateur",
+          "options": [
+            "Corbeau",
+            "Coupe",
+            "Croix du Sud",
+            "Cygne"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Corbeau : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/b9bd970f52501c88.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCrt",
+          "difficulte": "difficile",
+          "nom_commun": "Coupe",
+          "nom_scientifique": "Coupe",
+          "groupe": "equateur",
+          "options": [
+            "Coupe",
+            "Croix du Sud",
+            "Cygne",
+            "Dauphin"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Coupe : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/9a3aa8fa67bf67af.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cDel",
+          "difficulte": "facile",
+          "nom_commun": "Dauphin",
+          "nom_scientifique": "Dauphin",
+          "groupe": "equateur",
+          "options": [
+            "Dauphin",
+            "Dorade",
+            "Dragon",
+            "Petit Cheval"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Dauphin : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/adbb09e6dbe0f323.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cEqu",
+          "difficulte": "moyen",
+          "nom_commun": "Petit Cheval",
+          "nom_scientifique": "Petit Cheval",
+          "groupe": "equateur",
+          "options": [
+            "Petit Cheval",
+            "Éridan",
+            "Fourneau",
+            "Gémeaux"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Petit Cheval : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/db65c7633d507f3b.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cEri",
+          "difficulte": "difficile",
+          "nom_commun": "Éridan",
+          "nom_scientifique": "Éridan",
+          "groupe": "equateur",
+          "options": [
+            "Éridan",
+            "Fourneau",
+            "Gémeaux",
+            "Grue"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Éridan : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/ff05f3ebb3408aa4.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cGem",
+          "difficulte": "facile",
+          "nom_commun": "Gémeaux",
+          "nom_scientifique": "Gémeaux",
+          "groupe": "equateur",
+          "options": [
+            "Gémeaux",
+            "Grue",
+            "Hercule",
+            "Horloge"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Gémeaux : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/467f82ea68618fd6.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cHya",
+          "difficulte": "moyen",
+          "nom_commun": "Hydre femelle",
+          "nom_scientifique": "Hydre femelle",
+          "groupe": "equateur",
+          "options": [
+            "Hydre femelle",
+            "Hydre mâle",
+            "Indien",
+            "Lézard"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Hydre femelle : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/265a664759885b6e.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLeo",
+          "difficulte": "difficile",
+          "nom_commun": "Lion",
+          "nom_scientifique": "Lion",
+          "groupe": "equateur",
+          "options": [
+            "Lion",
+            "Petit Lion",
+            "Lièvre",
+            "Balance"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Lion : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/def08e06dd5fbfc7.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLep",
+          "difficulte": "facile",
+          "nom_commun": "Lièvre",
+          "nom_scientifique": "Lièvre",
+          "groupe": "equateur",
+          "options": [
+            "Lièvre",
+            "Balance",
+            "Loup",
+            "Lynx"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Lièvre : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/aac1739f0587d44b.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLib",
+          "difficulte": "moyen",
+          "nom_commun": "Balance",
+          "nom_scientifique": "Balance",
+          "groupe": "equateur",
+          "options": [
+            "Balance",
+            "Loup",
+            "Lynx",
+            "Lyre"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Balance : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/a85a148ba1785170.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cMon",
+          "difficulte": "difficile",
+          "nom_commun": "Licorne",
+          "nom_scientifique": "Licorne",
+          "groupe": "equateur",
+          "options": [
+            "Licorne",
+            "Mouche",
+            "Règle",
+            "Octant"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Licorne : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e1b2e8c6c29157d8.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cOph",
+          "difficulte": "facile",
+          "nom_commun": "Ophiucus",
+          "nom_scientifique": "Ophiucus",
+          "groupe": "equateur",
+          "options": [
+            "Ophiucus",
+            "Orion",
+            "Paon",
+            "Pégase"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Ophiucus : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/2c49821a19f3483f.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cOri",
+          "difficulte": "moyen",
+          "nom_commun": "Orion",
+          "nom_scientifique": "Orion",
+          "groupe": "equateur",
+          "options": [
+            "Orion",
+            "Paon",
+            "Pégase",
+            "Persée"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Orion : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/baee81d9dff11bda.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPeg",
+          "difficulte": "difficile",
+          "nom_commun": "Pégase",
+          "nom_scientifique": "Pégase",
+          "groupe": "equateur",
+          "options": [
+            "Pégase",
+            "Persée",
+            "Phénix",
+            "Peintre"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Pégase : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/ebc34a59d8ba1095.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPsc",
+          "difficulte": "facile",
+          "nom_commun": "Poissons",
+          "nom_scientifique": "Poissons",
+          "groupe": "equateur",
+          "options": [
+            "Poissons",
+            "Poisson austral",
+            "Poupe",
+            "Boussole"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Poissons : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/7f0cf897ce01f17a.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cSge",
+          "difficulte": "moyen",
+          "nom_commun": "Flèche",
+          "nom_scientifique": "Flèche",
+          "groupe": "equateur",
+          "options": [
+            "Flèche",
+            "Sagittaire",
+            "Scorpion",
+            "Sculpteur"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Flèche : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/4b6efd2ce1102446.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cSgr",
+          "difficulte": "difficile",
+          "nom_commun": "Sagittaire",
+          "nom_scientifique": "Sagittaire",
+          "groupe": "equateur",
+          "options": [
+            "Sagittaire",
+            "Scorpion",
+            "Sculpteur",
+            "Écu"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Sagittaire : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/2e035d7c80803962.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cSco",
+          "difficulte": "facile",
+          "nom_commun": "Scorpion",
+          "nom_scientifique": "Scorpion",
+          "groupe": "equateur",
+          "options": [
+            "Scorpion",
+            "Sculpteur",
+            "Écu",
+            "Serpent"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Scorpion : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/972277dc9ccb5ec7.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cSct",
+          "difficulte": "moyen",
+          "nom_commun": "Écu",
+          "nom_scientifique": "Écu",
+          "groupe": "equateur",
+          "options": [
+            "Écu",
+            "Serpent",
+            "Sextant",
+            "Taureau"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Écu : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e4606b26de4c84f8.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cSer",
+          "difficulte": "difficile",
+          "nom_commun": "Serpent",
+          "nom_scientifique": "Serpent",
+          "groupe": "equateur",
+          "options": [
+            "Serpent",
+            "Sextant",
+            "Taureau",
+            "Télescope"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Serpent : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/a076c72bc0b9b368.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cSex",
+          "difficulte": "facile",
+          "nom_commun": "Sextant",
+          "nom_scientifique": "Sextant",
+          "groupe": "equateur",
+          "options": [
+            "Sextant",
+            "Taureau",
+            "Télescope",
+            "Triangle"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Sextant : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/3f21ec3b2236854a.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cTau",
+          "difficulte": "moyen",
+          "nom_commun": "Taureau",
+          "nom_scientifique": "Taureau",
+          "groupe": "equateur",
+          "options": [
+            "Taureau",
+            "Télescope",
+            "Triangle",
+            "Triangle austral"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Taureau : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/052b6369a6c9d9a8.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cVir",
+          "difficulte": "difficile",
+          "nom_commun": "Vierge",
+          "nom_scientifique": "Vierge",
+          "groupe": "equateur",
+          "options": [
+            "Vierge",
+            "Poisson volant",
+            "Petit Renard",
+            "Andromède"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Vierge : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/f91000627ad2a364.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cVul",
+          "difficulte": "facile",
+          "nom_commun": "Petit Renard",
+          "nom_scientifique": "Petit Renard",
+          "groupe": "equateur",
+          "options": [
+            "Petit Renard",
+            "Andromède",
+            "Machine pneumatique",
+            "Oiseau de Paradis"
+          ],
+          "indice": "Bande équatoriale",
+          "description": "Carte de la constellation, sans nom. Bande équatoriale.",
+          "explication": "Petit Renard : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/83a4517e4ff9ea94.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sud",
+      "label": "Calotte sud",
+      "questions": [
+        {
+          "id": "cAnt",
+          "difficulte": "moyen",
+          "nom_commun": "Machine pneumatique",
+          "nom_scientifique": "Machine pneumatique",
+          "groupe": "sud",
+          "options": [
+            "Machine pneumatique",
+            "Oiseau de Paradis",
+            "Verseau",
+            "Aigle"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Machine pneumatique : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/b457d503f3cce500.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cAps",
+          "difficulte": "difficile",
+          "nom_commun": "Oiseau de Paradis",
+          "nom_scientifique": "Oiseau de Paradis",
+          "groupe": "sud",
+          "options": [
+            "Oiseau de Paradis",
+            "Verseau",
+            "Aigle",
+            "Autel"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Oiseau de Paradis : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/29b87b27809c75f9.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cAra",
+          "difficulte": "facile",
+          "nom_commun": "Autel",
+          "nom_scientifique": "Autel",
+          "groupe": "sud",
+          "options": [
+            "Autel",
+            "Bélier",
+            "Cocher",
+            "Bouvier"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Autel : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/1d45a7e7a367af1f.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCae",
+          "difficulte": "moyen",
+          "nom_commun": "Burin",
+          "nom_scientifique": "Burin",
+          "groupe": "sud",
+          "options": [
+            "Burin",
+            "Girafe",
+            "Cancer",
+            "Chiens de chasse"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Burin : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/c4a09fceade82cd1.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCar",
+          "difficulte": "difficile",
+          "nom_commun": "Carène",
+          "nom_scientifique": "Carène",
+          "groupe": "sud",
+          "options": [
+            "Carène",
+            "Cassiopée",
+            "Centaure",
+            "Céphée"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Carène : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/2b7210b68df16599.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCen",
+          "difficulte": "facile",
+          "nom_commun": "Centaure",
+          "nom_scientifique": "Centaure",
+          "groupe": "sud",
+          "options": [
+            "Centaure",
+            "Céphée",
+            "Baleine",
+            "Caméléon"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Centaure : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/87edc5aa37397cc9.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCha",
+          "difficulte": "moyen",
+          "nom_commun": "Caméléon",
+          "nom_scientifique": "Caméléon",
+          "groupe": "sud",
+          "options": [
+            "Caméléon",
+            "Compas",
+            "Colombe",
+            "Chevelure de Bérénice"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Caméléon : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/0faab1edaaeb24c9.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCir",
+          "difficulte": "difficile",
+          "nom_commun": "Compas",
+          "nom_scientifique": "Compas",
+          "groupe": "sud",
+          "options": [
+            "Compas",
+            "Colombe",
+            "Chevelure de Bérénice",
+            "Couronne australe"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Compas : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e51d7a5b101ba34f.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCol",
+          "difficulte": "facile",
+          "nom_commun": "Colombe",
+          "nom_scientifique": "Colombe",
+          "groupe": "sud",
+          "options": [
+            "Colombe",
+            "Chevelure de Bérénice",
+            "Couronne australe",
+            "Couronne boréale"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Colombe : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/4531cca3968bed9c.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCrA",
+          "difficulte": "moyen",
+          "nom_commun": "Couronne australe",
+          "nom_scientifique": "Couronne australe",
+          "groupe": "sud",
+          "options": [
+            "Couronne australe",
+            "Couronne boréale",
+            "Corbeau",
+            "Coupe"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Couronne australe : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/3eb1fe5ee48d9239.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cCru",
+          "difficulte": "difficile",
+          "nom_commun": "Croix du Sud",
+          "nom_scientifique": "Croix du Sud",
+          "groupe": "sud",
+          "options": [
+            "Croix du Sud",
+            "Cygne",
+            "Dauphin",
+            "Dorade"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Croix du Sud : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/764b86530a0fc65a.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cDor",
+          "difficulte": "facile",
+          "nom_commun": "Dorade",
+          "nom_scientifique": "Dorade",
+          "groupe": "sud",
+          "options": [
+            "Dorade",
+            "Dragon",
+            "Petit Cheval",
+            "Éridan"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Dorade : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e346988e730d391a.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cFor",
+          "difficulte": "moyen",
+          "nom_commun": "Fourneau",
+          "nom_scientifique": "Fourneau",
+          "groupe": "sud",
+          "options": [
+            "Fourneau",
+            "Gémeaux",
+            "Grue",
+            "Hercule"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Fourneau : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/02fea54f5ca35572.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cGru",
+          "difficulte": "difficile",
+          "nom_commun": "Grue",
+          "nom_scientifique": "Grue",
+          "groupe": "sud",
+          "options": [
+            "Grue",
+            "Hercule",
+            "Horloge",
+            "Hydre femelle"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Grue : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/9e7233d2e10b6a35.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cHor",
+          "difficulte": "facile",
+          "nom_commun": "Horloge",
+          "nom_scientifique": "Horloge",
+          "groupe": "sud",
+          "options": [
+            "Horloge",
+            "Hydre femelle",
+            "Hydre mâle",
+            "Indien"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Horloge : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/a08f8c559bb40b32.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cHyi",
+          "difficulte": "moyen",
+          "nom_commun": "Hydre mâle",
+          "nom_scientifique": "Hydre mâle",
+          "groupe": "sud",
+          "options": [
+            "Hydre mâle",
+            "Indien",
+            "Lézard",
+            "Lion"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Hydre mâle : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/bcd50a7e09d8bdea.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cInd",
+          "difficulte": "difficile",
+          "nom_commun": "Indien",
+          "nom_scientifique": "Indien",
+          "groupe": "sud",
+          "options": [
+            "Indien",
+            "Lézard",
+            "Lion",
+            "Petit Lion"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Indien : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/6a37ca8b2efc524e.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cLup",
+          "difficulte": "facile",
+          "nom_commun": "Loup",
+          "nom_scientifique": "Loup",
+          "groupe": "sud",
+          "options": [
+            "Loup",
+            "Lynx",
+            "Lyre",
+            "Table"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Loup : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/7c2b9cc98fca7749.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cMen",
+          "difficulte": "moyen",
+          "nom_commun": "Table",
+          "nom_scientifique": "Table",
+          "groupe": "sud",
+          "options": [
+            "Table",
+            "Microscope",
+            "Licorne",
+            "Mouche"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Table : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/17b998abd8eb8012.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cMic",
+          "difficulte": "difficile",
+          "nom_commun": "Microscope",
+          "nom_scientifique": "Microscope",
+          "groupe": "sud",
+          "options": [
+            "Microscope",
+            "Licorne",
+            "Mouche",
+            "Règle"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Microscope : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/5b59f83921f71eea.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cMus",
+          "difficulte": "facile",
+          "nom_commun": "Mouche",
+          "nom_scientifique": "Mouche",
+          "groupe": "sud",
+          "options": [
+            "Mouche",
+            "Règle",
+            "Octant",
+            "Ophiucus"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Mouche : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e727822db13d1714.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cNor",
+          "difficulte": "moyen",
+          "nom_commun": "Règle",
+          "nom_scientifique": "Règle",
+          "groupe": "sud",
+          "options": [
+            "Règle",
+            "Octant",
+            "Ophiucus",
+            "Orion"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Règle : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/47ec4f402cb14d00.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cOct",
+          "difficulte": "difficile",
+          "nom_commun": "Octant",
+          "nom_scientifique": "Octant",
+          "groupe": "sud",
+          "options": [
+            "Octant",
+            "Ophiucus",
+            "Orion",
+            "Paon"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Octant : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/2ec014b984841a70.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPav",
+          "difficulte": "facile",
+          "nom_commun": "Paon",
+          "nom_scientifique": "Paon",
+          "groupe": "sud",
+          "options": [
+            "Paon",
+            "Pégase",
+            "Persée",
+            "Phénix"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Paon : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/52358a5c0b19f80f.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPhe",
+          "difficulte": "moyen",
+          "nom_commun": "Phénix",
+          "nom_scientifique": "Phénix",
+          "groupe": "sud",
+          "options": [
+            "Phénix",
+            "Peintre",
+            "Poissons",
+            "Poisson austral"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Phénix : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/8c284ec7f00d6013.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPic",
+          "difficulte": "difficile",
+          "nom_commun": "Peintre",
+          "nom_scientifique": "Peintre",
+          "groupe": "sud",
+          "options": [
+            "Peintre",
+            "Poissons",
+            "Poisson austral",
+            "Poupe"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Peintre : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/0b23d9e05ec6593b.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPsA",
+          "difficulte": "facile",
+          "nom_commun": "Poisson austral",
+          "nom_scientifique": "Poisson austral",
+          "groupe": "sud",
+          "options": [
+            "Poisson austral",
+            "Poupe",
+            "Boussole",
+            "Réticule"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Poisson austral : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/4db8aeaa4cfbd571.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPup",
+          "difficulte": "moyen",
+          "nom_commun": "Poupe",
+          "nom_scientifique": "Poupe",
+          "groupe": "sud",
+          "options": [
+            "Poupe",
+            "Boussole",
+            "Réticule",
+            "Flèche"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Poupe : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/06471ec777511e13.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cPyx",
+          "difficulte": "difficile",
+          "nom_commun": "Boussole",
+          "nom_scientifique": "Boussole",
+          "groupe": "sud",
+          "options": [
+            "Boussole",
+            "Réticule",
+            "Flèche",
+            "Sagittaire"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Boussole : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/e1f2ed7e9c8c123a.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cRet",
+          "difficulte": "facile",
+          "nom_commun": "Réticule",
+          "nom_scientifique": "Réticule",
+          "groupe": "sud",
+          "options": [
+            "Réticule",
+            "Flèche",
+            "Sagittaire",
+            "Scorpion"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Réticule : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/327edbbb733aae72.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cScl",
+          "difficulte": "moyen",
+          "nom_commun": "Sculpteur",
+          "nom_scientifique": "Sculpteur",
+          "groupe": "sud",
+          "options": [
+            "Sculpteur",
+            "Écu",
+            "Serpent",
+            "Sextant"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Sculpteur : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/3e65e76742e17d4b.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cTel",
+          "difficulte": "difficile",
+          "nom_commun": "Télescope",
+          "nom_scientifique": "Télescope",
+          "groupe": "sud",
+          "options": [
+            "Télescope",
+            "Triangle",
+            "Triangle austral",
+            "Toucan"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Télescope : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/f5f3dd37c1d78084.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cTrA",
+          "difficulte": "facile",
+          "nom_commun": "Triangle austral",
+          "nom_scientifique": "Triangle austral",
+          "groupe": "sud",
+          "options": [
+            "Triangle austral",
+            "Toucan",
+            "Grande Ourse",
+            "Petite Ourse"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Triangle austral : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/16ccb94f462ec1c9.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cTuc",
+          "difficulte": "moyen",
+          "nom_commun": "Toucan",
+          "nom_scientifique": "Toucan",
+          "groupe": "sud",
+          "options": [
+            "Toucan",
+            "Grande Ourse",
+            "Petite Ourse",
+            "Voiles"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Toucan : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/d2ae4ac64b673c22.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cVel",
+          "difficulte": "difficile",
+          "nom_commun": "Voiles",
+          "nom_scientifique": "Voiles",
+          "groupe": "sud",
+          "options": [
+            "Voiles",
+            "Vierge",
+            "Poisson volant",
+            "Petit Renard"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Voiles : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/bab2401a8f2e5047.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        },
+        {
+          "id": "cVol",
+          "difficulte": "facile",
+          "nom_commun": "Poisson volant",
+          "nom_scientifique": "Poisson volant",
+          "groupe": "sud",
+          "options": [
+            "Poisson volant",
+            "Petit Renard",
+            "Andromède",
+            "Machine pneumatique"
+          ],
+          "indice": "Calotte sud",
+          "description": "Carte de la constellation, sans nom. Calotte sud.",
+          "explication": "Poisson volant : constellation de la liste des 88 de l’Union astronomique internationale. Nom français : Larousse.",
+          "image": "/assets/lot2/ciel/0b3596c8ff8cde08.svg",
+          "credit": {
+            "artist": "Chermundy",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Celestial_maps_by_Chermundy",
+            "label": "Carte : Chermundy · CC BY-SA 4.0"
+          }
+        }
+      ]
+    }
+  ]
+}

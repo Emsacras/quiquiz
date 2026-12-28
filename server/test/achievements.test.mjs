@@ -19,6 +19,7 @@ const catalog = normalizeCatalog(JSON.parse(fs.readFileSync(path.join(root, "pub
 const entries = collectAllLeaves(catalog.domains).filter((leaf) => leaf.fichier).map((leaf) => ({
   id: leaf.fichier.replace(/^data\//, "").replace(/\.json$/, ""),
   nom: leaf.nom,
+  domainId: catalog.domains.find((domain) => (domain.children || []).some((child) => child.id === leaf.id))?.id || "",
 }));
 
 function withStorage(run) {
@@ -41,7 +42,7 @@ function withStorage(run) {
 }
 
 test("loading a quiz keeps the achievement name from the catalog", () => {
-  configureAchievementCategories(entries);
+  configureAchievementCategories(entries, catalog.domains);
   ensureCategoryAchievement("pays-monde", "Contours des pays");
   const badge = listBadges().find((item) => item.id === "cat_play:pays-monde");
   assert.equal(badge.label, "Pays du monde · première partie");
@@ -53,7 +54,7 @@ test("loading a quiz keeps the achievement name from the catalog", () => {
 
 test("an unlocked Tour du catalogue stays unlocked when the catalogue grows", () => {
   withStorage(() => {
-    configureAchievementCategories(entries);
+    configureAchievementCategories(entries, catalog.domains);
     for (const entry of entries) {
       onQuizFinished({ mode: "qcm", score: 1, total: 10, categoryId: entry.id });
     }
@@ -79,7 +80,7 @@ test("Tour du catalogue asks for every quiz currently in the catalogue", () => {
 });
 
 test("every achievement has its own illustrated logo", () => {
-  configureAchievementCategories(entries);
+  configureAchievementCategories(entries, catalog.domains);
   const mixes = new Set([...GRAND_MIX_IDS, ...Object.keys(LEGACY_MIXES), ...catalog.domains.map((d) => d.id)]);
   for (const id of mixes) ensureCategoryAchievement(id, id);
   const badges = listBadges();

@@ -38,7 +38,7 @@ test("a diploma needs every Or test of the category", () => {
   assert.equal(diploma.earned, true);
   assert.equal(diploma.day, "2026-12-28");
   assert.equal(diploma.pseudo, "Lolo");
-  assert.equal(categories().reduce((sum, category) => sum + category.quizIds.length, 0), 20);
+  assert.equal(categories().reduce((sum, category) => sum + category.quizIds.length, 0), 24);
 });
 
 test("a diploma already earned stays earned when a category grows", () => {

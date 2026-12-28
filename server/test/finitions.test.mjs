@@ -24,7 +24,7 @@ function countEntries(file) {
 
 test("catalog entry counts match the quiz files", () => {
   const leaves = playableLeaves(collectAllLeaves(json("data/catalog.json").domains));
-  assert.equal(leaves.length, 20);
+  assert.equal(leaves.length, 24);
   for (const leaf of leaves) {
     assert.equal(leaf.entrees, countEntries(leaf.fichier), leaf.fichier);
     assert.ok(fs.existsSync(pub(`assets/catalog/${leaf.id}.png`)), leaf.id);
@@ -51,7 +51,7 @@ test("welcome screen presents the three tabs and keeps its storage key", () => {
 test("service worker cache is newer than v50 and every precached file exists", () => {
   const sw = read("sw.js");
   const version = Number(sw.match(/quiquiz-shell-v(\d+)/)?.[1]);
-  assert.ok(version > 50);
+  assert.ok(version > 58);
   const list = sw.match(/const PRECACHE = \[([\s\S]*?)\];/)[1];
   const files = [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
   for (const file of files) {

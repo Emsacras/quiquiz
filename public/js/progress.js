@@ -97,6 +97,9 @@ const GLOBAL_BADGES = [
 
 /** @type {Map<string, { id: string, nom: string }>} */
 const categoryMeta = new Map();
+const domainMeta = new Map();
+const quizDomain = new Map();
+const DOMAIN_ACHIEVEMENTS = new Set(["france", "vie-quotidienne", "ecritures", "arts"]);
 /** Quiz présents dans le catalogue, hors mélanges. */
 const catalogQuizIds = new Set();
 /** @type {Record<string, object>} */
@@ -129,18 +132,48 @@ function rebuildBadgeDefs() {
   for (const meta of categoryMeta.values()) {
     list.push(...categoryBadgeDefs(meta.id, meta.nom));
   }
+  for (const meta of domainMeta.values()) {
+    list.push(
+      {
+        id: `domain_play:${meta.id}`,
+        group: "category",
+        categoryId: meta.id,
+        label: `${meta.nom} · première partie`,
+        description: `Termine une partie dans la catégorie « ${meta.nom} ».`,
+        tint: "accent",
+      },
+      {
+        id: `domain_perfect:${meta.id}`,
+        group: "category",
+        categoryId: meta.id,
+        label: `${meta.nom} · sans faute`,
+        description: `Termine un quiz parfait dans la catégorie « ${meta.nom} ».`,
+        tint: "ok",
+      },
+    );
+  }
   badgeDefs = Object.fromEntries(list.map((b) => [b.id, b]));
 }
 
 /** Enregistre les quiz du catalogue pour les succès par catégorie. */
-export function configureAchievementCategories(entries) {
+export function configureAchievementCategories(entries, domains = []) {
   categoryMeta.clear();
   catalogQuizIds.clear();
+  domainMeta.clear();
+  quizDomain.clear();
   for (const entry of entries || []) {
     const id = String(entry?.id || "").trim();
     if (!id) continue;
     categoryMeta.set(id, { id, nom: String(entry.nom || entry.categorie || id) });
     catalogQuizIds.add(id);
+    const domainId = String(entry?.domainId || "").trim();
+    if (domainId) quizDomain.set(id, domainId);
+  }
+  for (const domain of domains || []) {
+    const id = String(domain?.id || "").trim();
+    if (!DOMAIN_ACHIEVEMENTS.has(id)) continue;
+    if (!(domain.children || []).some((leaf) => leaf?.fichier && !leaf.aVenir)) continue;
+    domainMeta.set(id, { id, nom: String(domain.nom || id) });
   }
   rebuildBadgeDefs();
 }
@@ -522,6 +555,11 @@ export function onQuizFinished({ mode, score, total, isDaily, categoryId }) {
   if (catId) {
     const catPlay = unlockBadge(`cat_play:${catId}`);
     if (catPlay) unlocked.push(catPlay);
+    const domainId = quizDomain.get(catId);
+    if (domainId && domainMeta.has(domainId)) {
+      const domainPlay = unlockBadge(`domain_play:${domainId}`);
+      if (domainPlay) unlocked.push(domainPlay);
+    }
 
     const stats = readStats();
     if (!stats.playedCategories.includes(catId)) {
@@ -545,6 +583,11 @@ export function onQuizFinished({ mode, score, total, isDaily, categoryId }) {
     if (catId) {
       const catPerfect = unlockBadge(`cat_perfect:${catId}`);
       if (catPerfect) unlocked.push(catPerfect);
+      const domainId = quizDomain.get(catId);
+      if (domainId && domainMeta.has(domainId)) {
+        const domainPerfect = unlockBadge(`domain_perfect:${domainId}`);
+        if (domainPerfect) unlocked.push(domainPerfect);
+      }
     }
     const stats = readStats();
     stats.perfectCount = Number(stats.perfectCount || 0) + 1;

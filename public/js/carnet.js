@@ -12,7 +12,10 @@ const SHORT_NAMES = {
   animaux: "Animaux",
   "plantes-champignons": "Plantes",
   geographie: "Géographie",
-  "sciences-terre": "Terre",
+  "sciences-terre": "Sciences",
+  france: "France",
+  "vie-quotidienne": "Quotidien",
+  ecritures: "Écritures",
 };
 
 function gameId(leaf) {

@@ -1,0 +1,2742 @@
+{
+  "id": "departements",
+  "categorie": "Départements",
+  "description": "Reconnaître un département à partir de son contour. Les cartes ne portent ni nom ni numéro.",
+  "media": "carte",
+  "groupes": [
+    {
+      "id": "84",
+      "label": "Auvergne-Rhône-Alpes",
+      "questions": [
+        {
+          "id": "d01",
+          "difficulte": "facile",
+          "nom_commun": "Ain",
+          "nom_scientifique": "Ain",
+          "groupe": "84",
+          "code": "01",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Ain",
+            "Aisne",
+            "Allier",
+            "Alpes-de-Haute-Provence"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Ain porte le numéro 01 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/aff0aa02e43603de.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d03",
+          "difficulte": "moyen",
+          "nom_commun": "Allier",
+          "nom_scientifique": "Allier",
+          "groupe": "84",
+          "code": "03",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Allier",
+            "Alpes-de-Haute-Provence",
+            "Hautes-Alpes",
+            "Alpes-Maritimes"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Allier porte le numéro 03 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/f8978a735f1248ee.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d07",
+          "difficulte": "difficile",
+          "nom_commun": "Ardèche",
+          "nom_scientifique": "Ardèche",
+          "groupe": "84",
+          "code": "07",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Ardèche",
+            "Ardennes",
+            "Ariège",
+            "Aube"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Ardèche porte le numéro 07 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/be5ea55e9291d35c.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d15",
+          "difficulte": "facile",
+          "nom_commun": "Cantal",
+          "nom_scientifique": "Cantal",
+          "groupe": "84",
+          "code": "15",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Cantal",
+            "Charente",
+            "Charente-Maritime",
+            "Cher"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Cantal porte le numéro 15 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/7fdd1d012f6101a3.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d26",
+          "difficulte": "moyen",
+          "nom_commun": "Drôme",
+          "nom_scientifique": "Drôme",
+          "groupe": "84",
+          "code": "26",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Drôme",
+            "Eure",
+            "Eure-et-Loir",
+            "Finistère"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Drôme porte le numéro 26 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/7bad1e04fd08eac5.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d38",
+          "difficulte": "difficile",
+          "nom_commun": "Isère",
+          "nom_scientifique": "Isère",
+          "groupe": "84",
+          "code": "38",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Isère",
+            "Jura",
+            "Landes",
+            "Loir-et-Cher"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Isère porte le numéro 38 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/854b72bb181da44d.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d42",
+          "difficulte": "facile",
+          "nom_commun": "Loire",
+          "nom_scientifique": "Loire",
+          "groupe": "84",
+          "code": "42",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Loire",
+            "Haute-Loire",
+            "Loire-Atlantique",
+            "Loiret"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Loire porte le numéro 42 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/54ecd1688a4c548b.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d43",
+          "difficulte": "moyen",
+          "nom_commun": "Haute-Loire",
+          "nom_scientifique": "Haute-Loire",
+          "groupe": "84",
+          "code": "43",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Haute-Loire",
+            "Loire-Atlantique",
+            "Loiret",
+            "Lot"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Haute-Loire porte le numéro 43 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/b2c094ca0f8bdee4.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d63",
+          "difficulte": "difficile",
+          "nom_commun": "Puy-de-Dôme",
+          "nom_scientifique": "Puy-de-Dôme",
+          "groupe": "84",
+          "code": "63",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Puy-de-Dôme",
+            "Pyrénées-Atlantiques",
+            "Hautes-Pyrénées",
+            "Pyrénées-Orientales"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Puy-de-Dôme porte le numéro 63 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/7965b50a2c22acb8.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d69",
+          "difficulte": "facile",
+          "nom_commun": "Rhône",
+          "nom_scientifique": "Rhône",
+          "groupe": "84",
+          "code": "69",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Rhône",
+            "Haute-Saône",
+            "Saône-et-Loire",
+            "Sarthe"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Rhône porte le numéro 69 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/0c2f92a73108797d.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d73",
+          "difficulte": "moyen",
+          "nom_commun": "Savoie",
+          "nom_scientifique": "Savoie",
+          "groupe": "84",
+          "code": "73",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Savoie",
+            "Haute-Savoie",
+            "Paris",
+            "Seine-Maritime"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Savoie porte le numéro 73 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/c54116501c754118.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d74",
+          "difficulte": "difficile",
+          "nom_commun": "Haute-Savoie",
+          "nom_scientifique": "Haute-Savoie",
+          "groupe": "84",
+          "code": "74",
+          "region": "Auvergne-Rhône-Alpes",
+          "options": [
+            "Haute-Savoie",
+            "Paris",
+            "Seine-Maritime",
+            "Seine-et-Marne"
+          ],
+          "indice": "Département de la région Auvergne-Rhône-Alpes.",
+          "description": "Contour du département, sans nom ni numéro. Région : Auvergne-Rhône-Alpes.",
+          "explication": "Haute-Savoie porte le numéro 74 et appartient à la région Auvergne-Rhône-Alpes.",
+          "image": "/assets/lot2/cartes/f220378fc439d1c8.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "label": "Bourgogne-Franche-Comté",
+      "questions": [
+        {
+          "id": "d21",
+          "difficulte": "facile",
+          "nom_commun": "Côte-d'Or",
+          "nom_scientifique": "Côte-d'Or",
+          "groupe": "27",
+          "code": "21",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Côte-d'Or",
+            "Côtes-d'Armor",
+            "Creuse",
+            "Dordogne"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Côte-d'Or porte le numéro 21 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/bfacc69f9f59fa1c.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d25",
+          "difficulte": "moyen",
+          "nom_commun": "Doubs",
+          "nom_scientifique": "Doubs",
+          "groupe": "27",
+          "code": "25",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Doubs",
+            "Drôme",
+            "Eure",
+            "Eure-et-Loir"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Doubs porte le numéro 25 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/bd759cf45f1eef5c.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d39",
+          "difficulte": "difficile",
+          "nom_commun": "Jura",
+          "nom_scientifique": "Jura",
+          "groupe": "27",
+          "code": "39",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Jura",
+            "Landes",
+            "Loir-et-Cher",
+            "Loire"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Jura porte le numéro 39 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/77de66349482c18b.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d58",
+          "difficulte": "facile",
+          "nom_commun": "Nièvre",
+          "nom_scientifique": "Nièvre",
+          "groupe": "27",
+          "code": "58",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Nièvre",
+            "Nord",
+            "Oise",
+            "Orne"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Nièvre porte le numéro 58 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/99e5b26c9888903c.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d70",
+          "difficulte": "moyen",
+          "nom_commun": "Haute-Saône",
+          "nom_scientifique": "Haute-Saône",
+          "groupe": "27",
+          "code": "70",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Haute-Saône",
+            "Saône-et-Loire",
+            "Sarthe",
+            "Savoie"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Haute-Saône porte le numéro 70 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/18a9f70efdf5a868.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d71",
+          "difficulte": "difficile",
+          "nom_commun": "Saône-et-Loire",
+          "nom_scientifique": "Saône-et-Loire",
+          "groupe": "27",
+          "code": "71",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Saône-et-Loire",
+            "Sarthe",
+            "Savoie",
+            "Haute-Savoie"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Saône-et-Loire porte le numéro 71 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/f57e0aec9983eece.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d89",
+          "difficulte": "facile",
+          "nom_commun": "Yonne",
+          "nom_scientifique": "Yonne",
+          "groupe": "27",
+          "code": "89",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Yonne",
+            "Territoire de Belfort",
+            "Essonne",
+            "Hauts-de-Seine"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Yonne porte le numéro 89 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/52dfe8cd84a4d5ee.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d90",
+          "difficulte": "moyen",
+          "nom_commun": "Territoire de Belfort",
+          "nom_scientifique": "Territoire de Belfort",
+          "groupe": "27",
+          "code": "90",
+          "region": "Bourgogne-Franche-Comté",
+          "options": [
+            "Territoire de Belfort",
+            "Essonne",
+            "Hauts-de-Seine",
+            "Seine-Saint-Denis"
+          ],
+          "indice": "Département de la région Bourgogne-Franche-Comté.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bourgogne-Franche-Comté.",
+          "explication": "Territoire de Belfort porte le numéro 90 et appartient à la région Bourgogne-Franche-Comté.",
+          "image": "/assets/lot2/cartes/3539131d9d323ca6.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "53",
+      "label": "Bretagne",
+      "questions": [
+        {
+          "id": "d22",
+          "difficulte": "difficile",
+          "nom_commun": "Côtes-d'Armor",
+          "nom_scientifique": "Côtes-d'Armor",
+          "groupe": "53",
+          "code": "22",
+          "region": "Bretagne",
+          "options": [
+            "Côtes-d'Armor",
+            "Creuse",
+            "Dordogne",
+            "Doubs"
+          ],
+          "indice": "Département de la région Bretagne.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bretagne.",
+          "explication": "Côtes-d'Armor porte le numéro 22 et appartient à la région Bretagne.",
+          "image": "/assets/lot2/cartes/8e1a6adf4b9e651e.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d29",
+          "difficulte": "facile",
+          "nom_commun": "Finistère",
+          "nom_scientifique": "Finistère",
+          "groupe": "53",
+          "code": "29",
+          "region": "Bretagne",
+          "options": [
+            "Finistère",
+            "Corse-du-Sud",
+            "Haute-Corse",
+            "Gard"
+          ],
+          "indice": "Département de la région Bretagne.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bretagne.",
+          "explication": "Finistère porte le numéro 29 et appartient à la région Bretagne.",
+          "image": "/assets/lot2/cartes/f74a25b992cfa3e0.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d35",
+          "difficulte": "moyen",
+          "nom_commun": "Ille-et-Vilaine",
+          "nom_scientifique": "Ille-et-Vilaine",
+          "groupe": "53",
+          "code": "35",
+          "region": "Bretagne",
+          "options": [
+            "Ille-et-Vilaine",
+            "Indre",
+            "Indre-et-Loire",
+            "Isère"
+          ],
+          "indice": "Département de la région Bretagne.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bretagne.",
+          "explication": "Ille-et-Vilaine porte le numéro 35 et appartient à la région Bretagne.",
+          "image": "/assets/lot2/cartes/f0d263c29d6b16cb.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d56",
+          "difficulte": "difficile",
+          "nom_commun": "Morbihan",
+          "nom_scientifique": "Morbihan",
+          "groupe": "53",
+          "code": "56",
+          "region": "Bretagne",
+          "options": [
+            "Morbihan",
+            "Moselle",
+            "Nièvre",
+            "Nord"
+          ],
+          "indice": "Département de la région Bretagne.",
+          "description": "Contour du département, sans nom ni numéro. Région : Bretagne.",
+          "explication": "Morbihan porte le numéro 56 et appartient à la région Bretagne.",
+          "image": "/assets/lot2/cartes/320b59214bdaedcb.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "label": "Centre-Val de Loire",
+      "questions": [
+        {
+          "id": "d18",
+          "difficulte": "facile",
+          "nom_commun": "Cher",
+          "nom_scientifique": "Cher",
+          "groupe": "24",
+          "code": "18",
+          "region": "Centre-Val de Loire",
+          "options": [
+            "Cher",
+            "Corrèze",
+            "Côte-d'Or",
+            "Côtes-d'Armor"
+          ],
+          "indice": "Département de la région Centre-Val de Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Centre-Val de Loire.",
+          "explication": "Cher porte le numéro 18 et appartient à la région Centre-Val de Loire.",
+          "image": "/assets/lot2/cartes/4ccafc88a3667599.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d28",
+          "difficulte": "moyen",
+          "nom_commun": "Eure-et-Loir",
+          "nom_scientifique": "Eure-et-Loir",
+          "groupe": "24",
+          "code": "28",
+          "region": "Centre-Val de Loire",
+          "options": [
+            "Eure-et-Loir",
+            "Finistère",
+            "Corse-du-Sud",
+            "Haute-Corse"
+          ],
+          "indice": "Département de la région Centre-Val de Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Centre-Val de Loire.",
+          "explication": "Eure-et-Loir porte le numéro 28 et appartient à la région Centre-Val de Loire.",
+          "image": "/assets/lot2/cartes/1f48786e942ca1be.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d36",
+          "difficulte": "difficile",
+          "nom_commun": "Indre",
+          "nom_scientifique": "Indre",
+          "groupe": "24",
+          "code": "36",
+          "region": "Centre-Val de Loire",
+          "options": [
+            "Indre",
+            "Indre-et-Loire",
+            "Isère",
+            "Jura"
+          ],
+          "indice": "Département de la région Centre-Val de Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Centre-Val de Loire.",
+          "explication": "Indre porte le numéro 36 et appartient à la région Centre-Val de Loire.",
+          "image": "/assets/lot2/cartes/87af5f145021e56d.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d37",
+          "difficulte": "facile",
+          "nom_commun": "Indre-et-Loire",
+          "nom_scientifique": "Indre-et-Loire",
+          "groupe": "24",
+          "code": "37",
+          "region": "Centre-Val de Loire",
+          "options": [
+            "Indre-et-Loire",
+            "Isère",
+            "Jura",
+            "Landes"
+          ],
+          "indice": "Département de la région Centre-Val de Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Centre-Val de Loire.",
+          "explication": "Indre-et-Loire porte le numéro 37 et appartient à la région Centre-Val de Loire.",
+          "image": "/assets/lot2/cartes/01f078db15c6d4bd.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d41",
+          "difficulte": "moyen",
+          "nom_commun": "Loir-et-Cher",
+          "nom_scientifique": "Loir-et-Cher",
+          "groupe": "24",
+          "code": "41",
+          "region": "Centre-Val de Loire",
+          "options": [
+            "Loir-et-Cher",
+            "Loire",
+            "Haute-Loire",
+            "Loire-Atlantique"
+          ],
+          "indice": "Département de la région Centre-Val de Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Centre-Val de Loire.",
+          "explication": "Loir-et-Cher porte le numéro 41 et appartient à la région Centre-Val de Loire.",
+          "image": "/assets/lot2/cartes/becbcee34c8c0792.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d45",
+          "difficulte": "difficile",
+          "nom_commun": "Loiret",
+          "nom_scientifique": "Loiret",
+          "groupe": "24",
+          "code": "45",
+          "region": "Centre-Val de Loire",
+          "options": [
+            "Loiret",
+            "Lot",
+            "Lot-et-Garonne",
+            "Lozère"
+          ],
+          "indice": "Département de la région Centre-Val de Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Centre-Val de Loire.",
+          "explication": "Loiret porte le numéro 45 et appartient à la région Centre-Val de Loire.",
+          "image": "/assets/lot2/cartes/588e3bb3975b2a89.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "94",
+      "label": "Corse",
+      "questions": [
+        {
+          "id": "d2A",
+          "difficulte": "facile",
+          "nom_commun": "Corse-du-Sud",
+          "nom_scientifique": "Corse-du-Sud",
+          "groupe": "94",
+          "code": "2A",
+          "region": "Corse",
+          "options": [
+            "Corse-du-Sud",
+            "Haute-Corse",
+            "Gard",
+            "Haute-Garonne"
+          ],
+          "indice": "Département de la région Corse.",
+          "description": "Contour du département, sans nom ni numéro. Région : Corse.",
+          "explication": "Corse-du-Sud porte le numéro 2A et appartient à la région Corse.",
+          "image": "/assets/lot2/cartes/3098af5748547706.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d2B",
+          "difficulte": "moyen",
+          "nom_commun": "Haute-Corse",
+          "nom_scientifique": "Haute-Corse",
+          "groupe": "94",
+          "code": "2B",
+          "region": "Corse",
+          "options": [
+            "Haute-Corse",
+            "Gard",
+            "Haute-Garonne",
+            "Gers"
+          ],
+          "indice": "Département de la région Corse.",
+          "description": "Contour du département, sans nom ni numéro. Région : Corse.",
+          "explication": "Haute-Corse porte le numéro 2B et appartient à la région Corse.",
+          "image": "/assets/lot2/cartes/946cee86af6b0333.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "44",
+      "label": "Grand Est",
+      "questions": [
+        {
+          "id": "d08",
+          "difficulte": "difficile",
+          "nom_commun": "Ardennes",
+          "nom_scientifique": "Ardennes",
+          "groupe": "44",
+          "code": "08",
+          "region": "Grand Est",
+          "options": [
+            "Ardennes",
+            "Ariège",
+            "Aube",
+            "Aude"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Ardennes porte le numéro 08 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/2010fce8d0fb8dc6.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d10",
+          "difficulte": "facile",
+          "nom_commun": "Aube",
+          "nom_scientifique": "Aube",
+          "groupe": "44",
+          "code": "10",
+          "region": "Grand Est",
+          "options": [
+            "Aube",
+            "Aude",
+            "Aveyron",
+            "Bouches-du-Rhône"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Aube porte le numéro 10 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/301e07af98f68549.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d51",
+          "difficulte": "moyen",
+          "nom_commun": "Marne",
+          "nom_scientifique": "Marne",
+          "groupe": "44",
+          "code": "51",
+          "region": "Grand Est",
+          "options": [
+            "Marne",
+            "Haute-Marne",
+            "Mayenne",
+            "Meurthe-et-Moselle"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Marne porte le numéro 51 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/af2eac027ea1a482.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d52",
+          "difficulte": "difficile",
+          "nom_commun": "Haute-Marne",
+          "nom_scientifique": "Haute-Marne",
+          "groupe": "44",
+          "code": "52",
+          "region": "Grand Est",
+          "options": [
+            "Haute-Marne",
+            "Mayenne",
+            "Meurthe-et-Moselle",
+            "Meuse"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Haute-Marne porte le numéro 52 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/57d419bca0e88135.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d54",
+          "difficulte": "facile",
+          "nom_commun": "Meurthe-et-Moselle",
+          "nom_scientifique": "Meurthe-et-Moselle",
+          "groupe": "44",
+          "code": "54",
+          "region": "Grand Est",
+          "options": [
+            "Meurthe-et-Moselle",
+            "Meuse",
+            "Morbihan",
+            "Moselle"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Meurthe-et-Moselle porte le numéro 54 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/c76b7bb783bed158.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d55",
+          "difficulte": "moyen",
+          "nom_commun": "Meuse",
+          "nom_scientifique": "Meuse",
+          "groupe": "44",
+          "code": "55",
+          "region": "Grand Est",
+          "options": [
+            "Meuse",
+            "Morbihan",
+            "Moselle",
+            "Nièvre"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Meuse porte le numéro 55 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/928de763c26b9f26.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d57",
+          "difficulte": "difficile",
+          "nom_commun": "Moselle",
+          "nom_scientifique": "Moselle",
+          "groupe": "44",
+          "code": "57",
+          "region": "Grand Est",
+          "options": [
+            "Moselle",
+            "Nièvre",
+            "Nord",
+            "Oise"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Moselle porte le numéro 57 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/4befbf561b73cfd5.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d67",
+          "difficulte": "facile",
+          "nom_commun": "Bas-Rhin",
+          "nom_scientifique": "Bas-Rhin",
+          "groupe": "44",
+          "code": "67",
+          "region": "Grand Est",
+          "options": [
+            "Bas-Rhin",
+            "Haut-Rhin",
+            "Rhône",
+            "Haute-Saône"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Bas-Rhin porte le numéro 67 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/b15e50faeecb4d7f.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d68",
+          "difficulte": "moyen",
+          "nom_commun": "Haut-Rhin",
+          "nom_scientifique": "Haut-Rhin",
+          "groupe": "44",
+          "code": "68",
+          "region": "Grand Est",
+          "options": [
+            "Haut-Rhin",
+            "Rhône",
+            "Haute-Saône",
+            "Saône-et-Loire"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Haut-Rhin porte le numéro 68 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/cdbb2ab362f6390a.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d88",
+          "difficulte": "difficile",
+          "nom_commun": "Vosges",
+          "nom_scientifique": "Vosges",
+          "groupe": "44",
+          "code": "88",
+          "region": "Grand Est",
+          "options": [
+            "Vosges",
+            "Yonne",
+            "Territoire de Belfort",
+            "Essonne"
+          ],
+          "indice": "Département de la région Grand Est.",
+          "description": "Contour du département, sans nom ni numéro. Région : Grand Est.",
+          "explication": "Vosges porte le numéro 88 et appartient à la région Grand Est.",
+          "image": "/assets/lot2/cartes/288fcd68d145d911.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01",
+      "label": "Guadeloupe",
+      "questions": [
+        {
+          "id": "d971",
+          "difficulte": "facile",
+          "nom_commun": "Guadeloupe",
+          "nom_scientifique": "Guadeloupe",
+          "groupe": "01",
+          "code": "971",
+          "region": "Guadeloupe",
+          "options": [
+            "Guadeloupe",
+            "Martinique",
+            "Guyane",
+            "La Réunion"
+          ],
+          "indice": "Département de la région Guadeloupe.",
+          "description": "Contour du département, sans nom ni numéro. Région : Guadeloupe.",
+          "explication": "Guadeloupe porte le numéro 971 et appartient à la région Guadeloupe.",
+          "image": "/assets/lot2/cartes/6648c82b34b68f74.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "label": "Guyane",
+      "questions": [
+        {
+          "id": "d973",
+          "difficulte": "moyen",
+          "nom_commun": "Guyane",
+          "nom_scientifique": "Guyane",
+          "groupe": "03",
+          "code": "973",
+          "region": "Guyane",
+          "options": [
+            "Guyane",
+            "La Réunion",
+            "Mayotte",
+            "Ain"
+          ],
+          "indice": "Département de la région Guyane.",
+          "description": "Contour du département, sans nom ni numéro. Région : Guyane.",
+          "explication": "Guyane porte le numéro 973 et appartient à la région Guyane.",
+          "image": "/assets/lot2/cartes/a230829953ffe165.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "label": "Hauts-de-France",
+      "questions": [
+        {
+          "id": "d02",
+          "difficulte": "difficile",
+          "nom_commun": "Aisne",
+          "nom_scientifique": "Aisne",
+          "groupe": "32",
+          "code": "02",
+          "region": "Hauts-de-France",
+          "options": [
+            "Aisne",
+            "Allier",
+            "Alpes-de-Haute-Provence",
+            "Hautes-Alpes"
+          ],
+          "indice": "Département de la région Hauts-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Hauts-de-France.",
+          "explication": "Aisne porte le numéro 02 et appartient à la région Hauts-de-France.",
+          "image": "/assets/lot2/cartes/872d20a8329e6f58.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d59",
+          "difficulte": "facile",
+          "nom_commun": "Nord",
+          "nom_scientifique": "Nord",
+          "groupe": "32",
+          "code": "59",
+          "region": "Hauts-de-France",
+          "options": [
+            "Nord",
+            "Oise",
+            "Orne",
+            "Pas-de-Calais"
+          ],
+          "indice": "Département de la région Hauts-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Hauts-de-France.",
+          "explication": "Nord porte le numéro 59 et appartient à la région Hauts-de-France.",
+          "image": "/assets/lot2/cartes/d1f20f6203805c17.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d60",
+          "difficulte": "moyen",
+          "nom_commun": "Oise",
+          "nom_scientifique": "Oise",
+          "groupe": "32",
+          "code": "60",
+          "region": "Hauts-de-France",
+          "options": [
+            "Oise",
+            "Orne",
+            "Pas-de-Calais",
+            "Puy-de-Dôme"
+          ],
+          "indice": "Département de la région Hauts-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Hauts-de-France.",
+          "explication": "Oise porte le numéro 60 et appartient à la région Hauts-de-France.",
+          "image": "/assets/lot2/cartes/bc73aa88a6ae5d17.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d62",
+          "difficulte": "difficile",
+          "nom_commun": "Pas-de-Calais",
+          "nom_scientifique": "Pas-de-Calais",
+          "groupe": "32",
+          "code": "62",
+          "region": "Hauts-de-France",
+          "options": [
+            "Pas-de-Calais",
+            "Puy-de-Dôme",
+            "Pyrénées-Atlantiques",
+            "Hautes-Pyrénées"
+          ],
+          "indice": "Département de la région Hauts-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Hauts-de-France.",
+          "explication": "Pas-de-Calais porte le numéro 62 et appartient à la région Hauts-de-France.",
+          "image": "/assets/lot2/cartes/41a4a3f1b23f05cc.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d80",
+          "difficulte": "facile",
+          "nom_commun": "Somme",
+          "nom_scientifique": "Somme",
+          "groupe": "32",
+          "code": "80",
+          "region": "Hauts-de-France",
+          "options": [
+            "Somme",
+            "Tarn",
+            "Tarn-et-Garonne",
+            "Var"
+          ],
+          "indice": "Département de la région Hauts-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Hauts-de-France.",
+          "explication": "Somme porte le numéro 80 et appartient à la région Hauts-de-France.",
+          "image": "/assets/lot2/cartes/6aaf1373f5b01e49.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "label": "La Réunion",
+      "questions": [
+        {
+          "id": "d974",
+          "difficulte": "moyen",
+          "nom_commun": "La Réunion",
+          "nom_scientifique": "La Réunion",
+          "groupe": "04",
+          "code": "974",
+          "region": "La Réunion",
+          "options": [
+            "La Réunion",
+            "Mayotte",
+            "Ain",
+            "Aisne"
+          ],
+          "indice": "Département de la région La Réunion.",
+          "description": "Contour du département, sans nom ni numéro. Région : La Réunion.",
+          "explication": "La Réunion porte le numéro 974 et appartient à la région La Réunion.",
+          "image": "/assets/lot2/cartes/71a99a91e985e6c2.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "label": "Martinique",
+      "questions": [
+        {
+          "id": "d972",
+          "difficulte": "difficile",
+          "nom_commun": "Martinique",
+          "nom_scientifique": "Martinique",
+          "groupe": "02",
+          "code": "972",
+          "region": "Martinique",
+          "options": [
+            "Martinique",
+            "Guyane",
+            "La Réunion",
+            "Mayotte"
+          ],
+          "indice": "Département de la région Martinique.",
+          "description": "Contour du département, sans nom ni numéro. Région : Martinique.",
+          "explication": "Martinique porte le numéro 972 et appartient à la région Martinique.",
+          "image": "/assets/lot2/cartes/1ba3ea301c6f402a.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "label": "Mayotte",
+      "questions": [
+        {
+          "id": "d976",
+          "difficulte": "facile",
+          "nom_commun": "Mayotte",
+          "nom_scientifique": "Mayotte",
+          "groupe": "06",
+          "code": "976",
+          "region": "Mayotte",
+          "options": [
+            "Mayotte",
+            "Ain",
+            "Aisne",
+            "Allier"
+          ],
+          "indice": "Département de la région Mayotte.",
+          "description": "Contour du département, sans nom ni numéro. Région : Mayotte.",
+          "explication": "Mayotte porte le numéro 976 et appartient à la région Mayotte.",
+          "image": "/assets/lot2/cartes/dd9b68186b82268f.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "label": "Normandie",
+      "questions": [
+        {
+          "id": "d14",
+          "difficulte": "moyen",
+          "nom_commun": "Calvados",
+          "nom_scientifique": "Calvados",
+          "groupe": "28",
+          "code": "14",
+          "region": "Normandie",
+          "options": [
+            "Calvados",
+            "Cantal",
+            "Charente",
+            "Charente-Maritime"
+          ],
+          "indice": "Département de la région Normandie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Normandie.",
+          "explication": "Calvados porte le numéro 14 et appartient à la région Normandie.",
+          "image": "/assets/lot2/cartes/7e35eb7b00b6e984.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d27",
+          "difficulte": "difficile",
+          "nom_commun": "Eure",
+          "nom_scientifique": "Eure",
+          "groupe": "28",
+          "code": "27",
+          "region": "Normandie",
+          "options": [
+            "Eure",
+            "Eure-et-Loir",
+            "Finistère",
+            "Corse-du-Sud"
+          ],
+          "indice": "Département de la région Normandie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Normandie.",
+          "explication": "Eure porte le numéro 27 et appartient à la région Normandie.",
+          "image": "/assets/lot2/cartes/65e929f2495be1a7.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d50",
+          "difficulte": "facile",
+          "nom_commun": "Manche",
+          "nom_scientifique": "Manche",
+          "groupe": "28",
+          "code": "50",
+          "region": "Normandie",
+          "options": [
+            "Manche",
+            "Marne",
+            "Haute-Marne",
+            "Mayenne"
+          ],
+          "indice": "Département de la région Normandie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Normandie.",
+          "explication": "Manche porte le numéro 50 et appartient à la région Normandie.",
+          "image": "/assets/lot2/cartes/3bac67901dcae067.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d61",
+          "difficulte": "moyen",
+          "nom_commun": "Orne",
+          "nom_scientifique": "Orne",
+          "groupe": "28",
+          "code": "61",
+          "region": "Normandie",
+          "options": [
+            "Orne",
+            "Pas-de-Calais",
+            "Puy-de-Dôme",
+            "Pyrénées-Atlantiques"
+          ],
+          "indice": "Département de la région Normandie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Normandie.",
+          "explication": "Orne porte le numéro 61 et appartient à la région Normandie.",
+          "image": "/assets/lot2/cartes/9059bb97d243b097.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d76",
+          "difficulte": "difficile",
+          "nom_commun": "Seine-Maritime",
+          "nom_scientifique": "Seine-Maritime",
+          "groupe": "28",
+          "code": "76",
+          "region": "Normandie",
+          "options": [
+            "Seine-Maritime",
+            "Seine-et-Marne",
+            "Yvelines",
+            "Deux-Sèvres"
+          ],
+          "indice": "Département de la région Normandie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Normandie.",
+          "explication": "Seine-Maritime porte le numéro 76 et appartient à la région Normandie.",
+          "image": "/assets/lot2/cartes/d6d12112cb7dd3d2.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "75",
+      "label": "Nouvelle-Aquitaine",
+      "questions": [
+        {
+          "id": "d16",
+          "difficulte": "facile",
+          "nom_commun": "Charente",
+          "nom_scientifique": "Charente",
+          "groupe": "75",
+          "code": "16",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Charente",
+            "Charente-Maritime",
+            "Cher",
+            "Corrèze"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Charente porte le numéro 16 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/19ae6227fd5c8eab.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d17",
+          "difficulte": "moyen",
+          "nom_commun": "Charente-Maritime",
+          "nom_scientifique": "Charente-Maritime",
+          "groupe": "75",
+          "code": "17",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Charente-Maritime",
+            "Cher",
+            "Corrèze",
+            "Côte-d'Or"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Charente-Maritime porte le numéro 17 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/d816b7172225629f.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d19",
+          "difficulte": "difficile",
+          "nom_commun": "Corrèze",
+          "nom_scientifique": "Corrèze",
+          "groupe": "75",
+          "code": "19",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Corrèze",
+            "Côte-d'Or",
+            "Côtes-d'Armor",
+            "Creuse"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Corrèze porte le numéro 19 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/888a9ff4b001a4a2.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d23",
+          "difficulte": "facile",
+          "nom_commun": "Creuse",
+          "nom_scientifique": "Creuse",
+          "groupe": "75",
+          "code": "23",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Creuse",
+            "Dordogne",
+            "Doubs",
+            "Drôme"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Creuse porte le numéro 23 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/aee4b17cf502bd6a.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d24",
+          "difficulte": "moyen",
+          "nom_commun": "Dordogne",
+          "nom_scientifique": "Dordogne",
+          "groupe": "75",
+          "code": "24",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Dordogne",
+            "Doubs",
+            "Drôme",
+            "Eure"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Dordogne porte le numéro 24 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/31b4e2df19105ad2.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d33",
+          "difficulte": "difficile",
+          "nom_commun": "Gironde",
+          "nom_scientifique": "Gironde",
+          "groupe": "75",
+          "code": "33",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Gironde",
+            "Hérault",
+            "Ille-et-Vilaine",
+            "Indre"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Gironde porte le numéro 33 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/c59120597aba04fb.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d40",
+          "difficulte": "facile",
+          "nom_commun": "Landes",
+          "nom_scientifique": "Landes",
+          "groupe": "75",
+          "code": "40",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Landes",
+            "Loir-et-Cher",
+            "Loire",
+            "Haute-Loire"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Landes porte le numéro 40 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/ad2fb23d9ae64ab8.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d47",
+          "difficulte": "moyen",
+          "nom_commun": "Lot-et-Garonne",
+          "nom_scientifique": "Lot-et-Garonne",
+          "groupe": "75",
+          "code": "47",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Lot-et-Garonne",
+            "Lozère",
+            "Maine-et-Loire",
+            "Manche"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Lot-et-Garonne porte le numéro 47 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/c043e82e7fd75001.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d64",
+          "difficulte": "difficile",
+          "nom_commun": "Pyrénées-Atlantiques",
+          "nom_scientifique": "Pyrénées-Atlantiques",
+          "groupe": "75",
+          "code": "64",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Pyrénées-Atlantiques",
+            "Hautes-Pyrénées",
+            "Pyrénées-Orientales",
+            "Bas-Rhin"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Pyrénées-Atlantiques porte le numéro 64 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/b9e9a3f36a456174.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d79",
+          "difficulte": "facile",
+          "nom_commun": "Deux-Sèvres",
+          "nom_scientifique": "Deux-Sèvres",
+          "groupe": "75",
+          "code": "79",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Deux-Sèvres",
+            "Somme",
+            "Tarn",
+            "Tarn-et-Garonne"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Deux-Sèvres porte le numéro 79 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/d749981fd1f62665.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d86",
+          "difficulte": "moyen",
+          "nom_commun": "Vienne",
+          "nom_scientifique": "Vienne",
+          "groupe": "75",
+          "code": "86",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Vienne",
+            "Haute-Vienne",
+            "Vosges",
+            "Yonne"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Vienne porte le numéro 86 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/5c4c22a72e5048d3.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d87",
+          "difficulte": "difficile",
+          "nom_commun": "Haute-Vienne",
+          "nom_scientifique": "Haute-Vienne",
+          "groupe": "75",
+          "code": "87",
+          "region": "Nouvelle-Aquitaine",
+          "options": [
+            "Haute-Vienne",
+            "Vosges",
+            "Yonne",
+            "Territoire de Belfort"
+          ],
+          "indice": "Département de la région Nouvelle-Aquitaine.",
+          "description": "Contour du département, sans nom ni numéro. Région : Nouvelle-Aquitaine.",
+          "explication": "Haute-Vienne porte le numéro 87 et appartient à la région Nouvelle-Aquitaine.",
+          "image": "/assets/lot2/cartes/4ebbc2171a1b0824.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "76",
+      "label": "Occitanie",
+      "questions": [
+        {
+          "id": "d09",
+          "difficulte": "facile",
+          "nom_commun": "Ariège",
+          "nom_scientifique": "Ariège",
+          "groupe": "76",
+          "code": "09",
+          "region": "Occitanie",
+          "options": [
+            "Ariège",
+            "Aube",
+            "Aude",
+            "Aveyron"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Ariège porte le numéro 09 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/cbd878ef045dade7.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d11",
+          "difficulte": "moyen",
+          "nom_commun": "Aude",
+          "nom_scientifique": "Aude",
+          "groupe": "76",
+          "code": "11",
+          "region": "Occitanie",
+          "options": [
+            "Aude",
+            "Aveyron",
+            "Bouches-du-Rhône",
+            "Calvados"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Aude porte le numéro 11 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/e3356ef587b5312f.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d12",
+          "difficulte": "difficile",
+          "nom_commun": "Aveyron",
+          "nom_scientifique": "Aveyron",
+          "groupe": "76",
+          "code": "12",
+          "region": "Occitanie",
+          "options": [
+            "Aveyron",
+            "Bouches-du-Rhône",
+            "Calvados",
+            "Cantal"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Aveyron porte le numéro 12 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/870093e29c1cd4b1.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d30",
+          "difficulte": "facile",
+          "nom_commun": "Gard",
+          "nom_scientifique": "Gard",
+          "groupe": "76",
+          "code": "30",
+          "region": "Occitanie",
+          "options": [
+            "Gard",
+            "Haute-Garonne",
+            "Gers",
+            "Gironde"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Gard porte le numéro 30 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/ba2fc6eaeb1177ee.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d31",
+          "difficulte": "moyen",
+          "nom_commun": "Haute-Garonne",
+          "nom_scientifique": "Haute-Garonne",
+          "groupe": "76",
+          "code": "31",
+          "region": "Occitanie",
+          "options": [
+            "Haute-Garonne",
+            "Gers",
+            "Gironde",
+            "Hérault"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Haute-Garonne porte le numéro 31 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/fe79702cb3fae3b5.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d32",
+          "difficulte": "difficile",
+          "nom_commun": "Gers",
+          "nom_scientifique": "Gers",
+          "groupe": "76",
+          "code": "32",
+          "region": "Occitanie",
+          "options": [
+            "Gers",
+            "Gironde",
+            "Hérault",
+            "Ille-et-Vilaine"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Gers porte le numéro 32 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/47f099d475a19f1d.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d34",
+          "difficulte": "facile",
+          "nom_commun": "Hérault",
+          "nom_scientifique": "Hérault",
+          "groupe": "76",
+          "code": "34",
+          "region": "Occitanie",
+          "options": [
+            "Hérault",
+            "Ille-et-Vilaine",
+            "Indre",
+            "Indre-et-Loire"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Hérault porte le numéro 34 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/39a8af5cc4177c7e.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d46",
+          "difficulte": "moyen",
+          "nom_commun": "Lot",
+          "nom_scientifique": "Lot",
+          "groupe": "76",
+          "code": "46",
+          "region": "Occitanie",
+          "options": [
+            "Lot",
+            "Lot-et-Garonne",
+            "Lozère",
+            "Maine-et-Loire"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Lot porte le numéro 46 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/2b5d535dc2c890b9.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d48",
+          "difficulte": "difficile",
+          "nom_commun": "Lozère",
+          "nom_scientifique": "Lozère",
+          "groupe": "76",
+          "code": "48",
+          "region": "Occitanie",
+          "options": [
+            "Lozère",
+            "Maine-et-Loire",
+            "Manche",
+            "Marne"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Lozère porte le numéro 48 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/3ee9cca4de285917.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d65",
+          "difficulte": "facile",
+          "nom_commun": "Hautes-Pyrénées",
+          "nom_scientifique": "Hautes-Pyrénées",
+          "groupe": "76",
+          "code": "65",
+          "region": "Occitanie",
+          "options": [
+            "Hautes-Pyrénées",
+            "Pyrénées-Orientales",
+            "Bas-Rhin",
+            "Haut-Rhin"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Hautes-Pyrénées porte le numéro 65 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/ddac0f7890d34f78.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d66",
+          "difficulte": "moyen",
+          "nom_commun": "Pyrénées-Orientales",
+          "nom_scientifique": "Pyrénées-Orientales",
+          "groupe": "76",
+          "code": "66",
+          "region": "Occitanie",
+          "options": [
+            "Pyrénées-Orientales",
+            "Bas-Rhin",
+            "Haut-Rhin",
+            "Rhône"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Pyrénées-Orientales porte le numéro 66 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/fe0cb7eec96d49ea.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d81",
+          "difficulte": "difficile",
+          "nom_commun": "Tarn",
+          "nom_scientifique": "Tarn",
+          "groupe": "76",
+          "code": "81",
+          "region": "Occitanie",
+          "options": [
+            "Tarn",
+            "Tarn-et-Garonne",
+            "Var",
+            "Vaucluse"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Tarn porte le numéro 81 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/22cab7330864b796.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d82",
+          "difficulte": "facile",
+          "nom_commun": "Tarn-et-Garonne",
+          "nom_scientifique": "Tarn-et-Garonne",
+          "groupe": "76",
+          "code": "82",
+          "region": "Occitanie",
+          "options": [
+            "Tarn-et-Garonne",
+            "Var",
+            "Vaucluse",
+            "Vendée"
+          ],
+          "indice": "Département de la région Occitanie.",
+          "description": "Contour du département, sans nom ni numéro. Région : Occitanie.",
+          "explication": "Tarn-et-Garonne porte le numéro 82 et appartient à la région Occitanie.",
+          "image": "/assets/lot2/cartes/68dd3ebe4b334ca2.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "52",
+      "label": "Pays de la Loire",
+      "questions": [
+        {
+          "id": "d44",
+          "difficulte": "moyen",
+          "nom_commun": "Loire-Atlantique",
+          "nom_scientifique": "Loire-Atlantique",
+          "groupe": "52",
+          "code": "44",
+          "region": "Pays de la Loire",
+          "options": [
+            "Loire-Atlantique",
+            "Loiret",
+            "Lot",
+            "Lot-et-Garonne"
+          ],
+          "indice": "Département de la région Pays de la Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Pays de la Loire.",
+          "explication": "Loire-Atlantique porte le numéro 44 et appartient à la région Pays de la Loire.",
+          "image": "/assets/lot2/cartes/f3cfcc1e0ff22d20.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d49",
+          "difficulte": "difficile",
+          "nom_commun": "Maine-et-Loire",
+          "nom_scientifique": "Maine-et-Loire",
+          "groupe": "52",
+          "code": "49",
+          "region": "Pays de la Loire",
+          "options": [
+            "Maine-et-Loire",
+            "Manche",
+            "Marne",
+            "Haute-Marne"
+          ],
+          "indice": "Département de la région Pays de la Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Pays de la Loire.",
+          "explication": "Maine-et-Loire porte le numéro 49 et appartient à la région Pays de la Loire.",
+          "image": "/assets/lot2/cartes/b44619267cbb0e46.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d53",
+          "difficulte": "facile",
+          "nom_commun": "Mayenne",
+          "nom_scientifique": "Mayenne",
+          "groupe": "52",
+          "code": "53",
+          "region": "Pays de la Loire",
+          "options": [
+            "Mayenne",
+            "Meurthe-et-Moselle",
+            "Meuse",
+            "Morbihan"
+          ],
+          "indice": "Département de la région Pays de la Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Pays de la Loire.",
+          "explication": "Mayenne porte le numéro 53 et appartient à la région Pays de la Loire.",
+          "image": "/assets/lot2/cartes/6cd325fd08f91b2a.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d72",
+          "difficulte": "moyen",
+          "nom_commun": "Sarthe",
+          "nom_scientifique": "Sarthe",
+          "groupe": "52",
+          "code": "72",
+          "region": "Pays de la Loire",
+          "options": [
+            "Sarthe",
+            "Savoie",
+            "Haute-Savoie",
+            "Paris"
+          ],
+          "indice": "Département de la région Pays de la Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Pays de la Loire.",
+          "explication": "Sarthe porte le numéro 72 et appartient à la région Pays de la Loire.",
+          "image": "/assets/lot2/cartes/917f5e4e12c443e7.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d85",
+          "difficulte": "difficile",
+          "nom_commun": "Vendée",
+          "nom_scientifique": "Vendée",
+          "groupe": "52",
+          "code": "85",
+          "region": "Pays de la Loire",
+          "options": [
+            "Vendée",
+            "Vienne",
+            "Haute-Vienne",
+            "Vosges"
+          ],
+          "indice": "Département de la région Pays de la Loire.",
+          "description": "Contour du département, sans nom ni numéro. Région : Pays de la Loire.",
+          "explication": "Vendée porte le numéro 85 et appartient à la région Pays de la Loire.",
+          "image": "/assets/lot2/cartes/dc02d649e2af7183.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "93",
+      "label": "Provence-Alpes-Côte d'Azur",
+      "questions": [
+        {
+          "id": "d04",
+          "difficulte": "facile",
+          "nom_commun": "Alpes-de-Haute-Provence",
+          "nom_scientifique": "Alpes-de-Haute-Provence",
+          "groupe": "93",
+          "code": "04",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "options": [
+            "Alpes-de-Haute-Provence",
+            "Hautes-Alpes",
+            "Alpes-Maritimes",
+            "Ardèche"
+          ],
+          "indice": "Département de la région Provence-Alpes-Côte d'Azur.",
+          "description": "Contour du département, sans nom ni numéro. Région : Provence-Alpes-Côte d'Azur.",
+          "explication": "Alpes-de-Haute-Provence porte le numéro 04 et appartient à la région Provence-Alpes-Côte d'Azur.",
+          "image": "/assets/lot2/cartes/885fc6ad404532c5.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d05",
+          "difficulte": "moyen",
+          "nom_commun": "Hautes-Alpes",
+          "nom_scientifique": "Hautes-Alpes",
+          "groupe": "93",
+          "code": "05",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "options": [
+            "Hautes-Alpes",
+            "Alpes-Maritimes",
+            "Ardèche",
+            "Ardennes"
+          ],
+          "indice": "Département de la région Provence-Alpes-Côte d'Azur.",
+          "description": "Contour du département, sans nom ni numéro. Région : Provence-Alpes-Côte d'Azur.",
+          "explication": "Hautes-Alpes porte le numéro 05 et appartient à la région Provence-Alpes-Côte d'Azur.",
+          "image": "/assets/lot2/cartes/98053878dc69f9cf.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d06",
+          "difficulte": "difficile",
+          "nom_commun": "Alpes-Maritimes",
+          "nom_scientifique": "Alpes-Maritimes",
+          "groupe": "93",
+          "code": "06",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "options": [
+            "Alpes-Maritimes",
+            "Ardèche",
+            "Ardennes",
+            "Ariège"
+          ],
+          "indice": "Département de la région Provence-Alpes-Côte d'Azur.",
+          "description": "Contour du département, sans nom ni numéro. Région : Provence-Alpes-Côte d'Azur.",
+          "explication": "Alpes-Maritimes porte le numéro 06 et appartient à la région Provence-Alpes-Côte d'Azur.",
+          "image": "/assets/lot2/cartes/532324f4d572b729.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d13",
+          "difficulte": "facile",
+          "nom_commun": "Bouches-du-Rhône",
+          "nom_scientifique": "Bouches-du-Rhône",
+          "groupe": "93",
+          "code": "13",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "options": [
+            "Bouches-du-Rhône",
+            "Calvados",
+            "Cantal",
+            "Charente"
+          ],
+          "indice": "Département de la région Provence-Alpes-Côte d'Azur.",
+          "description": "Contour du département, sans nom ni numéro. Région : Provence-Alpes-Côte d'Azur.",
+          "explication": "Bouches-du-Rhône porte le numéro 13 et appartient à la région Provence-Alpes-Côte d'Azur.",
+          "image": "/assets/lot2/cartes/5c593c6162a3f20d.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d83",
+          "difficulte": "moyen",
+          "nom_commun": "Var",
+          "nom_scientifique": "Var",
+          "groupe": "93",
+          "code": "83",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "options": [
+            "Var",
+            "Vaucluse",
+            "Vendée",
+            "Vienne"
+          ],
+          "indice": "Département de la région Provence-Alpes-Côte d'Azur.",
+          "description": "Contour du département, sans nom ni numéro. Région : Provence-Alpes-Côte d'Azur.",
+          "explication": "Var porte le numéro 83 et appartient à la région Provence-Alpes-Côte d'Azur.",
+          "image": "/assets/lot2/cartes/00586511c426d7e3.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d84",
+          "difficulte": "difficile",
+          "nom_commun": "Vaucluse",
+          "nom_scientifique": "Vaucluse",
+          "groupe": "93",
+          "code": "84",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "options": [
+            "Vaucluse",
+            "Vendée",
+            "Vienne",
+            "Haute-Vienne"
+          ],
+          "indice": "Département de la région Provence-Alpes-Côte d'Azur.",
+          "description": "Contour du département, sans nom ni numéro. Région : Provence-Alpes-Côte d'Azur.",
+          "explication": "Vaucluse porte le numéro 84 et appartient à la région Provence-Alpes-Côte d'Azur.",
+          "image": "/assets/lot2/cartes/f5d52ff75b34ba2d.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "label": "Île-de-France",
+      "questions": [
+        {
+          "id": "d75",
+          "difficulte": "facile",
+          "nom_commun": "Paris",
+          "nom_scientifique": "Paris",
+          "groupe": "11",
+          "code": "75",
+          "region": "Île-de-France",
+          "options": [
+            "Paris",
+            "Seine-Maritime",
+            "Seine-et-Marne",
+            "Yvelines"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Paris porte le numéro 75 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/3ebb8888ddd55f27.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d77",
+          "difficulte": "moyen",
+          "nom_commun": "Seine-et-Marne",
+          "nom_scientifique": "Seine-et-Marne",
+          "groupe": "11",
+          "code": "77",
+          "region": "Île-de-France",
+          "options": [
+            "Seine-et-Marne",
+            "Yvelines",
+            "Deux-Sèvres",
+            "Somme"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Seine-et-Marne porte le numéro 77 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/a764c00529d0bbde.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d78",
+          "difficulte": "difficile",
+          "nom_commun": "Yvelines",
+          "nom_scientifique": "Yvelines",
+          "groupe": "11",
+          "code": "78",
+          "region": "Île-de-France",
+          "options": [
+            "Yvelines",
+            "Deux-Sèvres",
+            "Somme",
+            "Tarn"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Yvelines porte le numéro 78 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/89e42e83c9e0e772.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d91",
+          "difficulte": "facile",
+          "nom_commun": "Essonne",
+          "nom_scientifique": "Essonne",
+          "groupe": "11",
+          "code": "91",
+          "region": "Île-de-France",
+          "options": [
+            "Essonne",
+            "Hauts-de-Seine",
+            "Seine-Saint-Denis",
+            "Val-de-Marne"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Essonne porte le numéro 91 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/f310ca37cf5fd2b9.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d92",
+          "difficulte": "moyen",
+          "nom_commun": "Hauts-de-Seine",
+          "nom_scientifique": "Hauts-de-Seine",
+          "groupe": "11",
+          "code": "92",
+          "region": "Île-de-France",
+          "options": [
+            "Hauts-de-Seine",
+            "Seine-Saint-Denis",
+            "Val-de-Marne",
+            "Val-d'Oise"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Hauts-de-Seine porte le numéro 92 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/590ded1182b7db74.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d93",
+          "difficulte": "difficile",
+          "nom_commun": "Seine-Saint-Denis",
+          "nom_scientifique": "Seine-Saint-Denis",
+          "groupe": "11",
+          "code": "93",
+          "region": "Île-de-France",
+          "options": [
+            "Seine-Saint-Denis",
+            "Val-de-Marne",
+            "Val-d'Oise",
+            "Guadeloupe"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Seine-Saint-Denis porte le numéro 93 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/c1c708e3e2c53e59.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d94",
+          "difficulte": "facile",
+          "nom_commun": "Val-de-Marne",
+          "nom_scientifique": "Val-de-Marne",
+          "groupe": "11",
+          "code": "94",
+          "region": "Île-de-France",
+          "options": [
+            "Val-de-Marne",
+            "Val-d'Oise",
+            "Guadeloupe",
+            "Martinique"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Val-de-Marne porte le numéro 94 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/9bcfdf0732888346.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        },
+        {
+          "id": "d95",
+          "difficulte": "moyen",
+          "nom_commun": "Val-d'Oise",
+          "nom_scientifique": "Val-d'Oise",
+          "groupe": "11",
+          "code": "95",
+          "region": "Île-de-France",
+          "options": [
+            "Val-d'Oise",
+            "Guadeloupe",
+            "Martinique",
+            "Guyane"
+          ],
+          "indice": "Département de la région Île-de-France.",
+          "description": "Contour du département, sans nom ni numéro. Région : Île-de-France.",
+          "explication": "Val-d'Oise porte le numéro 95 et appartient à la région Île-de-France.",
+          "image": "/assets/lot2/cartes/1a3cc825a0e2da54.svg",
+          "credit": {
+            "artist": "IGN",
+            "license": "Licence Ouverte",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://geoservices.ign.fr/adminexpress",
+            "label": "Carte : IGN, ADMIN EXPRESS, Licence Ouverte"
+          }
+        }
+      ]
+    }
+  ]
+}

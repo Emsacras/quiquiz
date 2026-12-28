@@ -145,6 +145,7 @@ function usablePhotos(entry, kind, blocked, reported, catalogEntry = null) {
         if (!title || photo.rejected) return false;
         if (blocked.has(title) || reported.has(title)) return false;
         if (kind === "flag") return isFlagTitle(title) && Boolean(photo.url);
+        if (String(photo.url || "").startsWith("/assets/")) return Boolean(localPublicFile(photo.url));
         if (!kindAcceptsTitle(kind, title)) return false;
         if (legacy && !storedTitleAccepted(kind, title)) return false;
         return Boolean(photo.url || photo.title);

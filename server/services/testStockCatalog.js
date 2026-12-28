@@ -18,7 +18,11 @@ const KIND_BY_QUIZ = {
     nuages: "cloud",
     fossiles: "fossil",
     coquillages: "shell",
-    "traces-animaux": "track"
+    "traces-animaux": "track",
+    departements: "carte",
+    constellations: "sky",
+    "panneaux-routiers": "sign",
+    pictogrammes: "pictogram"
 };
 
 /** Types à image unique, comme les drapeaux et les contours. */
@@ -234,7 +238,9 @@ function loadQuizEntries(quizId) {
                 kind,
                 champReponse: field,
                 reponse,
-                correctionExacte: wantsExactCorrection(quiz, question, field)
+                correctionExacte: wantsExactCorrection(quiz, question, field),
+                image: String(question.image || "").trim(),
+                credit: question.credit && typeof question.credit === "object" ? question.credit : null
             });
             index += 1;
         }

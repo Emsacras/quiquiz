@@ -3,6 +3,7 @@
  * Même recherche et mêmes filtres que l'entraînement (public/js/photo-search.js),
  * avec en plus la licence réutilisable exigée par les tests.
  */
+const crypto = require("crypto");
 const { commonsQuery, wikidataQuery, fetchJson } = require("./commonsClient");
 const { normalizeFileTitle, isUsefulSubcategory, isReusableLicense, kindAcceptsTitle, mimeAccepted, drawingKind, licenseLabel, creditFromExtmetadata } = require("./testPhotoFilter");
 const { outlineForEntry } = require("./testOutline");
@@ -372,7 +373,26 @@ async function collectWide(entry, existing, cap = TARGET) {
     return (await collectSpeciesWide(entry, existing, cap)).items;
 }
 
+function fixedLocalPhoto(entry) {
+    const url = String(entry?.image || "").trim();
+    if (!url.startsWith("/assets/") || url.includes("..")) return null;
+    const ext = (url.match(/\.(svg|png|jpe?g|webp)$/i) || [])[1] || "png";
+    const credit = entry.credit || {};
+    return {
+        title: `File:fixed-${crypto.createHash("sha256").update(url).digest("hex").slice(0, 16)}.${ext === "jpeg" ? "jpg" : ext}`,
+        url,
+        thumbUrl: url,
+        artist: String(credit.artist || ""),
+        license: String(credit.license || ""),
+        licenseUrl: String(credit.licenseUrl || ""),
+        commonsPage: String(credit.sourceUrl || credit.commonsPage || ""),
+        creditLabel: String(credit.label || "")
+    };
+}
+
 async function collectEntryPhotos(entry, { wide = true, cap = TARGET, seed = [] } = {}) {
+    const fixed = fixedLocalPhoto(entry);
+    if (fixed) return { today: [fixed], wide: [fixed], incomplete: false };
     if (isFixedMediaKind(entry.kind)) {
         const today = await collectToday(entry, cap);
         return { today, wide: today, incomplete: false };

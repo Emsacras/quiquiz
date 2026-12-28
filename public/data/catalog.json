@@ -11,7 +11,9 @@
           "fichier": "data/oiseaux-francais.json",
           "entrees": 154,
           "description": "154 espèces, dans les cinq groupes.",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         },
         {
           "id": "oiseaux-royaume-uni",
@@ -19,7 +21,9 @@
           "fichier": "data/oiseaux-royaume-uni.json",
           "entrees": 166,
           "description": "166 espèces, dans les cinq groupes.",
-          "regions": ["royaume-uni"]
+          "regions": [
+            "royaume-uni"
+          ]
         },
         {
           "id": "reptiles",
@@ -27,7 +31,9 @@
           "fichier": "data/reptiles-france.json",
           "entrees": 40,
           "description": "40 reptiles de France, des lézards aux tortues marines.",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         },
         {
           "id": "poissons",
@@ -35,7 +41,9 @@
           "fichier": "data/poissons-france.json",
           "entrees": 154,
           "description": "154 poissons de rivière, de lac et de mer.",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         },
         {
           "id": "insectes",
@@ -43,7 +51,9 @@
           "fichier": "data/insectes-france.json",
           "entrees": 150,
           "description": "150 insectes de France : coléoptères, papillons, abeilles…",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         },
         {
           "id": "mammiferes",
@@ -51,7 +61,9 @@
           "fichier": "data/mammiferes-france.json",
           "entrees": 90,
           "description": "90 mammifères de France : carnivores, ongulés, chauves-souris…",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         },
         {
           "id": "bebes-animaux",
@@ -59,7 +71,9 @@
           "fichier": "data/bebes-animaux.json",
           "entrees": 54,
           "description": "Photo d’un petit : retrouve le nom du bébé (54 entrées).",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
         },
         {
           "id": "traces-animaux",
@@ -67,7 +81,10 @@
           "fichier": "data/traces-animaux.json",
           "entrees": 42,
           "description": "Empreintes, crottes, nids et autres indices (42 entrées).",
-          "regions": ["france", "monde"]
+          "regions": [
+            "france",
+            "monde"
+          ]
         },
         {
           "id": "coquillages",
@@ -75,7 +92,10 @@
           "fichier": "data/coquillages.json",
           "entrees": 68,
           "description": "Coquillages de la grève et de la mer (68 entrées).",
-          "regions": ["france", "monde"]
+          "regions": [
+            "france",
+            "monde"
+          ]
         }
       ]
     },
@@ -90,7 +110,9 @@
           "fichier": "data/plantes-france.json",
           "entrees": 165,
           "description": "165 plantes de France, du jardin à la montagne.",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         },
         {
           "id": "arbres",
@@ -98,7 +120,9 @@
           "fichier": "data/arbres-france.json",
           "entrees": 96,
           "description": "96 arbres de France : feuillus, conifères, méditerranéens…",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         },
         {
           "id": "feuilles-arbres",
@@ -106,7 +130,10 @@
           "fichier": "data/feuilles-arbres.json",
           "entrees": 63,
           "description": "Reconnaître un arbre uniquement par sa feuille (63 entrées).",
-          "regions": ["france", "monde"]
+          "regions": [
+            "france",
+            "monde"
+          ]
         },
         {
           "id": "fruits-legumes",
@@ -114,7 +141,9 @@
           "fichier": "data/fruits-legumes.json",
           "entrees": 101,
           "description": "101 fruits et légumes du quotidien à reconnaître.",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
         },
         {
           "id": "champignons",
@@ -122,7 +151,9 @@
           "fichier": "data/champignons-france.json",
           "entrees": 167,
           "description": "167 champignons de France, de la forêt à la pinède.",
-          "regions": ["france"]
+          "regions": [
+            "france"
+          ]
         }
       ]
     },
@@ -137,7 +168,9 @@
           "fichier": "data/pays-monde.json",
           "entrees": 197,
           "description": "197 pays du monde à reconnaître à leur contour.",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
         },
         {
           "id": "capitales",
@@ -145,7 +178,9 @@
           "fichier": "data/capitales-monde.json",
           "entrees": 170,
           "description": "Capitales du monde, classées par continent.",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
         },
         {
           "id": "drapeaux",
@@ -153,14 +188,16 @@
           "fichier": "data/drapeaux-monde.json",
           "entrees": 197,
           "description": "Drapeaux du monde à reconnaître.",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
         }
       ]
     },
     {
       "id": "sciences-terre",
-      "nom": "Sciences de la Terre",
-      "description": "Rochers, minéraux, nuages, fossiles…",
+      "nom": "Sciences",
+      "description": "Rochers, minéraux, nuages, fossiles, constellations…",
       "children": [
         {
           "id": "rochers-mineraux",
@@ -168,7 +205,9 @@
           "fichier": "data/rochers-mineraux.json",
           "entrees": 71,
           "description": "71 roches et minéraux : silicates, gemmes, métaux…",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
         },
         {
           "id": "nuages",
@@ -176,7 +215,9 @@
           "fichier": "data/nuages.json",
           "entrees": 44,
           "description": "Types de nuages : cumulus, cirrus, cumulonimbus… (44 entrées).",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
         },
         {
           "id": "fossiles",
@@ -184,7 +225,63 @@
           "fichier": "data/fossiles.json",
           "entrees": 53,
           "description": "Ammonites, trilobites, dents et empreintes fossiles (53 entrées).",
-          "regions": ["monde"]
+          "regions": [
+            "monde"
+          ]
+        },
+        {
+          "id": "constellations",
+          "nom": "Constellations",
+          "fichier": "data/constellations.json",
+          "entrees": 88,
+          "description": "Les 88 constellations, reconnues sur une carte sans nom.",
+          "regions": [
+            "monde"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "france",
+      "nom": "France",
+      "description": "Départements…",
+      "children": [
+        {
+          "id": "departements",
+          "nom": "Départements",
+          "fichier": "data/departements.json",
+          "entrees": 101,
+          "description": "Les 101 départements, reconnus à leur contour. Pas de préfecture.",
+          "regions": [
+            "france"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vie-quotidienne",
+      "nom": "Vie quotidienne",
+      "description": "Panneaux routiers, pictogrammes…",
+      "children": [
+        {
+          "id": "panneaux-routiers",
+          "nom": "Panneaux routiers",
+          "fichier": "data/panneaux-routiers.json",
+          "entrees": 47,
+          "description": "47 panneaux routiers, dessin Cerema, sens donné par l’arrêté de 1967.",
+          "regions": [
+            "france"
+          ]
+        },
+        {
+          "id": "pictogrammes",
+          "nom": "Pictogrammes du quotidien",
+          "fichier": "data/pictogrammes.json",
+          "entrees": 54,
+          "description": "54 pictogrammes INRS de sécurité. Les étiquettes de lavage restent dehors.",
+          "regions": [
+            "monde"
+          ]
         }
       ]
     }

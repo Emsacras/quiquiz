@@ -1,0 +1,1334 @@
+{
+  "id": "pictogrammes",
+  "categorie": "Pictogrammes du quotidien",
+  "description": "Nommer un pictogramme de sécurité INRS. Les étiquettes de lavage restent dehors.",
+  "media": "pictogram",
+  "groupes": [
+    {
+      "id": "avertissement",
+      "label": "Avertissement",
+      "questions": [
+        {
+          "id": "883f3b74",
+          "difficulte": "facile",
+          "nom_commun": "Champ magnétique",
+          "nom_scientifique": "Champ magnétique",
+          "groupe": "avertissement",
+          "options": [
+            "Champ magnétique",
+            "Charges suspendues",
+            "Chariots élévateurs",
+            "Chute avec dénivellation"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Champ magnétique. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/96417f47550740cb.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "efcd14bd",
+          "difficulte": "moyen",
+          "nom_commun": "Charges suspendues",
+          "nom_scientifique": "Charges suspendues",
+          "groupe": "avertissement",
+          "options": [
+            "Charges suspendues",
+            "Chariots élévateurs",
+            "Chute avec dénivellation",
+            "Substances comburantes"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Charges suspendues. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/e2f566bae2604e04.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "459c426b",
+          "difficulte": "difficile",
+          "nom_commun": "Chariots élévateurs",
+          "nom_scientifique": "Chariots élévateurs",
+          "groupe": "avertissement",
+          "options": [
+            "Chariots élévateurs",
+            "Chute avec dénivellation",
+            "Substances comburantes",
+            "Danger électrique"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Chariots élévateurs. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/3de05a6fb36957bd.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "0fc75a18",
+          "difficulte": "facile",
+          "nom_commun": "Chute avec dénivellation",
+          "nom_scientifique": "Chute avec dénivellation",
+          "groupe": "avertissement",
+          "options": [
+            "Chute avec dénivellation",
+            "Substances comburantes",
+            "Danger électrique",
+            "Basse température – Gel"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Chute avec dénivellation. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/b164cd3cbb9dc4f3.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "74b3d911",
+          "difficulte": "moyen",
+          "nom_commun": "Substances comburantes",
+          "nom_scientifique": "Substances comburantes",
+          "groupe": "avertissement",
+          "options": [
+            "Substances comburantes",
+            "Danger électrique",
+            "Basse température – Gel",
+            "Danger général"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Substances comburantes. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/98ea08f4587a4a5f.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "45a66b0e",
+          "difficulte": "difficile",
+          "nom_commun": "Danger électrique",
+          "nom_scientifique": "Danger électrique",
+          "groupe": "avertissement",
+          "options": [
+            "Danger électrique",
+            "Basse température – Gel",
+            "Danger général",
+            "Rayonnement laser"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Danger électrique. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/6d721d49933291df.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "ec06799f",
+          "difficulte": "facile",
+          "nom_commun": "Basse température – Gel",
+          "nom_scientifique": "Basse température – Gel",
+          "groupe": "avertissement",
+          "options": [
+            "Basse température – Gel",
+            "Danger général",
+            "Rayonnement laser",
+            "Substances corrosives"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Basse température – Gel. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/eef620c05ee83a9b.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "fa52bad3",
+          "difficulte": "moyen",
+          "nom_commun": "Danger général",
+          "nom_scientifique": "Danger général",
+          "groupe": "avertissement",
+          "options": [
+            "Danger général",
+            "Rayonnement laser",
+            "Substances corrosives",
+            "Matières explosives"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Danger général. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/0732d5a72e52c83b.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "024c27de",
+          "difficulte": "difficile",
+          "nom_commun": "Rayonnement laser",
+          "nom_scientifique": "Rayonnement laser",
+          "groupe": "avertissement",
+          "options": [
+            "Rayonnement laser",
+            "Substances corrosives",
+            "Matières explosives",
+            "Matières inflammables ou haute température"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Rayonnement laser. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/67de636f0be26e63.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "5cccdd02",
+          "difficulte": "facile",
+          "nom_commun": "Substances corrosives",
+          "nom_scientifique": "Substances corrosives",
+          "groupe": "avertissement",
+          "options": [
+            "Substances corrosives",
+            "Matières explosives",
+            "Matières inflammables ou haute température",
+            "Matières nocives ou irritantes"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Substances corrosives. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/ecca9aeb8892e96d.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "967ef7b8",
+          "difficulte": "moyen",
+          "nom_commun": "Matières explosives",
+          "nom_scientifique": "Matières explosives",
+          "groupe": "avertissement",
+          "options": [
+            "Matières explosives",
+            "Matières inflammables ou haute température",
+            "Matières nocives ou irritantes",
+            "Matières toxiques"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Matières explosives. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/0555c25ce063e39e.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "4e547133",
+          "difficulte": "difficile",
+          "nom_commun": "Matières inflammables ou haute température",
+          "nom_scientifique": "Matières inflammables ou haute température",
+          "groupe": "avertissement",
+          "options": [
+            "Matières inflammables ou haute température",
+            "Matières nocives ou irritantes",
+            "Matières toxiques",
+            "Radiations non ionisantes"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Matières inflammables ou haute température. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/3ef398d86017efae.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "282950c9",
+          "difficulte": "facile",
+          "nom_commun": "Matières nocives ou irritantes",
+          "nom_scientifique": "Matières nocives ou irritantes",
+          "groupe": "avertissement",
+          "options": [
+            "Matières nocives ou irritantes",
+            "Matières toxiques",
+            "Radiations non ionisantes",
+            "Matières radioactives"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Matières nocives ou irritantes. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/9fcc77ce5d751f3a.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "a9e2117b",
+          "difficulte": "moyen",
+          "nom_commun": "Matières toxiques",
+          "nom_scientifique": "Matières toxiques",
+          "groupe": "avertissement",
+          "options": [
+            "Matières toxiques",
+            "Radiations non ionisantes",
+            "Matières radioactives",
+            "Risque biologique"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Matières toxiques. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/6aa365b24359629b.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "82df39a1",
+          "difficulte": "difficile",
+          "nom_commun": "Radiations non ionisantes",
+          "nom_scientifique": "Radiations non ionisantes",
+          "groupe": "avertissement",
+          "options": [
+            "Radiations non ionisantes",
+            "Matières radioactives",
+            "Risque biologique",
+            "Trébuchement"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Radiations non ionisantes. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/74f9ec262828f63f.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "ff13c823",
+          "difficulte": "facile",
+          "nom_commun": "Matières radioactives",
+          "nom_scientifique": "Matières radioactives",
+          "groupe": "avertissement",
+          "options": [
+            "Matières radioactives",
+            "Risque biologique",
+            "Trébuchement",
+            "Interdiction de fumer"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Matières radioactives. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/8343c26b8c803e4d.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "8e4cee23",
+          "difficulte": "moyen",
+          "nom_commun": "Risque biologique",
+          "nom_scientifique": "Risque biologique",
+          "groupe": "avertissement",
+          "options": [
+            "Risque biologique",
+            "Trébuchement",
+            "Interdiction de fumer",
+            "Flammes nues interdites"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Risque biologique. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/e691140456b1cd5e.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "78b782e3",
+          "difficulte": "difficile",
+          "nom_commun": "Trébuchement",
+          "nom_scientifique": "Trébuchement",
+          "groupe": "avertissement",
+          "options": [
+            "Trébuchement",
+            "Interdiction de fumer",
+            "Flammes nues interdites",
+            "Interdit aux piétons"
+          ],
+          "indice": "Avertissement",
+          "description": "Pictogramme avertissement, sans nom écrit.",
+          "explication": "Trébuchement. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/e5466a260ad8ab6f.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interdiction",
+      "label": "Interdiction",
+      "questions": [
+        {
+          "id": "c9ec1d01",
+          "difficulte": "facile",
+          "nom_commun": "Interdiction de fumer",
+          "nom_scientifique": "Interdiction de fumer",
+          "groupe": "interdiction",
+          "options": [
+            "Interdiction de fumer",
+            "Flammes nues interdites",
+            "Interdit aux piétons",
+            "Interdiction d’éteindre avec de l’eau"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Interdiction de fumer. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/b45fce3c538fc76b.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "a35e6e61",
+          "difficulte": "moyen",
+          "nom_commun": "Flammes nues interdites",
+          "nom_scientifique": "Flammes nues interdites",
+          "groupe": "interdiction",
+          "options": [
+            "Flammes nues interdites",
+            "Interdit aux piétons",
+            "Interdiction d’éteindre avec de l’eau",
+            "Eau non potable"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Flammes nues interdites. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/29cfb893b63e182b.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "dcd753b0",
+          "difficulte": "difficile",
+          "nom_commun": "Interdit aux piétons",
+          "nom_scientifique": "Interdit aux piétons",
+          "groupe": "interdiction",
+          "options": [
+            "Interdit aux piétons",
+            "Interdiction d’éteindre avec de l’eau",
+            "Eau non potable",
+            "Entrée interdite aux personnes non autorisées"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Interdit aux piétons. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/c8dd651017d3b789.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "6b4a8c40",
+          "difficulte": "facile",
+          "nom_commun": "Interdiction d’éteindre avec de l’eau",
+          "nom_scientifique": "Interdiction d’éteindre avec de l’eau",
+          "groupe": "interdiction",
+          "options": [
+            "Interdiction d’éteindre avec de l’eau",
+            "Eau non potable",
+            "Entrée interdite aux personnes non autorisées",
+            "Interdit aux chariots"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Interdiction d’éteindre avec de l’eau. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/56fd57e874cd204c.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "f2016dc0",
+          "difficulte": "moyen",
+          "nom_commun": "Eau non potable",
+          "nom_scientifique": "Eau non potable",
+          "groupe": "interdiction",
+          "options": [
+            "Eau non potable",
+            "Entrée interdite aux personnes non autorisées",
+            "Interdit aux chariots",
+            "Interdiction de toucher"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Eau non potable. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/3e6d9acdf0aa5d2c.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "0b394aac",
+          "difficulte": "difficile",
+          "nom_commun": "Entrée interdite aux personnes non autorisées",
+          "nom_scientifique": "Entrée interdite aux personnes non autorisées",
+          "groupe": "interdiction",
+          "options": [
+            "Entrée interdite aux personnes non autorisées",
+            "Interdit aux chariots",
+            "Interdiction de toucher",
+            "Protection oculaire"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Entrée interdite aux personnes non autorisées. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/4e4f6c34f5744946.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "93abb184",
+          "difficulte": "facile",
+          "nom_commun": "Interdit aux chariots",
+          "nom_scientifique": "Interdit aux chariots",
+          "groupe": "interdiction",
+          "options": [
+            "Interdit aux chariots",
+            "Interdiction de toucher",
+            "Protection oculaire",
+            "Casque de protection"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Interdit aux chariots. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/ab35414e9ea048ab.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "46767727",
+          "difficulte": "moyen",
+          "nom_commun": "Interdiction de toucher",
+          "nom_scientifique": "Interdiction de toucher",
+          "groupe": "interdiction",
+          "options": [
+            "Interdiction de toucher",
+            "Protection oculaire",
+            "Casque de protection",
+            "Protection auditive"
+          ],
+          "indice": "Interdiction",
+          "description": "Pictogramme interdiction, sans nom écrit.",
+          "explication": "Interdiction de toucher. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/01c1274ffc98bbb7.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "obligation",
+      "label": "Obligation",
+      "questions": [
+        {
+          "id": "16256af9",
+          "difficulte": "difficile",
+          "nom_commun": "Protection oculaire",
+          "nom_scientifique": "Protection oculaire",
+          "groupe": "obligation",
+          "options": [
+            "Protection oculaire",
+            "Casque de protection",
+            "Protection auditive",
+            "Protection obligatoire des voies respiratoires"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Protection oculaire. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/fdd356568db21eb1.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "c0b85d56",
+          "difficulte": "facile",
+          "nom_commun": "Casque de protection",
+          "nom_scientifique": "Casque de protection",
+          "groupe": "obligation",
+          "options": [
+            "Casque de protection",
+            "Protection auditive",
+            "Protection obligatoire des voies respiratoires",
+            "Chaussures de sécurité"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Casque de protection. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/2bc778d0aca15b51.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "599bfdfa",
+          "difficulte": "moyen",
+          "nom_commun": "Protection auditive",
+          "nom_scientifique": "Protection auditive",
+          "groupe": "obligation",
+          "options": [
+            "Protection auditive",
+            "Protection obligatoire des voies respiratoires",
+            "Chaussures de sécurité",
+            "Gants de protection"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Protection auditive. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/e1836c58e4f646d9.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "949eb7ae",
+          "difficulte": "difficile",
+          "nom_commun": "Protection obligatoire des voies respiratoires",
+          "nom_scientifique": "Protection obligatoire des voies respiratoires",
+          "groupe": "obligation",
+          "options": [
+            "Protection obligatoire des voies respiratoires",
+            "Chaussures de sécurité",
+            "Gants de protection",
+            "Vêtements de protection"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Protection obligatoire des voies respiratoires. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/5c7d7795a2fc6938.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "e5c0e602",
+          "difficulte": "facile",
+          "nom_commun": "Chaussures de sécurité",
+          "nom_scientifique": "Chaussures de sécurité",
+          "groupe": "obligation",
+          "options": [
+            "Chaussures de sécurité",
+            "Gants de protection",
+            "Vêtements de protection",
+            "Visière de protection"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Chaussures de sécurité. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/a982ded33a2f11ca.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "dda63958",
+          "difficulte": "moyen",
+          "nom_commun": "Gants de protection",
+          "nom_scientifique": "Gants de protection",
+          "groupe": "obligation",
+          "options": [
+            "Gants de protection",
+            "Vêtements de protection",
+            "Visière de protection",
+            "Harnais de sécurité"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Gants de protection. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/6078cbe37dc53569.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "5f9ad519",
+          "difficulte": "difficile",
+          "nom_commun": "Vêtements de protection",
+          "nom_scientifique": "Vêtements de protection",
+          "groupe": "obligation",
+          "options": [
+            "Vêtements de protection",
+            "Visière de protection",
+            "Harnais de sécurité",
+            "Passage obligatoire pour piétons"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Vêtements de protection. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/1625792c1081ec7e.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "cb7fef94",
+          "difficulte": "facile",
+          "nom_commun": "Visière de protection",
+          "nom_scientifique": "Visière de protection",
+          "groupe": "obligation",
+          "options": [
+            "Visière de protection",
+            "Harnais de sécurité",
+            "Passage obligatoire pour piétons",
+            "Obligation générale"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Visière de protection. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/5611d822a3275b5e.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "55049d80",
+          "difficulte": "moyen",
+          "nom_commun": "Harnais de sécurité",
+          "nom_scientifique": "Harnais de sécurité",
+          "groupe": "obligation",
+          "options": [
+            "Harnais de sécurité",
+            "Passage obligatoire pour piétons",
+            "Obligation générale",
+            "Consulter le manuel ou la notice d’instructions"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Harnais de sécurité. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/bbc22a2bf4df458a.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "2e5550d7",
+          "difficulte": "difficile",
+          "nom_commun": "Passage obligatoire pour piétons",
+          "nom_scientifique": "Passage obligatoire pour piétons",
+          "groupe": "obligation",
+          "options": [
+            "Passage obligatoire pour piétons",
+            "Obligation générale",
+            "Consulter le manuel ou la notice d’instructions",
+            "Sortie de secours vers la gauche"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Passage obligatoire pour piétons. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/be22246223e8f1af.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "779a7712",
+          "difficulte": "facile",
+          "nom_commun": "Obligation générale",
+          "nom_scientifique": "Obligation générale",
+          "groupe": "obligation",
+          "options": [
+            "Obligation générale",
+            "Consulter le manuel ou la notice d’instructions",
+            "Sortie de secours vers la gauche",
+            "Sortie de secours vers la droite"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Obligation générale. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/dee3e92a3600df77.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "c8ac3722",
+          "difficulte": "moyen",
+          "nom_commun": "Consulter le manuel ou la notice d’instructions",
+          "nom_scientifique": "Consulter le manuel ou la notice d’instructions",
+          "groupe": "obligation",
+          "options": [
+            "Consulter le manuel ou la notice d’instructions",
+            "Sortie de secours vers la gauche",
+            "Sortie de secours vers la droite",
+            "Point de rassemblement après évacuation"
+          ],
+          "indice": "Obligation",
+          "description": "Pictogramme obligation, sans nom écrit.",
+          "explication": "Consulter le manuel ou la notice d’instructions. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/c40ec13258784690.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "secours",
+      "label": "Secours",
+      "questions": [
+        {
+          "id": "afd5816d",
+          "difficulte": "difficile",
+          "nom_commun": "Sortie de secours vers la gauche",
+          "nom_scientifique": "Sortie de secours vers la gauche",
+          "groupe": "secours",
+          "options": [
+            "Sortie de secours vers la gauche",
+            "Sortie de secours vers la droite",
+            "Point de rassemblement après évacuation",
+            "Refuge temporaire d’évacuation"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Sortie de secours vers la gauche. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/cfc3e45227c3a18a.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "e6a67f0d",
+          "difficulte": "facile",
+          "nom_commun": "Sortie de secours vers la droite",
+          "nom_scientifique": "Sortie de secours vers la droite",
+          "groupe": "secours",
+          "options": [
+            "Sortie de secours vers la droite",
+            "Point de rassemblement après évacuation",
+            "Refuge temporaire d’évacuation",
+            "Défibrillateur automatique externe"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Sortie de secours vers la droite. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/7a3db9d6f50a76f1.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "360316bb",
+          "difficulte": "moyen",
+          "nom_commun": "Point de rassemblement après évacuation",
+          "nom_scientifique": "Point de rassemblement après évacuation",
+          "groupe": "secours",
+          "options": [
+            "Point de rassemblement après évacuation",
+            "Refuge temporaire d’évacuation",
+            "Défibrillateur automatique externe",
+            "Premiers secours"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Point de rassemblement après évacuation. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/5c763600e04d747d.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "ef61c95b",
+          "difficulte": "difficile",
+          "nom_commun": "Refuge temporaire d’évacuation",
+          "nom_scientifique": "Refuge temporaire d’évacuation",
+          "groupe": "secours",
+          "options": [
+            "Refuge temporaire d’évacuation",
+            "Défibrillateur automatique externe",
+            "Premiers secours",
+            "Civière"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Refuge temporaire d’évacuation. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/b33ae7fd0be7430f.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "95b08606",
+          "difficulte": "facile",
+          "nom_commun": "Défibrillateur automatique externe",
+          "nom_scientifique": "Défibrillateur automatique externe",
+          "groupe": "secours",
+          "options": [
+            "Défibrillateur automatique externe",
+            "Premiers secours",
+            "Civière",
+            "Douche de sécurité"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Défibrillateur automatique externe. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/1c3c36636bdac7e2.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "fc0545d6",
+          "difficulte": "moyen",
+          "nom_commun": "Premiers secours",
+          "nom_scientifique": "Premiers secours",
+          "groupe": "secours",
+          "options": [
+            "Premiers secours",
+            "Civière",
+            "Douche de sécurité",
+            "Rinçage des yeux"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Premiers secours. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/0c3a44094739a64f.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "f59a62c3",
+          "difficulte": "difficile",
+          "nom_commun": "Civière",
+          "nom_scientifique": "Civière",
+          "groupe": "secours",
+          "options": [
+            "Civière",
+            "Douche de sécurité",
+            "Rinçage des yeux",
+            "Téléphone d’urgence"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Civière. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/0bd38629a6289bad.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "45db9e78",
+          "difficulte": "facile",
+          "nom_commun": "Douche de sécurité",
+          "nom_scientifique": "Douche de sécurité",
+          "groupe": "secours",
+          "options": [
+            "Douche de sécurité",
+            "Rinçage des yeux",
+            "Téléphone d’urgence",
+            "Ensemble d’équipements de lutte contre l’incendie"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Douche de sécurité. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/371529142632649a.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "7a5a9345",
+          "difficulte": "moyen",
+          "nom_commun": "Rinçage des yeux",
+          "nom_scientifique": "Rinçage des yeux",
+          "groupe": "secours",
+          "options": [
+            "Rinçage des yeux",
+            "Téléphone d’urgence",
+            "Ensemble d’équipements de lutte contre l’incendie",
+            "Point d’alarme incendie"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Rinçage des yeux. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/e3cd83dd88b0f877.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "258413cc",
+          "difficulte": "difficile",
+          "nom_commun": "Téléphone d’urgence",
+          "nom_scientifique": "Téléphone d’urgence",
+          "groupe": "secours",
+          "options": [
+            "Téléphone d’urgence",
+            "Ensemble d’équipements de lutte contre l’incendie",
+            "Point d’alarme incendie",
+            "Lance à incendie"
+          ],
+          "indice": "Secours",
+          "description": "Pictogramme secours, sans nom écrit.",
+          "explication": "Téléphone d’urgence. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/c2838e87b3fd6cd8.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "incendie",
+      "label": "Incendie",
+      "questions": [
+        {
+          "id": "d4ba1497",
+          "difficulte": "facile",
+          "nom_commun": "Ensemble d’équipements de lutte contre l’incendie",
+          "nom_scientifique": "Ensemble d’équipements de lutte contre l’incendie",
+          "groupe": "incendie",
+          "options": [
+            "Ensemble d’équipements de lutte contre l’incendie",
+            "Point d’alarme incendie",
+            "Lance à incendie",
+            "Échelle"
+          ],
+          "indice": "Incendie",
+          "description": "Pictogramme incendie, sans nom écrit.",
+          "explication": "Ensemble d’équipements de lutte contre l’incendie. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/ec5ade5cf854936b.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "3106dc02",
+          "difficulte": "moyen",
+          "nom_commun": "Point d’alarme incendie",
+          "nom_scientifique": "Point d’alarme incendie",
+          "groupe": "incendie",
+          "options": [
+            "Point d’alarme incendie",
+            "Lance à incendie",
+            "Échelle",
+            "Extincteur"
+          ],
+          "indice": "Incendie",
+          "description": "Pictogramme incendie, sans nom écrit.",
+          "explication": "Point d’alarme incendie. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/db4760aedae367a2.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "42fec933",
+          "difficulte": "difficile",
+          "nom_commun": "Lance à incendie",
+          "nom_scientifique": "Lance à incendie",
+          "groupe": "incendie",
+          "options": [
+            "Lance à incendie",
+            "Échelle",
+            "Extincteur",
+            "Téléphone en cas d’incendie"
+          ],
+          "indice": "Incendie",
+          "description": "Pictogramme incendie, sans nom écrit.",
+          "explication": "Lance à incendie. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/10ea21a8846e07e4.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "276737f3",
+          "difficulte": "facile",
+          "nom_commun": "Échelle",
+          "nom_scientifique": "Échelle",
+          "groupe": "incendie",
+          "options": [
+            "Échelle",
+            "Extincteur",
+            "Téléphone en cas d’incendie",
+            "Champ magnétique"
+          ],
+          "indice": "Incendie",
+          "description": "Pictogramme incendie, sans nom écrit.",
+          "explication": "Échelle. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/9c14f28f8b8f3d8f.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "91c44de5",
+          "difficulte": "moyen",
+          "nom_commun": "Extincteur",
+          "nom_scientifique": "Extincteur",
+          "groupe": "incendie",
+          "options": [
+            "Extincteur",
+            "Téléphone en cas d’incendie",
+            "Champ magnétique",
+            "Charges suspendues"
+          ],
+          "indice": "Incendie",
+          "description": "Pictogramme incendie, sans nom écrit.",
+          "explication": "Extincteur. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/4d8e8edb13aacd0a.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        },
+        {
+          "id": "d62233c5",
+          "difficulte": "difficile",
+          "nom_commun": "Téléphone en cas d’incendie",
+          "nom_scientifique": "Téléphone en cas d’incendie",
+          "groupe": "incendie",
+          "options": [
+            "Téléphone en cas d’incendie",
+            "Champ magnétique",
+            "Charges suspendues",
+            "Chariots élévateurs"
+          ],
+          "indice": "Incendie",
+          "description": "Pictogramme incendie, sans nom écrit.",
+          "explication": "Téléphone en cas d’incendie. Nom français de la plaquette INRS ED 885.",
+          "image": "/assets/lot2/pictos/afcc647e4c20f62c.jpg",
+          "credit": {
+            "artist": "INRS",
+            "license": "Reproduction sans modification",
+            "licenseUrl": "https://www.inrs.fr/",
+            "sourceUrl": "https://www.inrs.fr/",
+            "label": "Pictogramme : INRS"
+          }
+        }
+      ]
+    }
+  ]
+}

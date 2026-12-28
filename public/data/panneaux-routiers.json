@@ -1,0 +1,1201 @@
+{
+  "id": "panneaux-routiers",
+  "categorie": "Panneaux routiers",
+  "description": "Donner le sens d’un panneau routier. Dessins Cerema, sans nom de lieu sur la face.",
+  "media": "sign",
+  "groupes": [
+    {
+      "id": "danger",
+      "label": "Panneaux de danger",
+      "questions": [
+        {
+          "id": "A1a",
+          "difficulte": "facile",
+          "nom_commun": "Virage à droite",
+          "nom_scientifique": "Virage à droite",
+          "groupe": "danger",
+          "code": "A1a",
+          "options": [
+            "Virage à droite",
+            "Virage à gauche",
+            "Succession de virages dont le premier est à droite",
+            "Succession de virages dont le premier est à gauche"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A1a : Virage à droite. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/c986f5b75313a19f.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A1b",
+          "difficulte": "moyen",
+          "nom_commun": "Virage à gauche",
+          "nom_scientifique": "Virage à gauche",
+          "groupe": "danger",
+          "code": "A1b",
+          "options": [
+            "Virage à gauche",
+            "Succession de virages dont le premier est à droite",
+            "Succession de virages dont le premier est à gauche",
+            "Cassis ou dos-d’âne"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A1b : Virage à gauche. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/2579baca28233daa.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A1c",
+          "difficulte": "difficile",
+          "nom_commun": "Succession de virages dont le premier est à droite",
+          "nom_scientifique": "Succession de virages dont le premier est à droite",
+          "groupe": "danger",
+          "code": "A1c",
+          "options": [
+            "Succession de virages dont le premier est à droite",
+            "Succession de virages dont le premier est à gauche",
+            "Cassis ou dos-d’âne",
+            "Ralentisseur de type dos-d’âne"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A1c : Succession de virages dont le premier est à droite. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/ef817fedd38215dc.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A1d",
+          "difficulte": "facile",
+          "nom_commun": "Succession de virages dont le premier est à gauche",
+          "nom_scientifique": "Succession de virages dont le premier est à gauche",
+          "groupe": "danger",
+          "code": "A1d",
+          "options": [
+            "Succession de virages dont le premier est à gauche",
+            "Cassis ou dos-d’âne",
+            "Ralentisseur de type dos-d’âne",
+            "Chaussée rétrécie"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A1d : Succession de virages dont le premier est à gauche. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/ab32464f5797da38.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A2a",
+          "difficulte": "moyen",
+          "nom_commun": "Cassis ou dos-d’âne",
+          "nom_scientifique": "Cassis ou dos-d’âne",
+          "groupe": "danger",
+          "code": "A2a",
+          "options": [
+            "Cassis ou dos-d’âne",
+            "Ralentisseur de type dos-d’âne",
+            "Chaussée rétrécie",
+            "Chaussée rétrécie par la droite"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A2a : Cassis ou dos-d’âne. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/3bbd8c6ebfcc925a.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A2b",
+          "difficulte": "difficile",
+          "nom_commun": "Ralentisseur de type dos-d’âne",
+          "nom_scientifique": "Ralentisseur de type dos-d’âne",
+          "groupe": "danger",
+          "code": "A2b",
+          "options": [
+            "Ralentisseur de type dos-d’âne",
+            "Chaussée rétrécie",
+            "Chaussée rétrécie par la droite",
+            "Chaussée rétrécie par la gauche"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A2b : Ralentisseur de type dos-d’âne. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/7b44710ffadea83b.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A3",
+          "difficulte": "facile",
+          "nom_commun": "Chaussée rétrécie",
+          "nom_scientifique": "Chaussée rétrécie",
+          "groupe": "danger",
+          "code": "A3",
+          "options": [
+            "Chaussée rétrécie",
+            "Chaussée rétrécie par la droite",
+            "Chaussée rétrécie par la gauche",
+            "Chaussée particulièrement glissante"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A3 : Chaussée rétrécie. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/68c76bc68cd29bb8.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A3a",
+          "difficulte": "moyen",
+          "nom_commun": "Chaussée rétrécie par la droite",
+          "nom_scientifique": "Chaussée rétrécie par la droite",
+          "groupe": "danger",
+          "code": "A3a",
+          "options": [
+            "Chaussée rétrécie par la droite",
+            "Chaussée rétrécie par la gauche",
+            "Chaussée particulièrement glissante",
+            "Pont mobile"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A3a : Chaussée rétrécie par la droite. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/944c2df65a6834bc.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A3b",
+          "difficulte": "difficile",
+          "nom_commun": "Chaussée rétrécie par la gauche",
+          "nom_scientifique": "Chaussée rétrécie par la gauche",
+          "groupe": "danger",
+          "code": "A3b",
+          "options": [
+            "Chaussée rétrécie par la gauche",
+            "Chaussée particulièrement glissante",
+            "Pont mobile",
+            "Passage à niveau muni de barrières à fonctionnement manuel ou demi-barrières automatiques"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A3b : Chaussée rétrécie par la gauche. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/0d0dbbbba043bec3.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A4",
+          "difficulte": "facile",
+          "nom_commun": "Chaussée particulièrement glissante",
+          "nom_scientifique": "Chaussée particulièrement glissante",
+          "groupe": "danger",
+          "code": "A4",
+          "options": [
+            "Chaussée particulièrement glissante",
+            "Pont mobile",
+            "Passage à niveau muni de barrières à fonctionnement manuel ou demi-barrières automatiques",
+            "Passage à niveau sans barrière ni demi-barrière"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A4 : Chaussée particulièrement glissante. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/74d4a02724194bf6.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A6",
+          "difficulte": "moyen",
+          "nom_commun": "Pont mobile",
+          "nom_scientifique": "Pont mobile",
+          "groupe": "danger",
+          "code": "A6",
+          "options": [
+            "Pont mobile",
+            "Passage à niveau muni de barrières à fonctionnement manuel ou demi-barrières automatiques",
+            "Passage à niveau sans barrière ni demi-barrière",
+            "Endroit fréquenté par les enfants"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A6 : Pont mobile. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/c032e92eb51b45da.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A7",
+          "difficulte": "difficile",
+          "nom_commun": "Passage à niveau muni de barrières à fonctionnement manuel ou demi-barrières automatiques",
+          "nom_scientifique": "Passage à niveau muni de barrières à fonctionnement manuel ou demi-barrières automatiques",
+          "groupe": "danger",
+          "code": "A7",
+          "options": [
+            "Passage à niveau muni de barrières à fonctionnement manuel ou demi-barrières automatiques",
+            "Passage à niveau sans barrière ni demi-barrière",
+            "Endroit fréquenté par les enfants",
+            "Passage pour piétons"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A7 : Passage à niveau muni de barrières à fonctionnement manuel ou demi-barrières automatiques. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/89d7dd05dc4a1b27.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A8",
+          "difficulte": "facile",
+          "nom_commun": "Passage à niveau sans barrière ni demi-barrière",
+          "nom_scientifique": "Passage à niveau sans barrière ni demi-barrière",
+          "groupe": "danger",
+          "code": "A8",
+          "options": [
+            "Passage à niveau sans barrière ni demi-barrière",
+            "Endroit fréquenté par les enfants",
+            "Passage pour piétons",
+            "Autres dangers"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A8 : Passage à niveau sans barrière ni demi-barrière. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/647b58f19f24f27a.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A13a",
+          "difficulte": "moyen",
+          "nom_commun": "Endroit fréquenté par les enfants",
+          "nom_scientifique": "Endroit fréquenté par les enfants",
+          "groupe": "danger",
+          "code": "A13a",
+          "options": [
+            "Endroit fréquenté par les enfants",
+            "Passage pour piétons",
+            "Autres dangers",
+            "Passage d’animaux domestiques"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A13a : Endroit fréquenté par les enfants. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/fd233a5cacf120f9.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A13b",
+          "difficulte": "difficile",
+          "nom_commun": "Passage pour piétons",
+          "nom_scientifique": "Passage pour piétons",
+          "groupe": "danger",
+          "code": "A13b",
+          "options": [
+            "Passage pour piétons",
+            "Autres dangers",
+            "Passage d’animaux domestiques",
+            "Passage d’animaux sauvages"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A13b : Passage pour piétons. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/c1aad9c955f161be.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A14",
+          "difficulte": "facile",
+          "nom_commun": "Autres dangers",
+          "nom_scientifique": "Autres dangers",
+          "groupe": "danger",
+          "code": "A14",
+          "options": [
+            "Autres dangers",
+            "Passage d’animaux domestiques",
+            "Passage d’animaux sauvages",
+            "Passage de cavaliers"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A14 : Autres dangers. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/cc99aa5afc8def60.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A15a1",
+          "difficulte": "moyen",
+          "nom_commun": "Passage d’animaux domestiques",
+          "nom_scientifique": "Passage d’animaux domestiques",
+          "groupe": "danger",
+          "code": "A15a1",
+          "options": [
+            "Passage d’animaux domestiques",
+            "Passage d’animaux sauvages",
+            "Passage de cavaliers",
+            "Descente dangereuse"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A15a1 : Passage d’animaux domestiques. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/e4e14bf0ac4997ec.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A15b",
+          "difficulte": "difficile",
+          "nom_commun": "Passage d’animaux sauvages",
+          "nom_scientifique": "Passage d’animaux sauvages",
+          "groupe": "danger",
+          "code": "A15b",
+          "options": [
+            "Passage d’animaux sauvages",
+            "Passage de cavaliers",
+            "Descente dangereuse",
+            "Annonce de feux tricolores"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A15b : Passage d’animaux sauvages. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/d6a5ac1e9d7a6b18.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A15c",
+          "difficulte": "facile",
+          "nom_commun": "Passage de cavaliers",
+          "nom_scientifique": "Passage de cavaliers",
+          "groupe": "danger",
+          "code": "A15c",
+          "options": [
+            "Passage de cavaliers",
+            "Descente dangereuse",
+            "Annonce de feux tricolores",
+            "Circulation dans les deux sens"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A15c : Passage de cavaliers. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/e74151f1308dade9.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A16",
+          "difficulte": "moyen",
+          "nom_commun": "Descente dangereuse",
+          "nom_scientifique": "Descente dangereuse",
+          "groupe": "danger",
+          "code": "A16",
+          "options": [
+            "Descente dangereuse",
+            "Annonce de feux tricolores",
+            "Circulation dans les deux sens",
+            "Risque de chute de pierres ou de pierres tombées"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A16 : Descente dangereuse. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/132d572149d39900.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A17",
+          "difficulte": "difficile",
+          "nom_commun": "Annonce de feux tricolores",
+          "nom_scientifique": "Annonce de feux tricolores",
+          "groupe": "danger",
+          "code": "A17",
+          "options": [
+            "Annonce de feux tricolores",
+            "Circulation dans les deux sens",
+            "Risque de chute de pierres ou de pierres tombées",
+            "Débouché sur un quai ou une berge"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A17 : Annonce de feux tricolores. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/3a14135191d8d63e.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A18",
+          "difficulte": "facile",
+          "nom_commun": "Circulation dans les deux sens",
+          "nom_scientifique": "Circulation dans les deux sens",
+          "groupe": "danger",
+          "code": "A18",
+          "options": [
+            "Circulation dans les deux sens",
+            "Risque de chute de pierres ou de pierres tombées",
+            "Débouché sur un quai ou une berge",
+            "Débouché de cyclistes venant de droite ou de gauche"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A18 : Circulation dans les deux sens. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/a3b4b151b5d3acb4.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A19",
+          "difficulte": "moyen",
+          "nom_commun": "Risque de chute de pierres ou de pierres tombées",
+          "nom_scientifique": "Risque de chute de pierres ou de pierres tombées",
+          "groupe": "danger",
+          "code": "A19",
+          "options": [
+            "Risque de chute de pierres ou de pierres tombées",
+            "Débouché sur un quai ou une berge",
+            "Débouché de cyclistes venant de droite ou de gauche",
+            "Traversée d’une aire de danger aérien"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A19 : Risque de chute de pierres ou de pierres tombées. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/d994c0a5547edaf7.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A20",
+          "difficulte": "difficile",
+          "nom_commun": "Débouché sur un quai ou une berge",
+          "nom_scientifique": "Débouché sur un quai ou une berge",
+          "groupe": "danger",
+          "code": "A20",
+          "options": [
+            "Débouché sur un quai ou une berge",
+            "Débouché de cyclistes venant de droite ou de gauche",
+            "Traversée d’une aire de danger aérien",
+            "Vent latéral"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A20 : Débouché sur un quai ou une berge. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/c809788e74923e53.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A21",
+          "difficulte": "facile",
+          "nom_commun": "Débouché de cyclistes venant de droite ou de gauche",
+          "nom_scientifique": "Débouché de cyclistes venant de droite ou de gauche",
+          "groupe": "danger",
+          "code": "A21",
+          "options": [
+            "Débouché de cyclistes venant de droite ou de gauche",
+            "Traversée d’une aire de danger aérien",
+            "Vent latéral",
+            "Intersection où le conducteur doit céder le passage à droite"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A21 : Débouché de cyclistes venant de droite ou de gauche. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/d5ed0d4ec466302b.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A23",
+          "difficulte": "moyen",
+          "nom_commun": "Traversée d’une aire de danger aérien",
+          "nom_scientifique": "Traversée d’une aire de danger aérien",
+          "groupe": "danger",
+          "code": "A23",
+          "options": [
+            "Traversée d’une aire de danger aérien",
+            "Vent latéral",
+            "Intersection où le conducteur doit céder le passage à droite",
+            "Intersection avec une route dont les usagers doivent céder le passage"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A23 : Traversée d’une aire de danger aérien. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/1db24f166ea77d8b.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "A24",
+          "difficulte": "difficile",
+          "nom_commun": "Vent latéral",
+          "nom_scientifique": "Vent latéral",
+          "groupe": "danger",
+          "code": "A24",
+          "options": [
+            "Vent latéral",
+            "Intersection où le conducteur doit céder le passage à droite",
+            "Intersection avec une route dont les usagers doivent céder le passage",
+            "Cédez le passage à l’intersection"
+          ],
+          "indice": "Panneaux de danger",
+          "description": "Panneaux de danger. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau A24 : Vent latéral. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/87da780f358c7802.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "priorite",
+      "label": "Intersections et priorités",
+      "questions": [
+        {
+          "id": "AB1",
+          "difficulte": "facile",
+          "nom_commun": "Intersection où le conducteur doit céder le passage à droite",
+          "nom_scientifique": "Intersection où le conducteur doit céder le passage à droite",
+          "groupe": "priorite",
+          "code": "AB1",
+          "options": [
+            "Intersection où le conducteur doit céder le passage à droite",
+            "Intersection avec une route dont les usagers doivent céder le passage",
+            "Cédez le passage à l’intersection",
+            "Cédez le passage, signal avancé"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB1 : Intersection où le conducteur doit céder le passage à droite. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/34c550c2a74df187.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB2",
+          "difficulte": "moyen",
+          "nom_commun": "Intersection avec une route dont les usagers doivent céder le passage",
+          "nom_scientifique": "Intersection avec une route dont les usagers doivent céder le passage",
+          "groupe": "priorite",
+          "code": "AB2",
+          "options": [
+            "Intersection avec une route dont les usagers doivent céder le passage",
+            "Cédez le passage à l’intersection",
+            "Cédez le passage, signal avancé",
+            "Arrêt à l’intersection"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB2 : Intersection avec une route dont les usagers doivent céder le passage. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/8fb11bf84eb6445d.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB3a",
+          "difficulte": "difficile",
+          "nom_commun": "Cédez le passage à l’intersection",
+          "nom_scientifique": "Cédez le passage à l’intersection",
+          "groupe": "priorite",
+          "code": "AB3a",
+          "options": [
+            "Cédez le passage à l’intersection",
+            "Cédez le passage, signal avancé",
+            "Arrêt à l’intersection",
+            "Arrêt à l’intersection, signal avancé"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB3a : Cédez le passage à l’intersection. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/bd5decd53b978fd1.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB3b",
+          "difficulte": "facile",
+          "nom_commun": "Cédez le passage, signal avancé",
+          "nom_scientifique": "Cédez le passage, signal avancé",
+          "groupe": "priorite",
+          "code": "AB3b",
+          "options": [
+            "Cédez le passage, signal avancé",
+            "Arrêt à l’intersection",
+            "Arrêt à l’intersection, signal avancé",
+            "Indication du caractère prioritaire d’une route"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB3b : Cédez le passage, signal avancé. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/40c3d3bbd86d5883.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB4",
+          "difficulte": "moyen",
+          "nom_commun": "Arrêt à l’intersection",
+          "nom_scientifique": "Arrêt à l’intersection",
+          "groupe": "priorite",
+          "code": "AB4",
+          "options": [
+            "Arrêt à l’intersection",
+            "Arrêt à l’intersection, signal avancé",
+            "Indication du caractère prioritaire d’une route",
+            "Fin du caractère prioritaire d’une route"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB4 : Arrêt à l’intersection. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/2a7e882c7dc2b458.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB5",
+          "difficulte": "difficile",
+          "nom_commun": "Arrêt à l’intersection, signal avancé",
+          "nom_scientifique": "Arrêt à l’intersection, signal avancé",
+          "groupe": "priorite",
+          "code": "AB5",
+          "options": [
+            "Arrêt à l’intersection, signal avancé",
+            "Indication du caractère prioritaire d’une route",
+            "Fin du caractère prioritaire d’une route",
+            "Carrefour à sens giratoire"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB5 : Arrêt à l’intersection, signal avancé. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/c0cf41f2e85b541c.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB6",
+          "difficulte": "facile",
+          "nom_commun": "Indication du caractère prioritaire d’une route",
+          "nom_scientifique": "Indication du caractère prioritaire d’une route",
+          "groupe": "priorite",
+          "code": "AB6",
+          "options": [
+            "Indication du caractère prioritaire d’une route",
+            "Fin du caractère prioritaire d’une route",
+            "Carrefour à sens giratoire",
+            "Circulation interdite à tout véhicule dans les deux sens"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB6 : Indication du caractère prioritaire d’une route. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/e38602e9f9bcb00c.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB7",
+          "difficulte": "moyen",
+          "nom_commun": "Fin du caractère prioritaire d’une route",
+          "nom_scientifique": "Fin du caractère prioritaire d’une route",
+          "groupe": "priorite",
+          "code": "AB7",
+          "options": [
+            "Fin du caractère prioritaire d’une route",
+            "Carrefour à sens giratoire",
+            "Circulation interdite à tout véhicule dans les deux sens",
+            "Sens interdit à tout véhicule"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB7 : Fin du caractère prioritaire d’une route. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/7733bf4b55047c21.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "AB25",
+          "difficulte": "difficile",
+          "nom_commun": "Carrefour à sens giratoire",
+          "nom_scientifique": "Carrefour à sens giratoire",
+          "groupe": "priorite",
+          "code": "AB25",
+          "options": [
+            "Carrefour à sens giratoire",
+            "Circulation interdite à tout véhicule dans les deux sens",
+            "Sens interdit à tout véhicule",
+            "Interdiction de tourner à gauche à la prochaine intersection"
+          ],
+          "indice": "Intersections et priorités",
+          "description": "Intersections et priorités. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau AB25 : Carrefour à sens giratoire. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/ff13df708d094492.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interdiction",
+      "label": "Interdictions",
+      "questions": [
+        {
+          "id": "B0",
+          "difficulte": "facile",
+          "nom_commun": "Circulation interdite à tout véhicule dans les deux sens",
+          "nom_scientifique": "Circulation interdite à tout véhicule dans les deux sens",
+          "groupe": "interdiction",
+          "code": "B0",
+          "options": [
+            "Circulation interdite à tout véhicule dans les deux sens",
+            "Sens interdit à tout véhicule",
+            "Interdiction de tourner à gauche à la prochaine intersection",
+            "Interdiction de tourner à droite à la prochaine intersection"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B0 : Circulation interdite à tout véhicule dans les deux sens. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/84115453676a14a8.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B1",
+          "difficulte": "moyen",
+          "nom_commun": "Sens interdit à tout véhicule",
+          "nom_scientifique": "Sens interdit à tout véhicule",
+          "groupe": "interdiction",
+          "code": "B1",
+          "options": [
+            "Sens interdit à tout véhicule",
+            "Interdiction de tourner à gauche à la prochaine intersection",
+            "Interdiction de tourner à droite à la prochaine intersection",
+            "Interdiction de faire demi-tour jusqu’à la prochaine intersection"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B1 : Sens interdit à tout véhicule. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/44b1099023429ccd.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B2a",
+          "difficulte": "difficile",
+          "nom_commun": "Interdiction de tourner à gauche à la prochaine intersection",
+          "nom_scientifique": "Interdiction de tourner à gauche à la prochaine intersection",
+          "groupe": "interdiction",
+          "code": "B2a",
+          "options": [
+            "Interdiction de tourner à gauche à la prochaine intersection",
+            "Interdiction de tourner à droite à la prochaine intersection",
+            "Interdiction de faire demi-tour jusqu’à la prochaine intersection",
+            "Interdiction de dépasser tous les véhicules à moteur autres que ceux à deux roues sans side-car"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B2a : Interdiction de tourner à gauche à la prochaine intersection. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/76da2d01a24465f6.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B2b",
+          "difficulte": "facile",
+          "nom_commun": "Interdiction de tourner à droite à la prochaine intersection",
+          "nom_scientifique": "Interdiction de tourner à droite à la prochaine intersection",
+          "groupe": "interdiction",
+          "code": "B2b",
+          "options": [
+            "Interdiction de tourner à droite à la prochaine intersection",
+            "Interdiction de faire demi-tour jusqu’à la prochaine intersection",
+            "Interdiction de dépasser tous les véhicules à moteur autres que ceux à deux roues sans side-car",
+            "Stationnement interdit"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B2b : Interdiction de tourner à droite à la prochaine intersection. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/982ac5c688f32c65.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B2c",
+          "difficulte": "moyen",
+          "nom_commun": "Interdiction de faire demi-tour jusqu’à la prochaine intersection",
+          "nom_scientifique": "Interdiction de faire demi-tour jusqu’à la prochaine intersection",
+          "groupe": "interdiction",
+          "code": "B2c",
+          "options": [
+            "Interdiction de faire demi-tour jusqu’à la prochaine intersection",
+            "Interdiction de dépasser tous les véhicules à moteur autres que ceux à deux roues sans side-car",
+            "Stationnement interdit",
+            "Accès interdit aux véhicules à moteur, sauf cyclomoteurs"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B2c : Interdiction de faire demi-tour jusqu’à la prochaine intersection. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/7fdbe693fc18e676.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B3",
+          "difficulte": "difficile",
+          "nom_commun": "Interdiction de dépasser tous les véhicules à moteur autres que ceux à deux roues sans side-car",
+          "nom_scientifique": "Interdiction de dépasser tous les véhicules à moteur autres que ceux à deux roues sans side-car",
+          "groupe": "interdiction",
+          "code": "B3",
+          "options": [
+            "Interdiction de dépasser tous les véhicules à moteur autres que ceux à deux roues sans side-car",
+            "Stationnement interdit",
+            "Accès interdit aux véhicules à moteur, sauf cyclomoteurs",
+            "Accès interdit à tous les véhicules à moteur"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B3 : Interdiction de dépasser tous les véhicules à moteur autres que ceux à deux roues sans side-car. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/bed15262a4809624.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B6a1",
+          "difficulte": "facile",
+          "nom_commun": "Stationnement interdit",
+          "nom_scientifique": "Stationnement interdit",
+          "groupe": "interdiction",
+          "code": "B6a1",
+          "options": [
+            "Stationnement interdit",
+            "Accès interdit aux véhicules à moteur, sauf cyclomoteurs",
+            "Accès interdit à tous les véhicules à moteur",
+            "Accès interdit aux piétons"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B6a1 : Stationnement interdit. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/0e22ff897f3f37ff.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B7a",
+          "difficulte": "moyen",
+          "nom_commun": "Accès interdit aux véhicules à moteur, sauf cyclomoteurs",
+          "nom_scientifique": "Accès interdit aux véhicules à moteur, sauf cyclomoteurs",
+          "groupe": "interdiction",
+          "code": "B7a",
+          "options": [
+            "Accès interdit aux véhicules à moteur, sauf cyclomoteurs",
+            "Accès interdit à tous les véhicules à moteur",
+            "Accès interdit aux piétons",
+            "Accès interdit aux cycles"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B7a : Accès interdit aux véhicules à moteur, sauf cyclomoteurs. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/3952773c0c0800ba.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B7b",
+          "difficulte": "difficile",
+          "nom_commun": "Accès interdit à tous les véhicules à moteur",
+          "nom_scientifique": "Accès interdit à tous les véhicules à moteur",
+          "groupe": "interdiction",
+          "code": "B7b",
+          "options": [
+            "Accès interdit à tous les véhicules à moteur",
+            "Accès interdit aux piétons",
+            "Accès interdit aux cycles",
+            "Virage à droite"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B7b : Accès interdit à tous les véhicules à moteur. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/576247d6843b0c9d.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B9a",
+          "difficulte": "facile",
+          "nom_commun": "Accès interdit aux piétons",
+          "nom_scientifique": "Accès interdit aux piétons",
+          "groupe": "interdiction",
+          "code": "B9a",
+          "options": [
+            "Accès interdit aux piétons",
+            "Accès interdit aux cycles",
+            "Virage à droite",
+            "Virage à gauche"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B9a : Accès interdit aux piétons. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/2702c260472d4310.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        },
+        {
+          "id": "B9b",
+          "difficulte": "moyen",
+          "nom_commun": "Accès interdit aux cycles",
+          "nom_scientifique": "Accès interdit aux cycles",
+          "groupe": "interdiction",
+          "code": "B9b",
+          "options": [
+            "Accès interdit aux cycles",
+            "Virage à droite",
+            "Virage à gauche",
+            "Succession de virages dont le premier est à droite"
+          ],
+          "indice": "Interdictions",
+          "description": "Interdictions. Le dessin officiel ne porte pas de nom de lieu.",
+          "explication": "Panneau B9b : Accès interdit aux cycles. Arrêté du 24 novembre 1967.",
+          "image": "/assets/lot2/panneaux/2230a9e69c71a074.png",
+          "credit": {
+            "artist": "Cerema",
+            "license": "Licence Ouverte 2.0",
+            "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+            "sourceUrl": "https://equipementsdelaroute.cerema.fr/format-pdf-detoures-a640.html",
+            "label": "Panneau : Cerema · Licence Ouverte 2.0"
+          }
+        }
+      ]
+    }
+  ]
+}
