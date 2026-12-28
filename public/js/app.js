@@ -4091,7 +4091,8 @@ function mountGrandMix() {
     onBack: goHome,
     backLabel: "S’entraîner",
   });
-  view.replaceChildren(
+  show(
+    view,
     h("p", {
       class: "lede",
       text: "Un mélange réunit plusieurs quiz. Les records restent attachés à chaque mélange.",
@@ -4361,7 +4362,8 @@ async function mountClassement() {
   if (screen !== "classement") return;
   const entries = Array.isArray(data?.entries) ? data.entries : [];
   const me = getCachedMe();
-  view.replaceChildren(
+  show(
+    view,
     h("p", {
       class: "lede",
       text: data?.label
