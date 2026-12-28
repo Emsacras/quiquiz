@@ -52,6 +52,7 @@ import {
   countDailyPerfectEntries,
   dailySeed,
   ensureCategoryAchievement,
+  getBadge,
   finalizeStaleDailyAttempt,
   getDailyPerfectLog,
   getGlobalDailyResult,
@@ -64,6 +65,8 @@ import {
   saveDailyResult,
   seededShuffle,
 } from "./progress.js";
+import { achievementLogo } from "./achievement-logos.js";
+import { createBadgeToasts } from "./badge-toasts.js";
 import { onHashChange, parseHash, setHashRoute } from "./router.js";
 import {
   GRAND_MIX_IDS,
@@ -236,41 +239,10 @@ function confirmImageIfGood(img, scientificName, commonName) {
   });
 }
 
-function achievementGlyph(badge) {
-  return h("span", {
-    class: `ach-glyph tint-${badge.tint || "accent"}`,
-    "data-glyph": badge.glyph || "★",
-    text: badge.glyph || "★",
-    "aria-hidden": "true",
-  });
-}
+const badgeToasts = createBadgeToasts(h);
 
 function showBadgeToasts(badges) {
-  if (!badges?.length) return;
-  const host = document.getElementById("badge-toasts") || (() => {
-    const node = h("div", { id: "badge-toasts", class: "badge-toasts", "aria-live": "polite" });
-    document.body.append(node);
-    return node;
-  })();
-  badges.forEach((badge, index) => {
-    const toast = h(
-      "div",
-      { class: "badge-toast is-pop", style: `--toast-i: ${index}` },
-      h("div", { class: "badge-toast-burst", "aria-hidden": "true" }),
-      achievementGlyph(badge),
-      h(
-        "div",
-        { class: "badge-toast-copy" },
-        h("strong", { text: "Succès débloqué" }),
-        h("p", { text: badge.label }),
-      ),
-    );
-    host.append(toast);
-    setTimeout(() => {
-      toast.classList.add("is-out");
-      setTimeout(() => toast.remove(), 380);
-    }, 4200 + index * 280);
-  });
+  badgeToasts.show((badges || []).map((badge) => getBadge(badge.id) || badge));
 }
 
 let applyingRoute = false;
@@ -366,12 +338,22 @@ function catalogDomains() {
   return Array.isArray(state.catalog?.domains) ? state.catalog.domains : [];
 }
 
+/** Nom stable d’un quiz ou d’un mélange pour ses succès. */
+function achievementCategoryName(category) {
+  const leaf = collectAllLeaves(catalogDomains()).find((entry) => entry.fichier && gameIdOfLeaf(entry) === category.id);
+  if (leaf) return leaf.nom || leaf.id;
+  if (LEGACY_MIXES[category.id]) return `Mélange ${LEGACY_MIXES[category.id].nom}`;
+  const label = quizLabelForRecord(category.id);
+  if (label === category.id) return category.categorie || category.id;
+  return parseRegionSessionId(category.id) ? `Mélange ${label}` : label;
+}
+
 function rememberCategory(category) {
   if (!category?.id) return category;
   const index = state.categories.findIndex((item) => item.id === category.id);
   if (index >= 0) state.categories[index] = category;
   else state.categories.push(category);
-  ensureCategoryAchievement(category.id, category.categorie || category.id);
+  ensureCategoryAchievement(category.id, achievementCategoryName(category));
   return category;
 }
 
@@ -2864,7 +2846,7 @@ function achievementCard(badge) {
       class: badge.unlocked ? "profile-badge is-on" : "profile-badge",
       title: badge.description || "",
     },
-    achievementGlyph(badge),
+    achievementLogo(badge, { locked: !badge.unlocked }),
     h("strong", { text: badge.label }),
     h("span", {
       class: "meta",
@@ -7581,7 +7563,7 @@ async function boot() {
       if (!flattenCatalogLeaves(state.catalog).length) throw new Error("empty");
     }
     const leaves = state.catalog
-      ? flattenCatalogLeaves(state.catalog)
+      ? collectAllLeaves(catalogDomains()).filter((leaf) => leaf.fichier)
       : state.categories.map((category) => ({
           id: category.id,
           nom: category.categorie,
