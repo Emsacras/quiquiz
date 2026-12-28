@@ -185,6 +185,19 @@ async function walk(browser, base, label, viewport, cookie) {
     await check("grand mélange");
     await page.go("#/melange/animaux", ".quiz-page");
     await check("mélange");
+    if (label === "invité téléphone") {
+      const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/catalog.json"), "utf8"));
+      for (const leaf of catalog.domains.flatMap((domain) => domain.children).filter((item) => item.fichier && !item.aVenir)) {
+        const id = leaf.fichier.replace(/^data\//, "").replace(/\.json$/, "");
+        await page.evaluate(`location.hash = "#/quiz/${id}/levels"`);
+        const end = Date.now() + 20000;
+        while ((await page.evaluate(`document.querySelector(".qp-head h1")?.textContent`)) !== leaf.nom) {
+          if (Date.now() > end) throw new Error(`quiz introuvable : ${id}`);
+          await sleep(100);
+        }
+        await check(`quiz ${id}`);
+      }
+    }
     await page.go("#/quiz/pays-monde/levels", ".qp-test-btn");
     await check("page du quiz");
     await page.click(".qp-custom-toggle");

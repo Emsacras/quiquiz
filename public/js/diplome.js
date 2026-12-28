@@ -67,7 +67,7 @@ export async function drawDiploma(diploma) {
   } catch {
     /* polices de secours */
   }
-  const mascot = await loadImage("assets/mascot/victory.png");
+  const mascot = await loadImage("assets/mascot/victory.webp");
 
   const width = 1200;
   const height = 850;

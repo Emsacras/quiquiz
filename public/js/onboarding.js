@@ -1,4 +1,12 @@
+/** Écran de bienvenue, montré une seule fois. */
+
 const STORAGE_KEY = "quiquiz:onboarding:v2";
+
+export const WELCOME_POINTS = [
+  ["S’entraîner", "Choisis une catégorie puis un quiz. «\u00a0Personnaliser l’entraînement\u00a0» change le type de jeu ou la difficulté."],
+  ["Mon carnet", "Passe les tests Bronze, Argent et Or pour gagner des tampons."],
+  ["Classement", "Joue le défi du jour et gagne des points avec un compte."],
+];
 
 function done() {
   try {
@@ -16,186 +24,63 @@ export function shouldShowOnboarding() {
   }
 }
 
-function clearRoot(root) {
-  root.hidden = true;
-  root.className = "onboarding";
-  root.replaceChildren();
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text) node.textContent = text;
+  return node;
 }
 
-/**
- * @param {{
- *   openFiltersDemo?: () => Promise<Element | null>,
- *   finishHome?: () => void,
- * }} [hooks]
- */
-export function startOnboarding(hooks = {}) {
+export function startOnboarding() {
   const root = document.getElementById("onboarding");
   if (!root || !shouldShowOnboarding()) return;
 
-  let index = 0;
-  /** @type {"intro" | "spotlight"} */
-  let phase = "intro";
+  const panel = el("div", "onboarding-panel");
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-labelledby", "onboarding-title");
 
-  const introSteps = [
-    {
-      pose: "assets/mascot/love.png",
-      text: "Salut ! Moi c’est Cui-Cui. Bienvenue sur QuiQuiz — on va reconnaître des espèces (et des pays) en s’amusant.",
-    },
-    {
-      pose: "assets/mascot/point-left.png",
-      text: "Sur S’entraîner : le défi du jour, une catégorie, puis un quiz. En bas, Mon carnet et Classement. Mon compte est en haut à droite.",
-    },
-    {
-      pose: "assets/mascot/investigator.png",
-      text: "Pour apprendre : entraîne-toi, révise tes erreurs, puis passe le test Bronze.",
-    },
-  ];
+  const img = el("img", "onboarding-mascot");
+  img.src = "assets/mascot/love.webp";
+  img.alt = "Cui-Cui";
+  img.width = 120;
+  img.height = 125;
+
+  const bubble = el("div", "onboarding-bubble");
+  const title = el("h2", "onboarding-title", "Bienvenue sur QuiQuiz !");
+  title.id = "onboarding-title";
+  const list = el("ul", "onboarding-list");
+  for (const [label, text] of WELCOME_POINTS) {
+    const item = el("li", "onboarding-item");
+    item.append(el("strong", "onboarding-label", label), el("span", "onboarding-text", text));
+    list.append(item);
+  }
+  bubble.append(title, el("p", "onboarding-text", "Moi, c’est Cui-Cui. Ici, on reconnaît la nature et le monde en images."), list);
+
+  const actions = el("div", "onboarding-actions");
+  const start = el("button", "btn onboarding-start", "C’est parti !");
+  start.type = "button";
+  actions.append(start);
+  bubble.append(actions);
 
   const finish = () => {
     done();
-    clearRoot(root);
-    hooks.finishHome?.();
-  };
-
-  const renderIntro = () => {
-    phase = "intro";
-    const step = introSteps[index];
-    const lastIntro = index >= introSteps.length - 1;
-    root.hidden = false;
-    root.className = "onboarding";
+    document.removeEventListener("keydown", onKey);
+    root.hidden = true;
     root.replaceChildren();
-
-    const panel = document.createElement("div");
-    panel.className = "onboarding-panel";
-
-    const img = document.createElement("img");
-    img.className = "onboarding-mascot";
-    img.src = step.pose;
-    img.alt = "Cui-Cui";
-    panel.appendChild(img);
-
-    const bubble = document.createElement("div");
-    bubble.className = "onboarding-bubble";
-    const name = document.createElement("p");
-    name.className = "onboarding-name";
-    name.textContent = "Cui-Cui";
-    const text = document.createElement("p");
-    text.className = "onboarding-text";
-    text.textContent = step.text;
-    bubble.append(name, text);
-    panel.appendChild(bubble);
-
-    const actions = document.createElement("div");
-    actions.className = "onboarding-actions";
-
-    const skip = document.createElement("button");
-    skip.type = "button";
-    skip.className = "btn secondary";
-    skip.textContent = "Passer";
-    skip.addEventListener("click", finish);
-
-    const next = document.createElement("button");
-    next.type = "button";
-    next.className = "btn";
-    next.textContent = lastIntro ? "Voir les filtres" : "Suite";
-    next.addEventListener("click", async () => {
-      if (!lastIntro) {
-        index += 1;
-        renderIntro();
-        return;
-      }
-      await renderSpotlight();
-    });
-
-    actions.append(skip, next);
-    panel.appendChild(actions);
-    root.appendChild(panel);
   };
-
-  const placeSpotlight = (target) => {
-    const hole = root.querySelector(".onboarding-hole");
-    if (!hole || !target) return;
-    const rect = target.getBoundingClientRect();
-    const pad = 10;
-    hole.style.left = `${Math.max(8, rect.left - pad)}px`;
-    hole.style.top = `${Math.max(8, rect.top - pad)}px`;
-    hole.style.width = `${Math.min(window.innerWidth - 16, rect.width + pad * 2)}px`;
-    hole.style.height = `${Math.min(window.innerHeight - 16, rect.height + pad * 2)}px`;
-  };
-
-  const renderSpotlight = async () => {
-    phase = "spotlight";
-    root.hidden = false;
-    root.className = "onboarding is-spotlight";
-    root.replaceChildren();
-
-    const scrim = document.createElement("div");
-    scrim.className = "onboarding-scrim";
-    const hole = document.createElement("div");
-    hole.className = "onboarding-hole";
-    hole.setAttribute("aria-hidden", "true");
-
-    const panel = document.createElement("div");
-    panel.className = "onboarding-panel onboarding-panel--spotlight";
-
-    const img = document.createElement("img");
-    img.className = "onboarding-mascot";
-    img.src = "assets/mascot/investigator.png";
-    img.alt = "Cui-Cui";
-
-    const bubble = document.createElement("div");
-    bubble.className = "onboarding-bubble";
-    const name = document.createElement("p");
-    name.className = "onboarding-name";
-    name.textContent = "Cui-Cui";
-    const text = document.createElement("p");
-    text.className = "onboarding-text";
-    text.textContent =
-      "Ici, « Personnaliser l’entraînement » : choisis le type de jeu, la difficulté ou un groupe. Tes choix sont retenus pour la prochaine fois.";
-    bubble.append(name, text);
-
-    const actions = document.createElement("div");
-    actions.className = "onboarding-actions";
-    const doneBtn = document.createElement("button");
-    doneBtn.type = "button";
-    doneBtn.className = "btn";
-    doneBtn.textContent = "Compris, c’est parti !";
-    doneBtn.addEventListener("click", finish);
-    actions.appendChild(doneBtn);
-
-    panel.append(img, bubble, actions);
-    root.append(scrim, hole, panel);
-
-    let target = null;
-    try {
-      target = (await hooks.openFiltersDemo?.()) || document.querySelector(".groups");
-    } catch {
-      target = document.querySelector(".groups");
+  const onKey = (event) => {
+    if (event.key === "Escape") finish();
+    if (event.key === "Tab") {
+      event.preventDefault();
+      start.focus();
     }
-
-    if (!target) {
-      text.textContent =
-        "Sur la page d’un quiz, ouvre « Personnaliser l’entraînement » pour choisir le type de jeu, la difficulté ou un groupe.";
-      return;
-    }
-
-    target.setAttribute("data-onboarding-target", "true");
-    placeSpotlight(target);
-    const onResize = () => placeSpotlight(target);
-    window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onResize, true);
-    const cleanup = () => {
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onResize, true);
-      target.removeAttribute("data-onboarding-target");
-    };
-    const origFinish = finish;
-    // wrap once
-    doneBtn.onclick = () => {
-      cleanup();
-      origFinish();
-    };
   };
+  start.addEventListener("click", finish);
+  document.addEventListener("keydown", onKey);
 
-  renderIntro();
+  panel.append(img, bubble);
+  root.replaceChildren(panel);
+  root.hidden = false;
+  start.focus({ preventScroll: true });
 }

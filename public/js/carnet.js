@@ -73,7 +73,8 @@ export function plural(count, one, many = `${one}s`) {
 export function notebookSummary({ stamps, streak }) {
   const parts = [];
   if (stamps) parts.push(`${plural(stamps.earned, "tampon")} sur ${stamps.total}`);
-  parts.push(`${stamps ? "série" : "Série"} de ${plural(streak, "jour")}`);
+  const series = streak > 0 ? `série de ${plural(streak, "jour")}` : "aucune série en cours";
+  parts.push(stamps ? series : series[0].toUpperCase() + series.slice(1));
   return parts.join(" · ");
 }
 

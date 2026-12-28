@@ -9,6 +9,7 @@
           "id": "oiseaux-france",
           "nom": "Oiseaux de France",
           "fichier": "data/oiseaux-francais.json",
+          "entrees": 154,
           "description": "154 espèces, dans les cinq groupes.",
           "regions": ["france"]
         },
@@ -16,6 +17,7 @@
           "id": "oiseaux-royaume-uni",
           "nom": "Oiseaux du Royaume-Uni",
           "fichier": "data/oiseaux-royaume-uni.json",
+          "entrees": 166,
           "description": "166 espèces, dans les cinq groupes.",
           "regions": ["royaume-uni"]
         },
@@ -23,6 +25,7 @@
           "id": "reptiles",
           "nom": "Reptiles",
           "fichier": "data/reptiles-france.json",
+          "entrees": 40,
           "description": "40 reptiles de France, des lézards aux tortues marines.",
           "regions": ["france"]
         },
@@ -30,6 +33,7 @@
           "id": "poissons",
           "nom": "Poissons",
           "fichier": "data/poissons-france.json",
+          "entrees": 154,
           "description": "154 poissons de rivière, de lac et de mer.",
           "regions": ["france"]
         },
@@ -37,6 +41,7 @@
           "id": "insectes",
           "nom": "Insectes",
           "fichier": "data/insectes-france.json",
+          "entrees": 150,
           "description": "150 insectes de France : coléoptères, papillons, abeilles…",
           "regions": ["france"]
         },
@@ -44,6 +49,7 @@
           "id": "mammiferes",
           "nom": "Mammifères",
           "fichier": "data/mammiferes-france.json",
+          "entrees": 90,
           "description": "90 mammifères de France : carnivores, ongulés, chauves-souris…",
           "regions": ["france"]
         },
@@ -51,6 +57,7 @@
           "id": "bebes-animaux",
           "nom": "Bébés animaux",
           "fichier": "data/bebes-animaux.json",
+          "entrees": 54,
           "description": "Photo d’un petit : retrouve le nom du bébé (54 entrées).",
           "regions": ["monde"]
         },
@@ -58,6 +65,7 @@
           "id": "traces-animaux",
           "nom": "Traces d’animaux",
           "fichier": "data/traces-animaux.json",
+          "entrees": 42,
           "description": "Empreintes, crottes, nids et autres indices (42 entrées).",
           "regions": ["france", "monde"]
         },
@@ -65,6 +73,7 @@
           "id": "coquillages",
           "nom": "Coquillages",
           "fichier": "data/coquillages.json",
+          "entrees": 68,
           "description": "Coquillages de la grève et de la mer (68 entrées).",
           "regions": ["france", "monde"]
         }
@@ -79,6 +88,7 @@
           "id": "plantes-france",
           "nom": "Plantes de France",
           "fichier": "data/plantes-france.json",
+          "entrees": 165,
           "description": "165 plantes de France, du jardin à la montagne.",
           "regions": ["france"]
         },
@@ -86,6 +96,7 @@
           "id": "arbres",
           "nom": "Arbres",
           "fichier": "data/arbres-france.json",
+          "entrees": 96,
           "description": "96 arbres de France : feuillus, conifères, méditerranéens…",
           "regions": ["france"]
         },
@@ -93,6 +104,7 @@
           "id": "feuilles-arbres",
           "nom": "Feuilles d’arbres",
           "fichier": "data/feuilles-arbres.json",
+          "entrees": 63,
           "description": "Reconnaître un arbre uniquement par sa feuille (63 entrées).",
           "regions": ["france", "monde"]
         },
@@ -100,6 +112,7 @@
           "id": "fruits-legumes",
           "nom": "Fruits et légumes",
           "fichier": "data/fruits-legumes.json",
+          "entrees": 101,
           "description": "101 fruits et légumes du quotidien à reconnaître.",
           "regions": ["monde"]
         },
@@ -107,6 +120,7 @@
           "id": "champignons",
           "nom": "Champignons",
           "fichier": "data/champignons-france.json",
+          "entrees": 167,
           "description": "167 champignons de France, de la forêt à la pinède.",
           "regions": ["france"]
         }
@@ -121,6 +135,7 @@
           "id": "pays-monde-quiz",
           "nom": "Pays du monde",
           "fichier": "data/pays-monde.json",
+          "entrees": 197,
           "description": "197 pays du monde à reconnaître à leur contour.",
           "regions": ["monde"]
         },
@@ -128,6 +143,7 @@
           "id": "capitales",
           "nom": "Capitales",
           "fichier": "data/capitales-monde.json",
+          "entrees": 170,
           "description": "Capitales du monde, classées par continent.",
           "regions": ["monde"]
         },
@@ -135,6 +151,7 @@
           "id": "drapeaux",
           "nom": "Drapeaux",
           "fichier": "data/drapeaux-monde.json",
+          "entrees": 197,
           "description": "Drapeaux du monde à reconnaître.",
           "regions": ["monde"]
         }
@@ -149,6 +166,7 @@
           "id": "rochers-mineraux",
           "nom": "Rochers et minéraux",
           "fichier": "data/rochers-mineraux.json",
+          "entrees": 71,
           "description": "71 roches et minéraux : silicates, gemmes, métaux…",
           "regions": ["monde"]
         },
@@ -156,6 +174,7 @@
           "id": "nuages",
           "nom": "Nuages",
           "fichier": "data/nuages.json",
+          "entrees": 44,
           "description": "Types de nuages : cumulus, cirrus, cumulonimbus… (44 entrées).",
           "regions": ["monde"]
         },
@@ -163,6 +182,7 @@
           "id": "fossiles",
           "nom": "Fossiles",
           "fichier": "data/fossiles.json",
+          "entrees": 53,
           "description": "Ammonites, trilobites, dents et empreintes fossiles (53 entrées).",
           "regions": ["monde"]
         }

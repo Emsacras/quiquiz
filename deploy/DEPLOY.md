@@ -111,6 +111,13 @@ Les tests Bronze, Argent et Or écrivent dans trois dossiers à part de `data-ru
 
 Au démarrage, le serveur rend l’essai de tout test interrompu par l’arrêt. Il efface aussi les anciens badges « Validé » des comptes dans `data-runtime/users/`, sans toucher au reste de la progression.
 
+## 8d. Défi du jour et classements
+
+Inclus aussi dans la sauvegarde :
+
+- `data-runtime/daily/` : les défis du jour (`challenges/`), les essais des joueurs (`attempts/`), les classements du jour et `transition.json`.
+- `data-runtime/leaderboard-profiles.json` : les pseudos choisis par les joueurs qui apparaissent dans les classements.
+
 ## 9. SEO (sitemap / liste quiz)
 
 Après ajout ou retrait d’un quiz dans `public/data/catalog.json` :

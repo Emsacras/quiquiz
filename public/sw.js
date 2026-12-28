@@ -1,4 +1,4 @@
-const CACHE = "quiquiz-shell-v50";
+const CACHE = "quiquiz-shell-v51";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -25,14 +25,11 @@ const PRECACHE = [
   "/js/duel.js",
   "/js/router.js",
   "/js/catalog-nav.js",
+  "/js/search.js",
   "/js/validation.js",
   "/assets/favicon.png",
   "/assets/placeholder.svg",
-  "/assets/mascot/cui-cui.png",
-  "/assets/mascot/fail.png",
-  "/assets/mascot/victory.png",
-  "/assets/filler/borderleft.png",
-  "/assets/filler/borderright.png",
+  "/assets/mascot/cui-cui.webp",
   "/manifest.webmanifest",
   "/robots.txt",
   "/sitemap.xml",

@@ -137,17 +137,6 @@ export function isFolder(node) {
   return asArray(node?.children).length > 0;
 }
 
-export function findNodeByPath(domains, pathIds) {
-  let nodes = asArray(domains);
-  let current = null;
-  for (const id of pathIds || []) {
-    current = nodes.find((node) => node.id === id) || null;
-    if (!current) return null;
-    nodes = asArray(current.children);
-  }
-  return current;
-}
-
 /** Feuilles jouables / à venir sous un nœud (récursif). */
 export function collectLeaves(node, trail = []) {
   if (!node) return [];
@@ -158,6 +147,7 @@ export function collectLeaves(node, trail = []) {
         nom: node.nom,
         description: node.description || "",
         fichier: node.fichier || "",
+        entrees: Number(node.entrees) || 0,
         aVenir: Boolean(node.aVenir),
         regions: asArray(node.regions).map(String),
         trail: trail.map((item) => item.nom),
@@ -245,10 +235,6 @@ export function flattenCatalogLeaves(catalog) {
     }));
 }
 
-export function regionSessionId(regionId) {
-  return `region-${String(regionId || "").trim()}`;
-}
-
 export function parseRegionSessionId(categoryId) {
   const value = String(categoryId || "");
   if (!value.startsWith("region-")) return "";
@@ -321,9 +307,4 @@ function gameIdFromLeaf(leaf) {
   return String(leaf?.fichier || "")
     .replace(/^data\//, "")
     .replace(/\.json$/i, "");
-}
-
-export function categoryQuizCountLabel(count) {
-  const n = Math.max(0, Number(count) || 0);
-  return n <= 1 ? `${n} quiz` : `${n} quiz`;
 }

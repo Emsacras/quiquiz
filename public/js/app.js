@@ -8,7 +8,6 @@ import {
   getVernacularImage,
   metaForUrl,
   pickRandomImage,
-  preloadSpecies,
   preloadSpeciesAudio,
   setCapitalImages,
   setFlagImages,
@@ -55,7 +54,6 @@ import {
   ensureCategoryAchievement,
   finalizeStaleDailyAttempt,
   getDailyPerfectLog,
-  getDailyResult,
   getGlobalDailyResult,
   getStreak,
   listBadgesByGroup,
@@ -136,15 +134,15 @@ import {
 const OPTION_LETTERS = ["a", "b", "c", "d"];
 
 const MASCOT = {
-  idle: "assets/mascot/cui-cui.png",
-  think: "assets/mascot/cui-cui-think.png",
-  love: "assets/mascot/love.png",
-  point: "assets/mascot/point-left.png",
-  investigator: "assets/mascot/investigator.png",
-  victory: "assets/mascot/victory.png",
-  cool: "assets/mascot/flexing-cool.png",
-  sleepy: "assets/mascot/sleepy.png",
-  fail: "assets/mascot/fail.png",
+  idle: "assets/mascot/cui-cui.webp",
+  think: "assets/mascot/cui-cui.webp",
+  love: "assets/mascot/love.webp",
+  point: "assets/mascot/point-left.webp",
+  investigator: "assets/mascot/investigator.webp",
+  victory: "assets/mascot/victory.webp",
+  cool: "assets/mascot/flexing-cool.webp",
+  sleepy: "assets/mascot/sleepy.webp",
+  fail: "assets/mascot/fail.webp",
 };
 
 function mascotImg(src, className = "results-mascot", width = "120") {
@@ -377,21 +375,6 @@ function rememberCategory(category) {
   return category;
 }
 
-async function preloadCategories() {
-  if (!state.catalog) return;
-  const leaves = flattenCatalogLeaves(state.catalog);
-  await Promise.all(
-    leaves.map(async (leaf) => {
-      try {
-        const category = await loadCategory(leaf.fichier);
-        if (category) rememberCategory(category);
-      } catch {
-        /* Ce quiz sera rechargé à son ouverture. */
-      }
-    }),
-  );
-}
-
 async function buildMergedCategory(sessionId, sessionLabel, leaves, description = "") {
   const playable = playableLeaves(leaves);
   if (!playable.length) return null;
@@ -446,7 +429,7 @@ async function openMergedLeaves(sessionId, sessionLabel, leaves, description = "
     }
     const merged = await buildMergedCategory(sessionId, sessionLabel, leaves, description);
     if (!merged) {
-      state.notice = "Impossible de fusionner ces quiz.";
+      state.notice = "Impossible de charger ce mélange.";
       mount();
       return;
     }
@@ -503,19 +486,16 @@ async function ensureCategoryById(categoryId) {
     if (mix) return mix;
   }
 
-  for (const entry of flattenCatalogLeaves(state.catalog)) {
-    const loaded = await loadCategory(entry.fichier);
-    if (!loaded?.id) continue;
-    if (
-      loaded.id === categoryId ||
-      loaded.id === resolvedId ||
-      entry.id === categoryId ||
-      entry.id === resolvedId
-    ) {
-      return rememberCategory(loaded);
-    }
+  const leaves = flattenCatalogLeaves(state.catalog || { domains: [] });
+  const entry =
+    leaves.find((leaf) => [gameIdOfLeaf(leaf), leaf.id].some((id) => id === categoryId || id === resolvedId)) || null;
+  if (!entry) return null;
+  try {
+    category = await loadCategory(entry.fichier);
+  } catch {
+    return null;
   }
-  return null;
+  return category?.id ? rememberCategory(category) : null;
 }
 
 function optionButtons(options, onPick) {
@@ -715,10 +695,6 @@ function flagUrlsForQuestion(question) {
   return [...new Set(urls.filter(Boolean))];
 }
 
-function flagUrlForQuestion(question) {
-  return flagUrlsForQuestion(question)[0] || "";
-}
-
 function imageOptionsForQuestion(question, category = state.category) {
   const iso2 = String(question?.iso2 || "").trim().toLowerCase();
   // Drapeaux : forcer flag+iso2 (ignore mediaKind/sourceQuizId pourris).
@@ -820,28 +796,28 @@ const LEVEL_COPY = {
   facile: "Jusqu’à 16 questions · les plus reconnaissables.",
   moyen: "Jusqu’à 16 questions · il faut y regarder de plus près.",
   difficile: "Jusqu’à 16 questions · espèces ou formes proches.",
-  melange: "Toutes les entrées du pool · une seule fois chacune · arrêt possible.",
+  melange: "Toutes les questions · une seule fois chacune · arrêt possible.",
 };
 
 const PAYS_LEVEL_COPY = {
   facile: "Jusqu’à 16 questions · pays les plus connus.",
   moyen: "Jusqu’à 16 questions · pays moins familiers.",
   difficile: "Jusqu’à 16 questions · pays rares ou formes proches.",
-  melange: "Tous les pays du pool · une seule fois chacun · arrêt possible.",
+  melange: "Tous les pays · une seule fois chacun · arrêt possible.",
 };
 
 const CAPITALES_LEVEL_COPY = {
   facile: "Jusqu’à 16 questions · capitales les plus connues.",
   moyen: "Jusqu’à 16 questions · capitales moins familières.",
   difficile: "Jusqu’à 16 questions · capitales rares ou proches.",
-  melange: "Toutes les capitales du pool · une seule fois chacune · arrêt possible.",
+  melange: "Toutes les capitales · une seule fois chacune · arrêt possible.",
 };
 
 const DRAPEAUX_LEVEL_COPY = {
   facile: "Jusqu’à 16 questions · drapeaux les plus connus.",
   moyen: "Jusqu’à 16 questions · drapeaux moins familiers.",
   difficile: "Jusqu’à 16 questions · drapeaux rares ou très proches.",
-  melange: "Tous les drapeaux du pool · une seule fois chacun · arrêt possible.",
+  melange: "Tous les drapeaux · une seule fois chacun · arrêt possible.",
 };
 
 function quizCopy(category = state.category) {
@@ -852,8 +828,6 @@ function quizCopy(category = state.category) {
       unit: "pays",
       units: "pays",
       groupLegend: "Continents",
-      groupsHelp: "Le niveau filtre les pays. Seuls les continents cochés entrent dans la partie.",
-      levelsHelp: "Choisis un mode, coche les continents, puis un niveau.",
       levels: { ...PAYS_LEVEL_COPY },
       modes: {
         qcm: { label: "Choix multiple", blurb: "Une carte, quatre pays." },
@@ -874,10 +848,8 @@ function quizCopy(category = state.category) {
       media: "carte",
       loading: "Chargement de la carte…",
       alt: "Contour de pays à identifier",
-      badMedia: "Mauvaise carte",
       mediaSignaled: "Carte signalée",
       noMedia: "Pas de carte pour ce nom.",
-      unavailable: "Image indisponible",
       creditCommons: "Carte : Natural Earth · domaine public",
       creditWiki: "Carte : Natural Earth · domaine public",
       creditList: "Cartes : Natural Earth · domaine public",
@@ -897,7 +869,6 @@ function quizCopy(category = state.category) {
       referenceLede: "Les pays par continent. Ouvre une fiche pour la carte et les critères.",
       ficheNoMedia: "Pas de carte pour ce pays.",
       groupWord: "continent",
-      footer: "© 2026 Emsacras",
     };
   }
   if (kind === "capitales") {
@@ -906,8 +877,6 @@ function quizCopy(category = state.category) {
       unit: "capitale",
       units: "capitales",
       groupLegend: "Continents",
-      groupsHelp: "Le niveau filtre les capitales. Seuls les continents cochés entrent dans la partie.",
-      levelsHelp: "Choisis un mode, coche les continents, puis un niveau.",
       levels: { ...CAPITALES_LEVEL_COPY },
       modes: {
         qcm: { label: "Choix multiple", blurb: "Une photo de ville, quatre capitales." },
@@ -928,10 +897,8 @@ function quizCopy(category = state.category) {
       media: "photo",
       loading: "Chargement de la photo…",
       alt: "Capitale à identifier",
-      badMedia: "Mauvaise photo",
       mediaSignaled: "Photo signalée",
       noMedia: "Pas de photo pour cette capitale.",
-      unavailable: "Image indisponible",
       creditCommons: "Photo : Wikimedia Commons",
       creditWiki: "Photo : Wikipédia",
       creditList: "Photos : Wikimedia Commons",
@@ -951,7 +918,6 @@ function quizCopy(category = state.category) {
       referenceLede: "Les capitales par continent. Ouvre une fiche pour la photo.",
       ficheNoMedia: "Pas de photo pour cette capitale.",
       groupWord: "continent",
-      footer: "© 2026 Emsacras",
     };
   }
   if (kind === "drapeaux") {
@@ -960,8 +926,6 @@ function quizCopy(category = state.category) {
       unit: "pays",
       units: "pays",
       groupLegend: "Continents",
-      groupsHelp: "Le niveau filtre les drapeaux. Seuls les continents cochés entrent dans la partie.",
-      levelsHelp: "Choisis un mode, coche les continents, puis un niveau.",
       levels: { ...DRAPEAUX_LEVEL_COPY },
       modes: {
         qcm: { label: "Choix multiple", blurb: "Un drapeau, quatre pays." },
@@ -982,10 +946,8 @@ function quizCopy(category = state.category) {
       media: "drapeau",
       loading: "Chargement du drapeau…",
       alt: "Drapeau à identifier",
-      badMedia: "Mauvais drapeau",
       mediaSignaled: "Drapeau signalé",
       noMedia: "Pas de drapeau pour ce pays.",
-      unavailable: "Image indisponible",
       creditCommons: "Drapeau : Wikimedia Commons",
       creditWiki: "Drapeau : Wikipédia",
       creditList: "Drapeaux : Wikimedia Commons",
@@ -1005,7 +967,6 @@ function quizCopy(category = state.category) {
       referenceLede: "Les drapeaux par continent. Ouvre une fiche pour le drapeau.",
       ficheNoMedia: "Pas de drapeau pour ce pays.",
       groupWord: "continent",
-      footer: "© 2026 Emsacras",
     };
   }
   if (kind === "champignons") {
@@ -1014,8 +975,6 @@ function quizCopy(category = state.category) {
       unit: "espèce",
       units: "espèces",
       groupLegend: "Groupes",
-      groupsHelp: "La difficulté ne change pas. Seules les espèces cochées entrent dans la partie.",
-      levelsHelp: "Choisis un mode, coche les groupes, puis un niveau.",
       levels: { ...LEVEL_COPY },
       modes: {
         qcm: { label: "Choix multiple", blurb: "Une photo, quatre noms." },
@@ -1036,10 +995,8 @@ function quizCopy(category = state.category) {
       media: "photo",
       loading: "Chargement de la photo…",
       alt: "Champignon à identifier",
-      badMedia: "Mauvaise photo",
       mediaSignaled: "Photo signalée",
       noMedia: "Pas de photo pour ce nom.",
-      unavailable: "Image indisponible",
       creditCommons: "Photo : Wikimedia Commons",
       creditWiki: "Photo : Wikipédia",
       creditList: "Photos : Wikimedia Commons",
@@ -1059,7 +1016,6 @@ function quizCopy(category = state.category) {
       referenceLede: "Les espèces par groupe. Ouvre une fiche pour les photos et les critères.",
       ficheNoMedia: "Pas de photo pour cette espèce.",
       groupWord: "groupe",
-      footer: "© 2026 Emsacras",
     };
   }
 
@@ -1116,8 +1072,8 @@ function quizCopy(category = state.category) {
                   ? {
                       description: "Pas de photo : un texte décrit le minéral, puis quatre choix.",
                       alt: "Minéral à identifier",
-                      unit: "espèce",
-                      units: "espèces",
+                      unit: "minéral",
+                      units: "minéraux",
                       nameField: "Nom du minéral",
                     }
                   : kind === "bebes"
@@ -1184,13 +1140,14 @@ function quizCopy(category = state.category) {
                                     nameField: "Nom de l'espèce",
                                   };
 
+  const species = subject.unit === "espèce";
+  const feminine = ["trace", "entrée"].includes(subject.unit);
+
   return {
     kind,
     unit: subject.unit,
     units: subject.units,
     groupLegend: "Groupes",
-    groupsHelp: "Seules les entrées des groupes cochés entrent dans la partie.",
-    levelsHelp: "Choisis un mode, coche les groupes, puis un niveau.",
     levels: { ...LEVEL_COPY },
     modes: {
       qcm: {
@@ -1236,10 +1193,8 @@ function quizCopy(category = state.category) {
     media: "photo",
     loading: "Chargement de la photo…",
     alt: subject.alt,
-    badMedia: "Mauvaise photo",
     mediaSignaled: "Photo signalée",
     noMedia: "Pas de photo pour ce nom.",
-    unavailable: "Image indisponible",
     creditCommons: "Photo : Wikimedia Commons",
     creditWiki: "Photo : Wikipédia",
     creditList: "Photos : Wikimedia Commons",
@@ -1250,16 +1205,17 @@ function quizCopy(category = state.category) {
     pairAria: "Même entrée",
     compareAlt: subject.alt.replace("à identifier", "à comparer"),
     preparingTitle: "Préparation des photos",
-    preparingPair: "On tire des photos pour comparer les espèces.",
+    preparingPair: `On tire des photos pour comparer les ${subject.units}.`,
     preparingDefault: "On prépare les photos de la partie.",
     pairFail: "Pas assez de photos différentes pour ce mode.",
     resultsPerfectGroupes: "Toutes les photos sont dans le bon groupe.",
-    resultsPerfect: "Toutes les espèces ont été reconnues.",
-    referenceEmpty: "Aucune espèce à afficher.",
-    referenceLede: "Les espèces par groupe. Ouvre une fiche pour les photos et les critères.",
-    ficheNoMedia: "Pas de photo pour cette espèce.",
+    resultsPerfect: species || feminine
+      ? `Toutes les ${subject.units} ont été reconnues.`
+      : `Tous les ${subject.units} ont été reconnus.`,
+    referenceEmpty: `${species || feminine ? "Aucune" : "Aucun"} ${subject.unit} à afficher.`,
+    referenceLede: `Les ${subject.units} par groupe. Ouvre une fiche pour les photos et les critères.`,
+    ficheNoMedia: species ? "Pas de photo pour cette espèce." : "Pas de photo pour cette fiche.",
     groupWord: "groupe",
-    footer: "© 2026 Emsacras",
   };
 }
 
@@ -1301,7 +1257,7 @@ function setPageSeo({ title, description } = {}) {
 }
 
 function categorySeo(category = state.category) {
-  const name = category?.categorie || "Quiz";
+  const name = category ? quizTitle(category) : "Quiz";
   return {
     title: `Quiz ${name} — QuiQuiz`,
     description:
@@ -1311,7 +1267,7 @@ function categorySeo(category = state.category) {
 }
 
 function applyPlaySeo(position, total) {
-  const name = state.category?.categorie || "Quiz";
+  const name = state.category ? quizTitle(state.category) : "Quiz";
   setPageSeo({
     title: `Question ${position} sur ${total} — ${name} — QuiQuiz`,
     description: categorySeo().description,
@@ -1491,7 +1447,7 @@ const state = {
   fiche: null,
   referenceGroup: "",
   catalog: null,
-  nav: { axis: "", path: [], regionId: "", categoryId: "" },
+  nav: { categoryId: "" },
   safeFish: loadSafeFish(),
   isDaily: false,
   dailyStartedAt: 0,
@@ -1556,7 +1512,7 @@ function shuffle(items) {
 const GROUPS_PREFIX = "birdquiz:groupes:";
 
 function defaultGroupIds(category) {
-  // Par défaut : tous les groupes cochés (onboarding + premier lancement).
+  // Par défaut : tous les groupes cochés (premier lancement).
   return (category.groupes || []).map((group) => group.id).filter(Boolean);
 }
 
@@ -1705,7 +1661,7 @@ function goHome() {
   state.difficulty = null;
   state.questions = [];
   state.notice = "";
-  state.nav = { axis: "", path: [], regionId: "", categoryId: "" };
+  state.nav = { categoryId: "" };
   state.isValidationTest = false;
   state.validationGroupId = "";
   state.lastValidation = null;
@@ -1733,7 +1689,7 @@ function openCategoryPage(categoryId) {
   state.difficulty = null;
   state.questions = [];
   state.notice = "";
-  state.nav = { axis: "theme", path: [categoryId], regionId: "", categoryId };
+  state.nav = { categoryId };
   state.isValidationTest = false;
   syncImagePolicy();
   updateFooter(null);
@@ -3077,7 +3033,7 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
           class: refOn ? "app-tab is-selected" : "app-tab",
           href: refHref,
           role: "tab",
-          text: "Référence",
+          text: "Fiches",
           "aria-selected": refOn ? "true" : "false",
           onClick: (event) => {
             event.preventDefault();
@@ -3149,15 +3105,6 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
   if (title) top.append(h("h1", { text: title }));
 }
 
-function homeMixButton(scopeLabel, onClick) {
-  return h(
-    "button",
-    { class: "home-mix", type: "button", onClick },
-    h("strong", { text: "Lancer un mix" }),
-    h("span", { text: `Tous les quiz · ${scopeLabel}` }),
-  );
-}
-
 /** Ce que lancerait « Jouer » avec ce niveau et les réglages courants. */
 function trainingLevelInfo(levelId, category = state.category, copy = quizCopy(category)) {
   const rawCount =
@@ -3185,32 +3132,6 @@ function authFlashMessage(code) {
   if (code === "conflict") return "Ce compte est déjà lié à un autre profil.";
   if (code === "failed") return "Connexion impossible. Réessaie.";
   return "";
-}
-
-let profileTab = "profil"; // profil | duels | succes
-
-function setProfileTab(next) {
-  profileTab = next === "duels" || next === "succes" ? next : "profil";
-  mountProfile();
-}
-
-function profileTabBar(active) {
-  const tab = (id, label) =>
-    h("button", {
-      class: active === id ? "profile-tab is-selected" : "profile-tab",
-      type: "button",
-      role: "tab",
-      "aria-selected": active === id ? "true" : "false",
-      text: label,
-      onClick: () => setProfileTab(id),
-    });
-  return h(
-    "div",
-    { class: "profile-tabs", role: "tablist", "aria-label": "Sections du compte" },
-    tab("profil", "Profil"),
-    tab("duels", "Duels"),
-    tab("succes", "Succès"),
-  );
 }
 
 function profileIdentityCard(me) {
@@ -3327,7 +3248,6 @@ function profileSettingsPanel(me, providers, googleHint) {
             await logout();
             state.dailyToday = null;
             state.dailyMeta = null;
-            profileTab = "profil";
             mountProfile();
           },
         }),
@@ -3501,15 +3421,6 @@ function homeCard(entry, onClick, kicker = "", href = "") {
   return h("div", { class: "card-wrap has-logo" }, logo, card);
 }
 
-function homeSection(title, children) {
-  return h(
-    "section",
-    { class: "home-section" },
-    h("h2", { class: "home-section-title", text: title }),
-    h("div", { class: "cards" }, ...children),
-  );
-}
-
 function loadedQuiz(leaf) {
   const gameId =
     String(leaf?.fichier || "")
@@ -3520,9 +3431,9 @@ function loadedQuiz(leaf) {
 
 function quizCountLabel(leaf) {
   const loaded = loadedQuiz(leaf);
-  const n = loaded?.questions?.length;
+  const n = loaded?.questions?.length || Number(leaf.entrees) || 0;
   if (!n) return leaf.description || "";
-  const kind = loaded.id;
+  const kind = loaded?.id || gameIdOfLeaf(leaf);
   if (kind === "traces-animaux") return `${n} traces`;
   if (kind === "coquillages") return `${n} coquillages`;
   if (kind === "bebes-animaux") return `${n} petits`;
@@ -3967,7 +3878,7 @@ function categoryMixSpec(domain) {
   if (domain.id === "animaux") {
     return {
       id: "animaux",
-      nom: "Mélange d’Animaux",
+      nom: "Mélange Animaux",
       description: "Les 9 quiz réunis",
       leaves: collectLeaves(domain),
     };
@@ -3982,7 +3893,7 @@ function categoryMixSpec(domain) {
 }
 
 function mountCategoryPage(domains) {
-  const categoryId = state.nav.categoryId || state.nav.path?.[0] || "";
+  const categoryId = state.nav.categoryId || "";
   const domain = domains.find((item) => item.id === categoryId) || null;
   if (!domain) {
     goHome();
@@ -4589,12 +4500,7 @@ function mountLevels() {
       blocked,
       notice: state.notice,
       onPlay: playTraining,
-      test: canTest
-        ? renderTestCard(h, testStatuses.get(category.id), {
-            onOpen: (tierId) => void openTestRules(tierId),
-            onResume: (id) => void openTestSession(id),
-          })
-        : null,
+      test: canTest ? testCardFor(category) : null,
       mockExam: canTest
         ? {
             enabled: state.mockExam,
@@ -4703,8 +4609,20 @@ async function refreshTestStatus() {
   const before = JSON.stringify(testStatuses.get(category.id) || null);
   const status = await fetchTestStatus(category);
   if (screen === "levels" && state.category?.id === category.id && JSON.stringify(status) !== before) {
-    remountQuizPage();
+    // Ne remplace que la carte du test, pour ne pas perdre un clic en cours ailleurs.
+    const main = view.querySelector(".qp-main");
+    if (!main) return remountQuizPage();
+    while (main.children.length > 1) main.lastElementChild.remove();
+    const card = testCardFor(category);
+    if (card) main.append(card);
   }
+}
+
+function testCardFor(category) {
+  return renderTestCard(h, testStatuses.get(category.id), {
+    onOpen: (tierId) => void openTestRules(tierId),
+    onResume: (id) => void openTestSession(id),
+  });
 }
 
 function stopTestTimer() {
@@ -5135,8 +5053,13 @@ function validationResultMessage() {
   });
 }
 
+function quizTitle(category) {
+  if (category._merged) return quizPageHead(category).title;
+  return catalogLeafFor(category)?.nom || category.categorie || "Quiz";
+}
+
 function quizKicker() {
-  const cat = state.category?.categorie || state.dailyMeta?.label || "Quiz";
+  const cat = state.category ? quizTitle(state.category) : state.dailyMeta?.label || "Quiz";
   if (state.isValidationTest || (screen === "results" && state.lastValidation)) {
     const groupId = state.validationGroupId || state.lastValidation?.groupId || "";
     const group = groupId ? groupLabel(groupId) : "";
@@ -5687,7 +5610,7 @@ function mountClassicQuiz() {
 function mountSortQuiz() {
   const copy = quizCopy();
   const title = copy.modes.groupes?.label || "Ranger par groupe";
-  const catName = state.category?.categorie || "Quiz";
+  const catName = state.category ? quizTitle(state.category) : "Quiz";
   setPageSeo({
     title: `${title} — ${catName} — QuiQuiz`,
     description: categorySeo().description,
@@ -6071,7 +5994,7 @@ function mountVariantQuiz() {
   const question = currentQuestion();
   const total = state.questions.length;
   const position = state.index + 1;
-  const catName = state.category?.categorie || "Quiz";
+  const catName = state.category ? quizTitle(state.category) : "Quiz";
   setPageSeo({
     title: `Série ${position} sur ${total} — ${catName} — QuiQuiz`,
     description: categorySeo().description,
@@ -6417,7 +6340,7 @@ async function buildSexes(candidates, token) {
 
 function mountPreparing() {
   const copy = quizCopy();
-  const catName = state.category?.categorie || "Quiz";
+  const catName = state.category ? quizTitle(state.category) : "Quiz";
   setPageSeo({
     title: `Préparation — ${catName} — QuiQuiz`,
     description: categorySeo().description,
@@ -6721,7 +6644,7 @@ function mountResults() {
       ? state.resultTotal
       : scoreTotal();
   const outcome = state.outcome;
-  const catName = state.category?.categorie || "Quiz";
+  const catName = state.category ? quizTitle(state.category) : "Quiz";
   setPageSeo({
     title: `Résultat — ${catName} — QuiQuiz`,
     description: categorySeo().description,
@@ -6824,7 +6747,7 @@ function mountResults() {
         ? h("button", {
             class: "btn secondary",
             type: "button",
-            text: "Menu du thème",
+            text: "Retour au quiz",
             onClick: () => {
               state.isDaily = false;
               state.dailyStartedAt = 0;
@@ -6972,10 +6895,10 @@ function mountReference() {
   const category = referenceCategory();
   if (!category) {
     setPageSeo({
-      title: "Référence — QuiQuiz",
+      title: "Fiches — QuiQuiz",
       description: "Fiches de référence QuiQuiz pour réviser les espèces et entrées des quiz.",
     });
-    renderTop({ title: "Référence" });
+    renderTop({ title: "Fiches" });
     view.replaceChildren(h("p", { class: "lede", text: quizCopy().referenceEmpty }));
     return;
   }
@@ -6984,12 +6907,12 @@ function mountReference() {
   updateFooter(category);
   const copy = quizCopy(category);
   setPageSeo({
-    title: `Référence — ${category.categorie} — QuiQuiz`,
+    title: `Fiches — ${quizTitle(category)} — QuiQuiz`,
     description:
       copy.referenceLede ||
-      `Référence ${category.categorie} : fiches et photos pour réviser sur QuiQuiz.`,
+      `Fiches ${quizTitle(category)} : fiches et photos pour réviser sur QuiQuiz.`,
   });
-  renderTop({ kicker: "Référence", title: category.categorie });
+  renderTop({ kicker: "Fiches", title: quizTitle(category) });
   const sections = (category.groupes || []).map((group) => {
     const birds = sortedGroupBirds(group);
     const n = birds.length;
@@ -7029,7 +6952,7 @@ function mountFiche() {
   const ficheDesc = String(
     question.description ||
       question.explication ||
-      `Fiche ${question.nom_commun}${category?.categorie ? ` — ${category.categorie}` : ""} sur QuiQuiz.`,
+      `Fiche ${question.nom_commun}${category?.categorie ? ` — ${quizTitle(category)}` : ""} sur QuiQuiz.`,
   ).slice(0, 160);
   setPageSeo({
     title: `${question.nom_commun} — fiche QuiQuiz`,
@@ -7654,9 +7577,8 @@ async function boot() {
       state.categories = categories;
     } else {
       state.catalog = normalizeCatalog(catalog);
-      const france = await loadCategory("data/oiseaux-francais.json");
-      state.categories = france ? [france] : [];
-      if (!state.categories.length) throw new Error("empty");
+      state.categories = [];
+      if (!flattenCatalogLeaves(state.catalog).length) throw new Error("empty");
     }
     const leaves = state.catalog
       ? flattenCatalogLeaves(state.catalog)
@@ -7673,11 +7595,10 @@ async function boot() {
         nom: leaf.nom || leaf.id,
       })),
     );
-    await preloadCategories();
     screen = "home";
   } catch {
     state.error =
-      "Impossible de charger les quiz. Ouvre ce dossier avec un serveur local, par exemple python -m http.server, puis recharge la page.";
+      "Impossible de charger les quiz. Vérifie ta connexion, puis recharge la page.";
     screen = "error";
   }
 
@@ -7692,23 +7613,7 @@ async function boot() {
     }
   } else {
     mount();
-    if (screen === "home") {
-      startOnboarding({
-        async openFiltersDemo() {
-          const demoId =
-            (await ensureCategoryById("oiseaux-francais")) ||
-            (await ensureCategoryById("reptiles-france")) ||
-            state.categories[0];
-          if (!demoId) return null;
-          openCategory(demoId);
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          return document.querySelector('[data-onboarding="groups"]');
-        },
-        finishHome() {
-          goHome();
-        },
-      });
-    }
+    if (screen === "home") startOnboarding();
   }
 
   onHashChange((route) => {
