@@ -174,6 +174,13 @@ export function renderTestRules(h, model) {
         h("li", { text: `${sectionRule(tier)}.` }),
         h("li", { text: "Les questions sont tirées au hasard dans tout le quiz." }),
         h("li", { text: `Il faut ${tier.passScore} bonnes réponses sur ${tier.total}. Tu gagnes le tampon et ${tier.points} points.` }),
+        tier.sections.some((section) => section.kind === "text")
+          ? h("li", {
+              text: model.scientific
+                ? "Écris le nom complet, sans suggestion. Le nom scientifique est accepté."
+                : "Écris le nom complet, sans suggestion.",
+            })
+          : null,
         h("li", { text: "Sans indice ni aide. La correction arrive à la fin." }),
         h("li", { text: "Un seul essai par jour, compté dès la première question. Il revient à minuit, heure de Paris." }),
         h("li", { text: "Quitter le test l’arrête, et les questions restantes comptent faux." }),
@@ -184,11 +191,48 @@ export function renderTestRules(h, model) {
   );
 }
 
+function choiceView(h, question, { optionButtons, onAnswer }) {
+  return h("div", { class: "options", role: "group", "aria-label": "Réponses" }, optionButtons(question.choices, onAnswer));
+}
+
+function writtenView(h, _question, { onAnswer, draft = "", onDraft, fieldLabel = "Ta réponse" }) {
+  const input = h("input", {
+    type: "text",
+    class: "test-written-input",
+    "data-test-input": "true",
+    autocomplete: "off",
+    autocorrect: "off",
+    autocapitalize: "off",
+    spellcheck: "false",
+    enterkeyhint: "send",
+    maxlength: "120",
+    "aria-label": fieldLabel,
+    placeholder: fieldLabel,
+    value: draft,
+    onInput: (event) => onDraft?.(event.currentTarget.value),
+  });
+  return h(
+    "form",
+    {
+      class: "test-written",
+      autocomplete: "off",
+      onSubmit: (event) => {
+        event.preventDefault();
+        const value = input.value.trim();
+        if (value) onAnswer(value);
+        else input.focus();
+      },
+    },
+    input,
+    h("button", { class: "btn", type: "submit", text: "Valider" }),
+  );
+}
+
 /** Affichage de la réponse selon le type de question. */
 const ANSWER_VIEWS = {
-  qcm(h, question, { optionButtons, onAnswer }) {
-    return h("div", { class: "options", role: "group", "aria-label": "Réponses" }, optionButtons(question.choices, onAnswer));
-  },
+  qcm: choiceView,
+  "close-qcm": choiceView,
+  text: writtenView,
 };
 
 export function renderTestQuestion(h, question, deps) {

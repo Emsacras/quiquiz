@@ -6,7 +6,7 @@ const { createTestEngine } = require("../services/testEngine");
 function createTestRoutes(engine = createTestEngine()) {
     const router = express.Router();
     const json = express.json({ limit: "8kb" });
-    const limit = createRateLimit({ windowMs: 60_000, max: 240 });
+    const limit = createRateLimit({ windowMs: 60_000, max: 600 });
 
     const noStore = (_req, res, next) => {
         res.set("Cache-Control", "no-store");

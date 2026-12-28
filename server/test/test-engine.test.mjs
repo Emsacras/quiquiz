@@ -19,7 +19,7 @@ const { createTestEngine, parisDay, ABSENCE_MS, TRANSFER_GRACE_MS } = require(".
 const { createTestRoutes } = require("../routes/testRoutes");
 const { createUser } = require("../services/userStore");
 const { ledgerRows } = require("../services/pointsLedger");
-const { TIERS, QUESTION_KINDS } = require("../services/testTiers");
+const { QUESTION_KINDS } = require("../services/testTiers");
 const { returnPath, safeReturnTo } = require("../auth/returnTo");
 const { parseHash, routeToHash } = await import("../../public/js/router.js");
 const { takeTestMistakes } = await import("../../public/js/test-page.js");
@@ -105,9 +105,10 @@ test("only quizzes with 30 ready entries open, mixes never", async () => {
   assert.equal((await engine.create(user, "nuages", "bronze")).status, 423);
   assert.equal((await engine.create(user, "animaux", "bronze")).status, 404);
   assert.equal((await engine.create(user, "region-france", "bronze")).status, 404);
-  assert.equal((await engine.create(user, "reptiles-france", "argent")).status, 403);
+  assert.equal((await engine.create(user, "reptiles-france", "argent")).error, "locked");
+  assert.equal((await engine.create(user, "reptiles-france", "or")).error, "locked");
   assert.equal((await engine.create(user, "reptiles-france", "__proto__")).status, 403);
-  assert.deepEqual((await engine.status(user, "reptiles-france")).tiers.map((tier) => tier.id), ["bronze"]);
+  assert.deepEqual((await engine.status(user, "reptiles-france")).tiers.map((tier) => tier.id), ["bronze", "argent", "or"]);
 });
 
 test("the try counts only when the first question shows", async () => {
@@ -265,35 +266,69 @@ test("a server restart or crash refunds the try", async () => {
   assert.equal((await restarted.status(user, "reptiles-france")).tiers[0].usedToday, false);
 });
 
-test("a later tier plugs into the same engine", async () => {
-  const user = newUser();
-  QUESTION_KINDS["close-qcm"] = QUESTION_KINDS.qcm;
-  QUESTION_KINDS.text = {
-    build: () => ({}),
-    view: () => ({}),
-    grade: (question, value) => value === question.answer,
-  };
-  TIERS.argent.enabled = true;
-  try {
-    assert.equal((await engine.create(user, "reptiles-france", "argent")).error, "locked");
-    const bronze = await engine.create(user, "reptiles-france", "bronze");
-    await play(user, bronze.id, 20);
-    const argent = await engine.create(user, "reptiles-france", "argent");
-    assert.equal(argent.ok, true);
-    for (let i = 0; i < 10; i += 1) {
-      await engine.question(user, argent.id);
-      await engine.answer(user, argent.id, i, null);
+async function playWritten(userId, id, correctCount) {
+  for (let i = 0; i < 20; i += 1) {
+    const q = await engine.question(userId, id);
+    assert.equal(q.index, i);
+    const secret = session(id).questions[i];
+    if (q.kind === "text") {
+      assert.deepEqual(Object.keys(q).sort(), [
+        "deadline", "id", "imageUrl", "index", "kind", "ok", "quizId", "quizName", "serverNow", "status", "tier", "timeMs", "total",
+      ]);
+      const raw = JSON.stringify(q);
+      assert.equal(raw.includes(secret.answer), false);
+      assert.equal(raw.includes(secret.nomScientifique), false);
+      assert.equal(q.timeMs, 30_000);
+    } else {
+      assert.equal(q.kind, "close-qcm");
+      assert.equal(q.timeMs, 20_000);
+      assert.equal(q.choices.length, 4);
+      assert.ok(q.choices.includes(secret.answer));
     }
-    const text = await engine.question(user, argent.id);
-    assert.equal(text.kind, "text");
-    assert.equal(text.timeMs, 30_000);
-    assert.equal("choices" in text, false);
-    await engine.abandon(user, argent.id);
-  } finally {
-    TIERS.argent.enabled = false;
-    delete QUESTION_KINDS["close-qcm"];
-    delete QUESTION_KINDS.text;
+    clock += 1000;
+    const value = i < correctCount ? secret.answer : q.kind === "text" ? "zzzz" : null;
+    assert.deepEqual(await engine.answer(userId, id, i, value), { accepted: true });
   }
+  return engine.result(userId, id);
+}
+
+test("Argent and Or unlock in order on the same day and pay once", async () => {
+  const user = newUser();
+  const bronze = await engine.create(user, "reptiles-france", "bronze");
+  await play(user, bronze.id, 20);
+  assert.equal((await engine.create(user, "reptiles-france", "or")).error, "locked");
+
+  const argent = await engine.create(user, "reptiles-france", "argent");
+  assert.equal(argent.ok, true);
+  assert.deepEqual(session(argent.id).questions.map((q) => q.kind), [...Array(10).fill("close-qcm"), ...Array(10).fill("text")]);
+  const argentResult = await playWritten(user, argent.id, 16);
+  assert.equal(argentResult.passed, true);
+  assert.equal(argentResult.pointsAwarded, 200);
+
+  const gold = await engine.create(user, "reptiles-france", "or");
+  assert.ok(session(gold.id).questions.every((q) => q.kind === "text" && q.timeMs === 30_000));
+  const goldResult = await playWritten(user, gold.id, 20);
+  assert.equal(goldResult.pointsAwarded, 300);
+  const stamps = engine.stamps(user);
+  assert.equal(stamps.points, 600);
+  assert.deepEqual(stamps.stamps.map((stamp) => stamp.tier).sort(), ["argent", "bronze", "or"]);
+  clock += 24 * 60 * 60_000;
+  assert.equal((await engine.create(user, "reptiles-france", "or")).error, "passed");
+  assert.equal(engine.stamps(user).points, 600);
+});
+
+test("a failed Argent try is limited to once a day", async () => {
+  const user = newUser();
+  const bronze = await engine.create(user, "reptiles-france", "bronze");
+  await play(user, bronze.id, 20);
+  const argent = await engine.create(user, "reptiles-france", "argent");
+  const result = await playWritten(user, argent.id, 15);
+  assert.equal(result.passed, false);
+  assert.equal((await engine.create(user, "reptiles-france", "argent")).error, "used");
+  clock += 24 * 60 * 60_000;
+  const retry = await engine.create(user, "reptiles-france", "argent");
+  assert.equal(retry.ok, true);
+  await engine.abandon(user, retry.id);
 });
 
 test("HTTP routes require an account and never leak the answer before the end", async () => {

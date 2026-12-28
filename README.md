@@ -43,7 +43,7 @@ Profil joueur : bouton en haut à droite → Steam et/ou Google ; scores, badges
 
 ## Réserve photo des tests
 
-Les tests et le défi du jour tirent leurs images dans `data-runtime/test-stock/`. Un quiz ouvre son test Bronze dès qu'il a 30 entrées prêtes.
+Les tests et le défi du jour tirent leurs images dans `data-runtime/test-stock/`. Un quiz ouvre ses tests dès qu'il a 30 entrées prêtes.
 
 ```bash
 npm run test-stock
@@ -57,7 +57,7 @@ Mise en production, après accord et déploiement du code : sur le VPS, `npm run
 
 ## Tests
 
-Le serveur tire les questions, tient le chronomètre, corrige et limite les essais (`server/services/testEngine.js`). Les paliers et types de questions sont décrits dans `server/services/testTiers.js`. Les données sont rangées dans `data-runtime/tests/`, `data-runtime/test-sessions/` et `data-runtime/points/`, à sauvegarder avec le reste.
+Le serveur tire les questions, tient le chronomètre, corrige et limite les essais (`server/services/testEngine.js`). Les paliers Bronze, Argent et Or et leurs types de questions sont décrits dans `server/services/testTiers.js`. Les choix proches et la correction des réponses écrites sont dans `server/services/testAnswers.js`. Les données sont rangées dans `data-runtime/tests/`, `data-runtime/test-sessions/` et `data-runtime/points/`, à sauvegarder avec le reste.
 
 ## Admin
 
