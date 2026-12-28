@@ -229,9 +229,22 @@ async function walk(browser, base, label, viewport, cookie) {
       await sleep(250);
       await check(`carnet section ${i + 1}`);
     }
-    await page.go("#/classement", "#view > *");
-    await sleep(600);
+    await page.go("#/classement", ".lb");
     await check("classement");
+    for (const period of ["month", "all", "week"]) {
+      await page.click(`[data-lb-period="${period}"]`);
+      await sleep(500);
+      await check(`classement ${period}`);
+    }
+    await page.click("[data-lb-daily]");
+    await check("classement du défi");
+    if (cookie) {
+      await page.click("[data-lb-switch]");
+      await check("choix du pseudo");
+      await page.evaluate(`(() => { const i = document.querySelector("[data-lb-pseudo]"); i.value = "Testeur"; i.form.requestSubmit(); })()`);
+      await page.waitFor("[data-lb-edit]");
+      await check("classement rejoint");
+    }
     await page.go("#/duel", "#view button, #view input");
     await check("duel");
     await page.go("#profil", "#view button");
@@ -247,8 +260,7 @@ async function walk(browser, base, label, viewport, cookie) {
     await page.clickText("Oui, arrêter");
     await page.waitFor(".daily-result");
     await check("résultat du défi");
-    await page.go("#/classement", "#view > *");
-    await sleep(600);
+    await page.go("#/classement", ".lb");
     await check("classement après le défi");
   } catch (error) {
     failures.push(`${label} : ${error.message}`);

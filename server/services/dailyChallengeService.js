@@ -13,6 +13,7 @@ const ledger = require("./pointsLedger");
 const { QUESTION_KINDS } = require("./testTiers");
 const { parisDay, TRANSFER_GRACE_MS } = require("./testEngine");
 const { getUser } = require("./userStore");
+const { publicPseudo } = require("./leaderboard");
 
 const QUESTION_COUNT = 10;
 const MIN_READY = 10;
@@ -312,8 +313,6 @@ function createDailyEngine({ now = () => Date.now(), images = stock } = {}) {
         const previous = board.entries.find((entry) => entry.userId === user.id && entry.verified);
         const entry = {
             userId: user.id,
-            displayName: user.displayName || "Joueur",
-            avatarUrl: user.avatarUrl || "",
             score,
             total: QUESTION_COUNT,
             totalMs: totalMsOf(attempt),
@@ -612,12 +611,13 @@ function createDailyEngine({ now = () => Date.now(), images = stock } = {}) {
     function result(who) {
         return withAttempt(who, (attempt) => {
             if (attempt.status !== "closed") return fail(409, "open");
-            const board = leaderboard(attempt.day, 15);
+            const board = leaderboard(attempt.day, 15, attempt.userId);
             const rank = attempt.userId ? rankOf(attempt.day, attempt.userId) : null;
             return {
                 ok: true,
                 ...summary(attempt),
                 rank,
+                ranked: Boolean(attempt.userId && publicPseudo(attempt.userId)),
                 leaderboard: board,
                 corrections: attempt.answers
                     .map((item, index) => (item.shownAt ? correction(attempt, index) : null))
@@ -640,29 +640,37 @@ function createDailyEngine({ now = () => Date.now(), images = stock } = {}) {
     }
 
     function verifiedEntries(day) {
-        return loadBoard(day).entries.filter((entry) => entry.verified).sort(compareEntries);
+        return loadBoard(day).entries.filter((entry) => entry.verified && publicPseudo(entry.userId)).sort(compareEntries);
+    }
+
+    function ranked(day) {
+        const entries = verifiedEntries(day);
+        let rank = 0;
+        return entries.map((entry, index) => {
+            const previous = entries[index - 1];
+            if (!previous || previous.score !== entry.score || previous.totalMs !== entry.totalMs) rank = index + 1;
+            return { entry, rank };
+        });
     }
 
     function rankOf(day, userId) {
-        const index = verifiedEntries(day).findIndex((entry) => entry.userId === userId);
-        return index < 0 ? null : index + 1;
+        return ranked(day).find(({ entry }) => entry.userId === userId)?.rank || null;
     }
 
-    function leaderboard(rawDay, limit = 50) {
+    function leaderboard(rawDay, limit = 50, viewerId = "") {
         const today = parisDay(now());
         const day = isDay(rawDay) && rawDay <= today ? rawDay : today;
         const info = day === today ? meta(day) : readChallenge(day);
-        const entries = verifiedEntries(day).slice(0, Math.max(1, Math.min(100, Number(limit) || 50)));
+        const entries = ranked(day).slice(0, Math.max(1, Math.min(100, Number(limit) || 50)));
         return {
             ok: true,
             date: day,
             categoryId: info?.categoryId || null,
             label: info?.label || null,
-            entries: entries.map((entry, index) => ({
-                rank: index + 1,
-                userId: entry.userId,
-                displayName: entry.displayName,
-                avatarUrl: entry.avatarUrl || "",
+            entries: entries.map(({ entry, rank }) => ({
+                rank,
+                displayName: publicPseudo(entry.userId),
+                me: Boolean(viewerId) && entry.userId === viewerId,
                 score: entry.score,
                 total: entry.total,
                 totalMs: entry.totalMs,

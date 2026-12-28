@@ -32,6 +32,7 @@ const { TRANSFER_GRACE_MS } = require("../services/testEngine");
 const { createUser } = require("../services/userStore");
 const { ledgerRows, userPoints } = require("../services/pointsLedger");
 const { returnPath } = require("../auth/returnTo");
+const { updateProfile } = require("../services/leaderboard");
 const progress = await import("../../public/js/progress.js");
 const { dailyPanel, dailyOutcome } = await import("../../public/js/daily-page.js");
 const { parseHash, routeToHash } = await import("../../public/js/router.js");
@@ -140,7 +141,16 @@ test("a perfect score gives 30 points and the try is used once a day", async () 
   assert.equal(userPoints(who.userId), 30);
   assert.equal(result.corrections.length, 10);
   assert.equal((await engine.start(who)).error, "used");
-  assert.ok(engine.leaderboard().entries.some((entry) => entry.userId === who.userId));
+  assert.equal(result.ranked, false);
+  assert.equal(result.rank, null);
+  assert.equal(engine.leaderboard().entries.length, 0);
+  updateProfile(who.userId, { optedIn: true, pseudo: "Parfait" });
+  const board = engine.leaderboard(undefined, 50, who.userId);
+  assert.deepEqual(board.entries.map((entry) => [entry.displayName, entry.me]), [["Parfait", true]]);
+  assert.ok(!JSON.stringify(board).includes(who.userId));
+  assert.equal((await engine.result(who)).rank, 1);
+  updateProfile(who.userId, { optedIn: false });
+  assert.equal(engine.leaderboard().entries.length, 0);
 });
 
 test("late answers are refused and an interrupted challenge keeps its points", async () => {
@@ -224,9 +234,10 @@ test("routes: guest cookie, claim after login and the old submit endpoint", asyn
 
     const submit = await call("/daily/submit", { who, method: "POST", body: { score: 10, total: 10, totalMs: 1 } });
     assert.equal(submit.status, 410);
-    const board = await call("/daily/leaderboard?date=../../x");
+    updateProfile(who, { optedIn: true, pseudo: "Invité devenu" });
+    const board = await call("/daily/leaderboard?date=../../x", { who });
     assert.equal(board.data.date, q.data.date);
-    assert.equal(board.data.entries.find((entry) => entry.userId === who).score, 1);
+    assert.equal(board.data.entries.find((entry) => entry.me).score, 1);
   } finally {
     server.close();
   }

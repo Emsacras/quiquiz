@@ -98,6 +98,11 @@ export function loginForDaily(provider) {
   location.href = `${path}?returnTo=daily`;
 }
 
+export function loginForRanking(provider) {
+  const path = provider === "google" ? "/auth/google" : "/auth/steam";
+  location.href = `${path}?returnTo=classement`;
+}
+
 export async function logout() {
   try {
     await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });

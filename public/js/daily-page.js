@@ -194,7 +194,7 @@ export function renderDailyResult(h, result, deps) {
             h("p", {
               class: "qp-test-copy",
               text: result.pointsPossible
-                ? `Connecte-toi aujourd’hui dans ce navigateur pour garder ${pointsLabel(result.pointsPossible)} et entrer au classement.`
+                ? `Connecte-toi aujourd’hui dans ce navigateur pour garder ${pointsLabel(result.pointsPossible)}.`
                 : "Connecte-toi aujourd’hui dans ce navigateur pour garder ce résultat sur ton compte.",
             }),
             providers.steam ? h("button", { class: "btn", type: "button", text: "Continuer avec Steam", onClick: () => deps.onLogin("steam") }) : null,
@@ -210,6 +210,14 @@ export function renderDailyResult(h, result, deps) {
       h("h2", { text: "Classement du jour" }),
       h("p", { class: "meta", text: `${result.label} · score puis temps` }),
       result.rank ? h("p", { class: "note", text: `Ta place : #${result.rank}` }) : null,
+      !result.guest && !result.ranked
+        ? h(
+            "div",
+            { class: "daily-join" },
+            h("p", { class: "note", text: "Tu n’apparais pas au classement. Tes points sont gardés." }),
+            h("button", { class: "btn secondary", type: "button", text: "Choisir d’apparaître", onClick: deps.onRanking }),
+          )
+        : null,
       entries.length
         ? h(
             "ol",
@@ -217,7 +225,7 @@ export function renderDailyResult(h, result, deps) {
             entries.map((entry) =>
               h(
                 "li",
-                { class: deps.meId && entry.userId === deps.meId ? "daily-ranking-row is-me" : "daily-ranking-row" },
+                { class: entry.me ? "daily-ranking-row is-me" : "daily-ranking-row" },
                 h("span", { class: "daily-rank", text: `#${entry.rank}` }),
                 h("span", { class: "daily-name", text: entry.displayName || "Joueur" }),
                 h("span", { class: "daily-score", text: `${entry.score}/${entry.total}` }),
@@ -462,7 +470,7 @@ export function createDailyFlow(deps) {
           ...shared,
           mascot: deps.mascot(result.score / result.total),
           providers: deps.providers(),
-          meId: deps.meId(),
+          onRanking: deps.onRanking,
           onLogin: deps.onLogin,
           onHome: deps.onHome,
         }),

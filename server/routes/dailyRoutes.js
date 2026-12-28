@@ -66,7 +66,7 @@ function createDailyRoutes(engine = createDailyEngine()) {
     };
 
     router.get("/daily/today", send((who) => engine.today(who)));
-    router.get("/daily/leaderboard", send((_who, req) => engine.leaderboard(String(req.query.date || ""), req.query.limit)));
+    router.get("/daily/leaderboard", send((who, req) => engine.leaderboard(String(req.query.date || ""), req.query.limit, who.userId)));
 
     router.post(
         "/daily/start",
