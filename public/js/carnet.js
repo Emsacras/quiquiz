@@ -149,10 +149,7 @@ function notebook(h, model) {
       ),
     ),
   );
-  // Emplacement réservé au diplôme de la catégorie.
-  const diploma = model.diploma
-    ? model.diploma(page)
-    : h("div", { class: "carnet-diploma-slot", "data-diploma-slot": page.id, hidden: true });
+  const diploma = model.diploma ? model.diploma(page) : null;
   return h("div", { class: "carnet-book" }, tabs, sheet, diploma);
 }
 

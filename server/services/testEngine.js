@@ -9,6 +9,7 @@ const { config } = require("../config");
 const { loadQuizEntries, listQuizIds } = require("./testStockCatalog");
 const stock = require("./testStockService");
 const ledger = require("./pointsLedger");
+const { diplomasFor } = require("./diplomas");
 const { QUESTION_KINDS, tierById, isTierAvailable, availableTiers, tierSlots, publicTier } = require("./testTiers");
 
 const MIN_READY = 30;
@@ -327,7 +328,13 @@ function createTestEngine({ now = () => Date.now(), images = stock, bootId = cry
             const [quizId, tier] = key.split(":");
             list.push({ quizId, tier, day: record.passedDay, at: record.passedAt, bestScore: record.bestScore || 0 });
         }
-        return { ok: true, stamps: list, points: ledger.userPoints(userId) };
+        const { getUser } = require("./userStore");
+        return {
+            ok: true,
+            stamps: list,
+            points: ledger.userPoints(userId),
+            diplomas: diplomasFor(user.records, getUser(userId)?.displayName)
+        };
     }
 
     function summary(session) {
@@ -527,6 +534,14 @@ function createTestEngine({ now = () => Date.now(), images = stock, bootId = cry
         });
     }
 
+    /** Diplôme obtenu grâce à ce test Or. */
+    function diplomaFrom(session) {
+        if (session.tier !== "or" || !session.passed) return null;
+        const records = readUser(session.userId).records;
+        const diploma = diplomasFor(records, "").find((item) => item.earned && item.at === session.closedAt);
+        return diploma ? { categoryId: diploma.categoryId, category: diploma.category } : null;
+    }
+
     function result(userId, id) {
         return guarded(userId, id, (session) => {
             if (session.status === "refunded") return { ...summary(session), reason: session.closeReason };
@@ -540,6 +555,7 @@ function createTestEngine({ now = () => Date.now(), images = stock, bootId = cry
                 total: session.questions.length,
                 passed: session.passed,
                 pointsAwarded: session.pointsAwarded || 0,
+                diploma: diplomaFrom(session),
                 corrections: session.questions.map((question, index) => ({
                     index,
                     kind: question.kind,
