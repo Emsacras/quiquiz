@@ -8,6 +8,14 @@ const crypto = require("crypto");
 const { config } = require("../config");
 const { fetchAllowlisted, reencodeRaster } = require("./safeImageFetch");
 const { takeImageGrant } = require("./imageGrant");
+const photoCatalog = require("./photoCatalog");
+const { mediaKindForQuizId } = require("./testStockCatalog");
+
+let searchModule = null;
+function photoSearch() {
+    if (!searchModule) searchModule = import("../../public/js/photo-search.js");
+    return searchModule;
+}
 
 const COMMONS = "https://commons.wikimedia.org/w/api.php";
 const WIKIDATA = "https://www.wikidata.org/w/api.php";
@@ -16,6 +24,11 @@ const SERVE_CAP = 10;
 const FLAG_SERVE_CAP = 1;
 const CANDIDATE_CAP = 40;
 const POOL_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+/** Change quand le tri des photos change : les anciens bassins sont refaits. */
+const POOL_VERSION = 2;
+const THEMED_CAP = 15;
+const EMPTY_TTL_MS = 6 * 60 * 60 * 1000;
+const PARTIAL_TTL_MS = 20 * 60 * 1000;
 const USER_AGENT = "QuiQuiz/1.0 (educational species quiz; https://quiquiz.fr)";
 
 const FILE_REJECT =
@@ -121,8 +134,11 @@ function isFlagTitle(title) {
     return /^Flag of /i.test(file);
 }
 
+/** Toute image affichable peut être signalée ou mise en liste noire. */
 function isModerationTitle(title) {
-    return isPhotoTitle(title) || isMapTitle(title) || isFlagTitle(title);
+    const clean = normalizeFileTitle(title);
+    if (/^Flag:[a-z]{2}$/i.test(clean)) return true;
+    return clean.startsWith("File:") && /\.(jpe?g|png|svg|webp|gif)$/i.test(clean);
 }
 
 function serveCapForKind(kind) {
@@ -178,6 +194,20 @@ function blacklistTitleSet() {
     return new Set(readBlacklistEntries().map((entry) => normalizeFileTitle(entry.title)));
 }
 
+/** Photos candidates écartées : liste noire et signalements en attente. */
+function candidateBlockSet() {
+    const blocked = blacklistTitleSet();
+    for (const report of readReports()) {
+        const title = normalizeFileTitle(report?.title);
+        if (title) blocked.add(title);
+    }
+    return blocked;
+}
+
+function themedPoolFile(kind, name) {
+    return path.join(runtimeDir(), "quiz-pools-themed", kind, `${safeSpeciesDir(name)}.json`);
+}
+
 function removeTitleFromPool(scientificName, title) {
     const name = normalizeName(scientificName);
     const clean = normalizeFileTitle(title);
@@ -185,13 +215,23 @@ function removeTitleFromPool(scientificName, title) {
     const stored = readPool(name);
     if (!stored?.items?.length) return;
     const next = stored.items.filter((item) => normalizeFileTitle(item.title) !== clean);
-    if (next.length !== stored.items.length) writePool(name, next);
+    if (next.length !== stored.items.length) writeJson(poolFile(name), { ...stored, items: next });
 }
 
 function purgeTitleFromAllPools(title) {
     const clean = normalizeFileTitle(title);
     if (!clean) return;
-    const root = path.join(runtimeDir(), "quiz-pools");
+    const roots = [path.join(runtimeDir(), "quiz-pools")];
+    const themedRoot = path.join(runtimeDir(), "quiz-pools-themed");
+    try {
+        for (const kind of fs.readdirSync(themedRoot)) roots.push(path.join(themedRoot, kind));
+    } catch {
+        /* aucun bassin à thème */
+    }
+    for (const root of roots) purgeTitleFromDir(root, clean);
+}
+
+function purgeTitleFromDir(root, clean) {
     let files = [];
     try {
         files = fs.readdirSync(root).filter((file) => file.endsWith(".json"));
@@ -204,7 +244,7 @@ function purgeTitleFromAllPools(title) {
         if (!data || !Array.isArray(data.items)) continue;
         const next = data.items.filter((item) => normalizeFileTitle(item?.title) !== clean);
         if (next.length !== data.items.length) {
-            writeJson(abs, { ...data, items: next, savedAt: Date.now() });
+            writeJson(abs, { ...data, items: next });
         }
     }
 }
@@ -272,7 +312,7 @@ function readPool(name) {
 }
 
 function writePool(name, items) {
-    writeJson(poolFile(name), { name, savedAt: Date.now(), items });
+    writeJson(poolFile(name), { name, v: POOL_VERSION, savedAt: Date.now(), items });
 }
 
 function filterItems(items, blacklist) {
@@ -329,9 +369,33 @@ async function commonsJson(params) {
     const url = new URL(COMMONS);
     url.searchParams.set("format", "json");
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-    const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } });
-    if (!response.ok) throw new Error(`commons ${response.status}`);
-    return response.json();
+    let lastError = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (attempt) await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        let response;
+        try {
+            response = await fetch(url, {
+                headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+                signal: AbortSignal.timeout(12000)
+            });
+        } catch (error) {
+            lastError = error;
+            continue;
+        }
+        if (response.status === 429 || response.status >= 500) {
+            lastError = new Error(`commons ${response.status}`);
+            continue;
+        }
+        if (!response.ok) throw new Error(`commons ${response.status}`);
+        const data = await response.json();
+        const code = String(data?.error?.code || "");
+        if (code && /busy|ratelimit|maxlag/i.test(code)) {
+            lastError = new Error(`commons ${code}`);
+            continue;
+        }
+        return data;
+    }
+    throw lastError || new Error("commons");
 }
 
 async function listMembers(categoryTitle, cmtype, limit) {
@@ -357,10 +421,11 @@ async function listMembers(categoryTitle, cmtype, limit) {
     return titles;
 }
 
-async function resolveItems(fileTitles) {
+async function resolveItems(fileTitles, scientificName = "") {
+    const search = await photoSearch();
     const items = [];
-    for (let index = 0; index < fileTitles.length; index += 8) {
-        const batch = fileTitles.slice(index, index + 8).filter(isPhotoTitle);
+    for (let index = 0; index < fileTitles.length; index += 20) {
+        const batch = fileTitles.slice(index, index + 20).filter(isPhotoTitle);
         if (!batch.length) continue;
         let data;
         try {
@@ -369,7 +434,7 @@ async function resolveItems(fileTitles) {
                 titles: batch.join("|"),
                 prop: "imageinfo",
                 iiprop: "url|mime|size|extmetadata",
-                iiextmetadatafilter: "LicenseShortName|Artist|Credit|LicenseUrl"
+                iiextmetadatafilter: "LicenseShortName|Artist|Credit|LicenseUrl|Categories|ImageDescription|ObjectName"
             });
         } catch {
             continue;
@@ -379,6 +444,7 @@ async function resolveItems(fileTitles) {
             const title = page?.title;
             if (!info || !isPhotoTitle(title)) continue;
             if (info.mime && !/^image\/(jpeg|png)$/i.test(info.mime)) continue;
+            if (!search.speciesPageAccepted(search.describePage(page), scientificName)) continue;
             const chosen = isHttps(info.url) ? info.url : info.thumburl;
             if (!isHttps(chosen)) continue;
             const credit = creditFromExtmetadata(info.extmetadata, title);
@@ -389,19 +455,27 @@ async function resolveItems(fileTitles) {
 }
 
 async function categoryItems(scientificName, cap) {
+    const search = await photoSearch();
     const category = `Category:${scientificName.trim().replace(/\s+/g, "_")}`;
-    let files = (await listMembers(category, "file", cap)).filter(isPhotoTitle);
-    if (files.length < 20) {
-        const subs = (await listMembers(category, "subcat", 30))
-            .filter((title) => !SUBCAT_REJECT.test(String(title).replace(/^Category:/i, "")))
-            .slice(0, 6);
-        for (const sub of subs) {
-            if (files.length >= cap) break;
-            const nested = (await listMembers(sub, "file", 20)).filter(isPhotoTitle);
-            files = [...new Set([...files, ...nested])];
-        }
+    const keep = (title) => isPhotoTitle(title) && search.acceptableStoredTitle("species", title);
+    const files = (await listMembers(category, "file", cap * 2)).filter(keep);
+    const picked = search.diversify(files.map((title) => ({ title })), cap).map((item) => item.title);
+    const items = await resolveItems(picked, scientificName);
+    if (items.length >= 20) return items.slice(0, cap);
+    const subs = search
+        .rankSpeciesSubcategories(
+            (await listMembers(category, "subcat", 100)).filter((title) => !SUBCAT_REJECT.test(String(title).replace(/^Category:/i, ""))),
+            scientificName
+        )
+        .slice(0, 6);
+    const seen = new Set(picked);
+    for (const sub of subs) {
+        if (items.length >= cap) break;
+        const nested = (await listMembers(sub, "file", 20)).filter((title) => keep(title) && !seen.has(title));
+        nested.forEach((title) => seen.add(title));
+        items.push(...(await resolveItems(nested, scientificName)));
     }
-    return resolveItems(files.slice(0, cap));
+    return items.slice(0, cap);
 }
 
 async function wikidataCategory(scientificName) {
@@ -416,10 +490,14 @@ async function wikidataCategory(scientificName) {
     const searchResponse = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT } });
     if (!searchResponse.ok) return "";
     const search = await searchResponse.json();
+    const wanted = scientificName.trim().toLowerCase();
     const hit = (search.search || []).find((item) => {
         const description = String(item.description || "").toLowerCase();
-        const blob = `${item.label || ""} ${description}`.toLowerCase();
-        return blob.includes(epithet);
+        const label = String(item.label || "").toLowerCase();
+        const matched = String(item.match?.text || "").toLowerCase();
+        if (label === wanted || matched === wanted) return true;
+        const taxon = /species|subspecies|taxon|genus|variety|breed|cultivar|hybrid|bird|fungus|mushroom|plant|tree|insect|fish|mammal|moth|butterfly/.test(description);
+        return taxon && `${label} ${description} ${matched}`.includes(epithet);
     });
     if (!hit?.id) return "";
     const claimsUrl = new URL(WIKIDATA);
@@ -458,10 +536,12 @@ async function fetchCommonsItems(scientificName) {
 }
 
 async function loadCandidatePool(name) {
-    const blacklist = blacklistTitleSet();
+    const search = await photoSearch();
+    const blocked = candidateBlockSet();
     const stored = readPool(name);
-    const fresh = stored && Date.now() - Number(stored.savedAt) < POOL_TTL_MS && stored.items.length > 0;
-    if (fresh) return filterItems(stored.items, blacklist);
+    const current = stored && stored.v === POOL_VERSION ? stored : null;
+    const fresh = current && Date.now() - Number(current.savedAt) < POOL_TTL_MS && current.items.length > 0;
+    if (fresh) return filterItems(current.items, blocked);
 
     let incoming = [];
     try {
@@ -469,10 +549,98 @@ async function loadCandidatePool(name) {
     } catch (error) {
         console.warn("[quiz-pool]", name, error && error.message ? error.message : error);
     }
-    const merged = mergeItems(stored?.items || [], incoming);
-    if (merged.length) writePool(name, merged);
-    else if (stored?.items?.length) return filterItems(stored.items, blacklist);
-    return filterItems(merged, blacklist);
+    if (!incoming.length) {
+        const fallback = (stored?.items || []).filter((item) => search.acceptableStoredTitle("species", item?.title));
+        return filterItems(fallback, blocked);
+    }
+    const merged = mergeItems(current?.items || [], incoming);
+    writePool(name, merged);
+    return filterItems(merged, candidateBlockSet());
+}
+
+const themedPace = { lastAt: 0 };
+
+function filterThemedItems(items, blocked) {
+    const seen = new Set();
+    const out = [];
+    for (const item of items || []) {
+        const title = normalizeFileTitle(item?.title);
+        if (!title.startsWith("File:") || !/\.(jpe?g|png)$/i.test(title) || !isHttps(item.url)) continue;
+        if (blocked.has(title) || seen.has(title)) continue;
+        seen.add(title);
+        out.push({
+            title,
+            url: item.url,
+            artist: item.artist || "",
+            license: item.license || "",
+            licenseUrl: item.licenseUrl || "",
+            commonsPage: item.commonsPage || ""
+        });
+    }
+    return out;
+}
+
+async function loadThemedPool(kind, name) {
+    const entry = photoCatalog.themedEntry(kind, name);
+    if (!entry) return { items: [], incomplete: false };
+    const file = themedPoolFile(kind, entry.name);
+    const raw = readJson(file, null);
+    const stored = raw && raw.name === entry.name && raw.v === POOL_VERSION && Array.isArray(raw.items) ? raw : null;
+    if (stored) {
+        const ttl = stored.incomplete ? PARTIAL_TTL_MS : stored.items.length ? POOL_TTL_MS : EMPTY_TTL_MS;
+        if (Date.now() - Number(stored.savedAt) < ttl) {
+            return { items: filterThemedItems(stored.items, candidateBlockSet()), incomplete: Boolean(stored.incomplete) };
+        }
+    }
+    const search = await photoSearch();
+    const themedClient = search.createWikiClient({
+        gapMs: 120,
+        headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+        pace: themedPace,
+        budgetMs: 12000
+    });
+    let result = { items: [], incomplete: true };
+    try {
+        result = await search.findThemedPhotos(entry, { client: themedClient, cap: THEMED_CAP });
+    } catch (error) {
+        console.warn("[quiz-pool]", kind, name, error && error.message ? error.message : error);
+    }
+    let items = result.items;
+    if (result.incomplete && stored?.items?.length > items.length) items = stored.items;
+    writeJson(file, { name: entry.name, kind, v: POOL_VERSION, savedAt: Date.now(), incomplete: result.incomplete, items });
+    return { items: filterThemedItems(items, candidateBlockSet()), incomplete: result.incomplete };
+}
+
+function getThemedPool(kind, scientificName) {
+    const name = normalizeName(scientificName);
+    if (!name || name.length > 120 || !photoCatalog.isThemedKind(kind)) return Promise.resolve({ items: [], incomplete: false });
+    const key = photoCatalog.poolName(kind, name);
+    if (inflight.has(key)) return inflight.get(key);
+    const task = loadThemedPool(kind, name).finally(() => inflight.delete(key));
+    inflight.set(key, task);
+    return task;
+}
+
+/** Validées d'un nom pour un type de quiz. Les anciennes validées rangées par nom seul sont triées. */
+async function validatedForKind(name, kind) {
+    if (photoCatalog.isThemedKind(kind)) {
+        const entry = photoCatalog.themedEntry(kind, name);
+        return validatedEntriesFor(photoCatalog.poolName(kind, entry ? entry.name : name));
+    }
+    const entries = validatedEntriesFor(name);
+    if (!entries.length || kind === "flag" || kind === "map") return entries;
+    const kinds = photoCatalog.kindsFor(name);
+    if (kinds.length && !kinds.includes("species")) return entries;
+    const search = await photoSearch();
+    const others = kinds.filter(photoCatalog.isThemedKind).map((other) => photoCatalog.themedEntry(other, name));
+    return entries.filter((entry) => {
+        if (entry.v >= POOL_VERSION) return true;
+        const title = normalizeFileTitle(entry.title);
+        if (isFlagTitle(title)) return true;
+        if (others.length && search.looksLikeOtherKind(title, others, name)) return false;
+        if (entry.auto === false) return true;
+        return search.acceptableStoredTitle("species", title);
+    });
 }
 
 function getCandidatePool(scientificName) {
@@ -490,7 +658,7 @@ async function getPool(scientificName, options = {}) {
     const kind = String(options.kind || "").trim().toLowerCase();
     const cap = serveCapForKind(kind);
 
-    const validated = validatedEntriesFor(name)
+    const validated = (await validatedForKind(name, kind))
         .map(toValidatedPublic)
         .filter((item) => item.url);
     // Drapeaux : uniquement l’image validée (sinon le client résout le SVG Commons).
@@ -504,9 +672,9 @@ async function getPool(scientificName, options = {}) {
         return shuffle(validated).slice(0, cap);
     }
 
-    const blocked = blacklistTitleSet();
     const validatedTitles = new Set(validated.map((item) => normalizeFileTitle(item.title)));
-    const candidates = await getCandidatePool(name);
+    const candidates = photoCatalog.isThemedKind(kind) ? (await getThemedPool(kind, name)).items : await getCandidatePool(name);
+    const blocked = candidateBlockSet();
     const fillers = shuffle(
         candidates.filter((item) => {
             const title = normalizeFileTitle(item.title);
@@ -637,16 +805,28 @@ function preferredDownloadUrl(title, url) {
     return isHttps(sourceUrl) ? sourceUrl : "";
 }
 
-async function validatePhoto({ name, title, url, auto = false }) {
-    const species = normalizeName(name);
+function storageName(name, kind) {
+    const clean = normalizeName(name);
+    const wanted = String(kind || "").trim().toLowerCase();
+    if (!photoCatalog.isThemedKind(wanted)) return clean;
+    const base = photoCatalog.splitPoolName(clean).name;
+    const entry = photoCatalog.themedEntry(wanted, base);
+    return photoCatalog.poolName(wanted, entry ? entry.name : base);
+}
+
+async function validatePhoto({ name, title, url, auto = false, kind = "" }) {
+    const species = storageName(name, kind);
     const cleanTitle = normalizeFileTitle(title);
-    if (!species || species.length > 120) return { ok: false, error: "name" };
+    if (!species || species.length > 130) return { ok: false, error: "name" };
     if (!isModerationTitle(cleanTitle) || cleanTitle.length > 300) return { ok: false, error: "title" };
     const sourceUrl = auto ? await resolveAutoDownloadUrl(cleanTitle) : preferredDownloadUrl(cleanTitle, url);
     if (!isHttps(sourceUrl)) return { ok: false, error: auto ? "commons" : "url" };
     if (auto && blacklistTitleSet().has(cleanTitle)) return { ok: false, error: "blacklisted" };
 
-    if (!auto) removeFromBlacklist(cleanTitle);
+    if (!auto) {
+        removeFromBlacklist(cleanTitle);
+        if (isReportedTitle(cleanTitle)) dismissReport(cleanTitle);
+    }
     removeValidatedByTitle(cleanTitle);
     removeTitleFromPool(species, cleanTitle);
 
@@ -673,6 +853,7 @@ async function validatePhoto({ name, title, url, auto = false }) {
         local,
         savedAt: Date.now(),
         auto: Boolean(auto),
+        v: POOL_VERSION,
         ...credit
     });
     store[species] = list;
@@ -715,21 +896,30 @@ async function confirmImage({ name, title, token, ip }) {
     if (!species || species.length > 120) return { ok: false, error: "name" };
     if (!isModerationTitle(cleanTitle) || cleanTitle.length > 300) return { ok: false, error: "title" };
     if (!allowConfirm(ip, cleanTitle)) return { ok: false, error: "rate" };
-    if (!takeImageGrant(token, { name: species, title: cleanTitle }).ok) return { ok: false, error: "token" };
+    const grant = takeImageGrant(token, { name: species, title: cleanTitle });
+    if (!grant.ok) return { ok: false, error: "token" };
     if (blacklistTitleSet().has(cleanTitle)) return { ok: false, error: "blacklisted" };
     if (isReportedTitle(cleanTitle)) return { ok: false, error: "reported" };
-    if (validatedEntriesFor(species).some((entry) => normalizeFileTitle(entry.title) === cleanTitle)) {
+    const kind = grant.kind || "species";
+    if (kind === "unknown") return { ok: false, error: "kind" };
+    const target = storageName(species, kind);
+    if (validatedEntriesFor(target).some((entry) => normalizeFileTitle(entry.title) === cleanTitle)) {
         return { ok: true, duplicate: true };
     }
-    return validatePhoto({ name: species, title: cleanTitle, auto: true });
+    if (kind !== "flag" && kind !== "map") {
+        const search = await photoSearch();
+        if (!search.acceptableStoredTitle(kind, cleanTitle)) return { ok: false, error: "title" };
+    }
+    return validatePhoto({ name: target, title: cleanTitle, auto: true });
 }
 
-function blacklistPhoto({ name, title, url }) {
+function blacklistPhoto({ name, title, url, kind = "" }) {
     const cleanTitle = normalizeFileTitle(title);
     if (!isModerationTitle(cleanTitle) || cleanTitle.length > 300) return { ok: false, error: "title" };
-    removeValidatedByTitle(cleanTitle);
+    const removed = removeValidatedByTitle(cleanTitle);
     purgeTitleFromAllPools(cleanTitle);
-    const species = normalizeName(name || "");
+    if (isReportedTitle(cleanTitle)) dismissReport(cleanTitle);
+    const species = removed?.name || storageName(name || "", kind);
     if (species) removeTitleFromPool(species, cleanTitle);
     const list = readBlacklistEntries();
     if (!list.some((entry) => normalizeFileTitle(entry.title) === cleanTitle)) {
@@ -784,18 +974,19 @@ function listBlacklist() {
         .sort((a, b) => String(a.title).localeCompare(String(b.title)));
 }
 
-async function listCandidates(scientificName) {
+async function listCandidates(scientificName, kind = "") {
     const name = normalizeName(scientificName);
     if (!name || name.length > 120) return { name: "", validated: [], candidates: [] };
-    const validated = validatedEntriesFor(name).map((entry) => ({
+    const wanted = String(kind || "").trim().toLowerCase();
+    const validated = (await validatedForKind(name, wanted)).map((entry) => ({
         ...toValidatedPublic(entry),
         title: normalizeFileTitle(entry.title),
         name,
         savedAt: Number(entry.savedAt) || 0
     }));
     const validatedTitles = new Set(validated.map((item) => normalizeFileTitle(item.title)));
-    const blocked = blacklistTitleSet();
-    const pool = await getCandidatePool(name);
+    const pool = photoCatalog.isThemedKind(wanted) ? (await getThemedPool(wanted, name)).items : await getCandidatePool(name);
+    const blocked = candidateBlockSet();
     const candidates = pool
         .filter((item) => {
             const title = normalizeFileTitle(item.title);
@@ -894,7 +1085,12 @@ function addReport({ name, title, url, categoryId, ip }) {
         return { ok: false, error: "title" };
     }
     if (!allowReport(ip, cleanTitle)) return { ok: false, error: "rate" };
-    const species = normalizeName(name || "");
+    const reportedKind = mediaKindForQuizId(categoryId);
+    const rawName = normalizeName(name || "");
+    const species =
+        rawName && photoCatalog.isThemedKind(reportedKind) && photoCatalog.themedEntry(reportedKind, rawName)
+            ? storageName(rawName, reportedKind)
+            : rawName;
     const validated = findValidatedByTitle(cleanTitle);
     // Image déjà validée : on file juste le signalement à l’admin, sans la retirer du pool.
     // Sinon (candidat Commons) : on retire du pool candidat pour ne plus la resservir.
@@ -906,7 +1102,7 @@ function addReport({ name, title, url, categoryId, ip }) {
         return { ok: true, duplicate: true, validated: Boolean(validated) };
     }
     items.unshift({
-        name: species || validated?.name || "",
+        name: validated?.name || species || "",
         title: cleanTitle,
         url: isHttps(url) || String(url || "").startsWith("/api/media/") || String(url || "").startsWith("/api/flag/")
             ? String(url).trim()
@@ -915,7 +1111,7 @@ function addReport({ name, title, url, categoryId, ip }) {
         validated: Boolean(validated),
         savedAt: Date.now()
     });
-    writeReports(items.slice(0, 500));
+    writeReports(items.slice(0, 2000));
     return { ok: true, validated: Boolean(validated) };
 }
 
@@ -931,10 +1127,69 @@ function dismissReport(title) {
     return { ok: true };
 }
 
+/** Anciennes validées que l'entraînement ne montre plus. Avec apply, les retire du stock. */
+async function cleanLegacyValidated({ apply = false } = {}) {
+    const store = readValidatedStore();
+    const hidden = [];
+    for (const [name, list] of Object.entries(store)) {
+        if (!Array.isArray(list) || photoCatalog.splitPoolName(name).kind !== "species") continue;
+        const kinds = photoCatalog.kindsFor(name);
+        if (!kinds.length || kinds.includes("flag") || kinds.includes("map")) continue;
+        const kept = kinds.includes("species")
+            ? new Set((await validatedForKind(name, "species")).map((entry) => normalizeFileTitle(entry.title)))
+            : new Set();
+        for (const entry of list) {
+            const title = normalizeFileTitle(entry?.title);
+            if (!title || entry.v >= POOL_VERSION || kept.has(title)) continue;
+            hidden.push({ name, title, kinds });
+        }
+    }
+    if (apply && hidden.length) {
+        const drop = new Set(hidden.map((row) => `${row.name}|${row.title}`));
+        const next = readValidatedStore();
+        for (const [name, list] of Object.entries(next)) {
+            if (!Array.isArray(list)) continue;
+            const keep = [];
+            for (const entry of list) {
+                if (drop.has(`${name}|${normalizeFileTitle(entry?.title)}`)) deleteLocalFile(entry.local);
+                else keep.push(entry);
+            }
+            if (keep.length) next[name] = keep;
+            else delete next[name];
+        }
+        writeValidatedStore(next);
+    }
+    return hidden;
+}
+
+/** Parmi les titres proposés, ceux qu'il ne faut pas montrer. */
+function blockedAmong(titles) {
+    const blacklist = blacklistTitleSet();
+    const reported = new Set(readReports().map((item) => normalizeFileTitle(item?.title)));
+    const validated = new Set();
+    if (reported.size) {
+        for (const list of Object.values(readValidatedStore())) {
+            if (!Array.isArray(list)) continue;
+            for (const entry of list) validated.add(normalizeFileTitle(entry?.title));
+        }
+    }
+    const out = [];
+    for (const raw of Array.isArray(titles) ? titles.slice(0, 60) : []) {
+        const title = normalizeFileTitle(raw);
+        if (!title || out.includes(title)) continue;
+        if (blacklist.has(title) || (reported.has(title) && !validated.has(title))) out.push(title);
+    }
+    return out;
+}
+
 module.exports = {
     SERVE_CAP,
+    POOL_VERSION,
     getPool,
     getCandidatePool,
+    getThemedPool,
+    blockedAmong,
+    cleanLegacyValidated,
     listCandidates,
     validatePhoto,
     confirmImage,

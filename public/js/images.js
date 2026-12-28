@@ -15,6 +15,7 @@
  * Les drapeaux sont un singleton : flagcdn (iso2) ou 1 validée admin — pas Commons.
  * Les contours de pays sont des SVG fixes du dépôt (Natural Earth).
  * Les photos validées (locales) y sont prioritaires. Ce cache ne remplace pas le bassin.
+ * Les quiz à thème (bébés, feuilles, traces…) ont leur propre bassin serveur, voir photo-search.js.
  */
 
 import {
@@ -23,11 +24,20 @@ import {
   countryOutlineUrl,
   isCountryOutlineUrl,
 } from "./country-outlines.js";
+import {
+  acceptableStoredTitle,
+  createWikiClient,
+  describePage,
+  findThemedPhotos,
+  isThemedKind,
+  rankSpeciesSubcategories,
+  speciesPageAccepted,
+} from "./photo-search.js";
 
 const COMMONS = "https://commons.wikimedia.org/w/api.php";
 const WIKIDATA = "https://www.wikidata.org/w/api.php";
 const CACHE_PREFIX = "birdquiz:images:";
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const REQUEST_GAP_MS = 180;
 const MAX_IMAGES = 15;
@@ -75,8 +85,9 @@ export function setFruitImages(enabled) {
   fruitImages = Boolean(enabled);
 }
 
-/** kind: species | flag | map | safe | capital | mineral | fruit | baby | leaf | cloud | constellation | fossil | shell | track */
+/** kind: species | flag | map | safe | capital | mineral | fruit | baby | leaf | cloud | fossil | shell | track */
 function resolveMediaKind(explicit) {
+  if (explicit === "species" && safeFish) return "safe";
   if (explicit) return explicit;
   if (flagImages) return "flag";
   if (outlineMaps) return "map";
@@ -99,7 +110,6 @@ function poolKey(scientificName, kind = "species") {
   if (kind === "baby") return `baby:${name}`;
   if (kind === "leaf") return `leaf:${name}`;
   if (kind === "cloud") return `cloud:${name}`;
-  if (kind === "constellation") return `constellation:${name}`;
   if (kind === "fossil") return `fossil:${name}`;
   if (kind === "shell") return `shell:${name}`;
   if (kind === "track") return `track:${name}`;
@@ -108,6 +118,7 @@ function poolKey(scientificName, kind = "species") {
 const titleByUrl = new Map();
 const metaByUrl = new Map();
 const rejectedTitles = new Set();
+const kindByPhoto = new Map();
 let lastRequestAt = 0;
 
 function servedFromQuizApi() {
@@ -220,6 +231,21 @@ export function titleForUrl(url) {
   return commonsTitleFromUrl(url);
 }
 
+function photoKindKey(name, url) {
+  return `${String(name || "").trim()}|${normalizeFileTitle(titleForUrl(url))}`;
+}
+
+/** Type de quiz pour lequel cette photo a été trouvée. */
+export function kindForPhoto(name, url) {
+  return kindByPhoto.get(photoKindKey(name, url)) || "";
+}
+
+function rememberKind(name, kind, result) {
+  const stored = kind === "safe" ? "species" : kind;
+  for (const url of result?.urls || []) kindByPhoto.set(photoKindKey(name, url), stored);
+  return result;
+}
+
 export function metaForUrl(url) {
   if (isCountryOutlineUrl(url)) return countryOutlineItem(url);
   for (const key of urlLookupKeys(url)) {
@@ -275,7 +301,6 @@ export function invalidateSpeciesImages(scientificName) {
     "baby",
     "leaf",
     "cloud",
-    "constellation",
     "fossil",
     "shell",
     "track",
@@ -381,6 +406,46 @@ async function ensureBlockedTitles(force = false) {
   return blockedTitlesPromise;
 }
 
+const checkedTitles = new Map();
+
+/** Demande au serveur si ces titres sont écartés, même sans compte. */
+async function checkBlockedTitles(titles) {
+  if (!servedFromQuizApi()) return;
+  const now = Date.now();
+  const pendingTitles = [...new Set(titles.map(normalizeFileTitle))].filter(
+    (title) => title.startsWith("File:") && now - (checkedTitles.get(title) || 0) > 60_000,
+  );
+  for (let index = 0; index < pendingTitles.length; index += 30) {
+    const batch = pendingTitles.slice(index, index + 30);
+    try {
+      const response = await fetch("/api/blocked-check", {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ titles: batch }),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      for (const title of batch) checkedTitles.set(title, now);
+      for (const title of data.titles || []) {
+        const clean = normalizeFileTitle(title);
+        if (clean) rejectedTitles.add(clean);
+      }
+    } catch {
+      return;
+    }
+  }
+}
+
+async function withoutBlocked(result) {
+  const titles = [
+    ...(result.items || []).map((item) => item.title || titleForUrl(item.url)),
+    ...(result.urls || []).map((url) => titleForUrl(url)),
+  ];
+  await checkBlockedTitles(titles);
+  return applyRejections(result);
+}
+
 async function fetchServerPool(scientificName, options = {}) {
   const params = new URLSearchParams({ name: scientificName });
   if (options.validatedOnly) params.set("validatedOnly", "1");
@@ -390,7 +455,9 @@ async function fetchServerPool(scientificName, options = {}) {
   });
   if (!response.ok) throw new Error("pool");
   const data = await response.json();
-  return applyRejections({ urls: [], items: data.items || [], source: "pool" });
+  if (isThemedKind(options.kind) && data.kind !== options.kind) throw new Error("pool-kind");
+  const result = applyRejections({ urls: [], items: data.items || [], source: "pool" });
+  return data.incomplete ? { ...result, incomplete: true } : result;
 }
 
 function sleep(ms) {
@@ -481,7 +548,7 @@ function isPhotoTitle(title) {
   if (typeof title !== "string") return false;
   const name = title.replace(/^File:/i, "");
   if (!/\.(jpe?g|png)$/i.test(name)) return false;
-  return !FILE_REJECT.test(name);
+  return !FILE_REJECT.test(name) && acceptableStoredTitle("species", title);
 }
 
 function isUsefulSubcategory(title) {
@@ -537,8 +604,9 @@ async function collectTitles(scientificName) {
   files.filter(isPhotoTitle).forEach((title) => found.add(title));
 
   if (found.size < 8) {
-    const subcats = (await listMembers(categoryTitleFor(scientificName), "subcat", 20)).filter(
-      isUsefulSubcategory,
+    const subcats = rankSpeciesSubcategories(
+      (await listMembers(categoryTitleFor(scientificName), "subcat", 50)).filter(isUsefulSubcategory),
+      scientificName,
     );
     for (const subcat of subcats.slice(0, 5)) {
       if (found.size >= 18) break;
@@ -563,7 +631,7 @@ async function resolveUrls(fileTitles) {
           titles: batch.join("|"),
           prop: "imageinfo",
           iiprop: "url|mime|size|extmetadata",
-          iiextmetadatafilter: "LicenseShortName|Artist|Credit|LicenseUrl",
+          iiextmetadatafilter: "LicenseShortName|Artist|Credit|LicenseUrl|Categories|ImageDescription|ObjectName",
           iiurlwidth: "1400",
         }),
       );
@@ -575,6 +643,7 @@ async function resolveUrls(fileTitles) {
     for (const page of pages) {
       const info = page?.imageinfo?.[0];
       if (!info) continue;
+      if (!speciesPageAccepted(describePage(page))) continue;
       if (info.mime && !/^image\/(jpeg|png)$/i.test(info.mime)) continue;
       if (info.width && info.height && Math.min(info.width, info.height) < 180) continue;
 
@@ -731,48 +800,7 @@ async function fetchSafeFishImages(scientificName) {
       items = mergeFishItems(items, await safeFishItems(alias.replace(/_/g, " ")));
     }
   }
-  return applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
-}
-
-async function resolveFileItems(fileTitles) {
-  const items = [];
-  for (let index = 0; index < fileTitles.length; index += 8) {
-    const batch = fileTitles.slice(index, index + 8);
-    let data;
-    try {
-      data = await throttledJson(
-        apiUrl(COMMONS, {
-          action: "query",
-          titles: batch.join("|"),
-          prop: "imageinfo",
-          iiprop: "url|mime|size|extmetadata",
-          iiextmetadatafilter: "LicenseShortName|Artist|Credit|LicenseUrl",
-          iiurlwidth: "1400",
-        }),
-      );
-    } catch {
-      continue;
-    }
-    const pages = Object.values(data?.query?.pages ?? {});
-    for (const page of pages) {
-      if (!page?.title || page.missing !== undefined) continue;
-      if (!/^File:/i.test(page.title)) continue;
-      if (!/\.(jpe?g|png|svg)$/i.test(page.title.replace(/^File:/i, ""))) continue;
-      const info = page?.imageinfo?.[0];
-      if (!info) continue;
-      const mimeOk = !info.mime || /^image\/(jpeg|png|svg\+xml)$/i.test(info.mime);
-      if (!mimeOk) continue;
-      if (info.width && info.height && Math.min(info.width, info.height) < 120) continue;
-
-      const isSvg = /svg/i.test(info.mime || "") || /\.svg(\?|$)/i.test(info.url || "");
-      const originalOk = isHttps(info.url) && /\.(jpe?g|png)(\?|$)/i.test(info.url);
-      const tooHeavy = typeof info.size === "number" && info.size > 2_500_000;
-      const chosen = browserImageUrl(isSvg || !originalOk || tooHeavy ? info.thumburl || info.url : info.url);
-      if (!isHttps(chosen) || !page.title) continue;
-      items.push({ title: page.title, url: chosen, ...creditFromExtmetadata(info.extmetadata, page.title) });
-    }
-  }
-  return items;
+  return withoutBlocked({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
 }
 
 /** Sans titre : un contour fixe n'est ni validé, ni signalé, ni blacklisté. */
@@ -847,272 +875,23 @@ async function fetchFlagImages(countryName, options = {}) {
   return applyRejections({ urls: [url], items: [item], source: "commons" });
 }
 
-const CAPITAL_TITLE_REJECT =
-  /\b(flag|map|locator|blank map|coa|coat of arms|person|portrait|football|soccer|metro line|road|highway|svg diagram)\b/i;
+const themedPace = { lastAt: 0 };
 
-async function searchThemedTitles(queries, { rejectRe = null, limit = 12 } = {}) {
-  const found = [];
-  const seen = new Set();
-  for (const query of queries) {
-    if (!query) continue;
-    let data;
+async function fetchThemedImages(job) {
+  if (servedFromQuizApi()) {
     try {
-      data = await throttledJson(
-        apiUrl(COMMONS, {
-          action: "query",
-          list: "search",
-          srsearch: `${query} filetype:bitmap|drawing`,
-          srnamespace: "6",
-          srlimit: "12",
-        }),
-      );
+      const pooled = await fetchServerPool(job.name, { kind: job.kind });
+      if (pooled.urls.length || !pooled.incomplete) return pooled;
     } catch {
-      continue;
-    }
-    for (const hit of data?.query?.search ?? []) {
-      const title = hit.title || "";
-      if (!title || seen.has(title)) continue;
-      if (rejectRe && rejectRe.test(title)) continue;
-      seen.add(title);
-      found.push(title);
-      if (found.length >= limit) return found;
+      // Repli sur la même recherche dans le navigateur.
     }
   }
-  return found;
-}
-
-async function fetchCapitalImages(cityName, country = "") {
-  try {
-    const city = String(cityName || "").trim();
-    const land = String(country || "").trim();
-    if (!city) return { urls: [], items: [], source: "none" };
-    const titles = await searchThemedTitles(
-      [
-        `${city} skyline`,
-        `${city} cityscape`,
-        land ? `${city} ${land}` : "",
-        `${city} city`,
-        city,
-      ],
-      { rejectRe: CAPITAL_TITLE_REJECT, limit: 14 }
-    );
-    if (!titles.length) {
-      for (const lang of ["en", "fr"]) {
-        const url = await wikipediaImage(lang, city);
-        if (url) {
-          const item = {
-            title: `File:${city} (Wikipedia).jpg`,
-            url,
-            validated: false,
-          };
-          rememberItems([item]);
-          return { urls: [url], items: [item], source: "wikipedia" };
-        }
-      }
-      return { urls: [], items: [], source: "none" };
-    }
-    const items = await resolveFileItems(titles);
-    return applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
-  } catch {
-    return { urls: [], items: [], source: "none" };
-  }
-}
-
-const MINERAL_TITLE_REJECT =
-  /\b(jewelry|jewellery|necklace|ring|bracelet|person|portrait|logo|flag|map|coin|banknote)\b/i;
-
-async function fetchMineralImages(mineralName) {
-  try {
-    const name = String(mineralName || "").trim();
-    if (!name) return { urls: [], items: [], source: "none" };
-    const titles = await searchThemedTitles(
-      [`${name} mineral`, `${name} crystal`, `${name} gemstone`, name],
-      { rejectRe: MINERAL_TITLE_REJECT, limit: 14 }
-    );
-    if (!titles.length) {
-      const fallback = await fetchSpeciesImages(name);
-      return fallback;
-    }
-    const items = await resolveFileItems(titles);
-    return applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
-  } catch {
-    return { urls: [], items: [], source: "none" };
-  }
-}
-
-async function fetchFruitImages(scientificName, commonName = "") {
-  const scientific = String(scientificName || "").trim();
-  const common = String(commonName || "").trim();
-  if (common) {
-    const titles = await searchThemedTitles(
-      [`${common} fruit`, `${common} vegetable`, `${common} légume`, common],
-      {
-        rejectRe: /\b(flag|map|person|portrait|logo|dish|recipe|cooked|plate)\b/i,
-        limit: 10,
-      }
-    );
-    if (titles.length) {
-      const items = await resolveFileItems(titles);
-      const result = applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
-      if (result.urls?.length || result.items?.length) return result;
-    }
-    const wiki = await wikipediaImage("fr", common);
-    if (wiki) {
-      const item = {
-        title: `File:${common} (Wikipedia).jpg`,
-        url: wiki,
-        validated: false,
-      };
-      rememberItems([item]);
-      return { urls: [wiki], items: [item], source: "wikipedia" };
-    }
-  }
-  if (scientific) return fetchSpeciesImages(scientific);
-  return { urls: [], items: [], source: "none" };
-}
-
-async function fetchTopicImages({ name, commonName = "", imageQuery = "", queries = [], rejectRe }) {
-  const scientific = String(name || "").trim();
-  const common = String(commonName || "").trim();
-  const hint = String(imageQuery || "").trim();
-  const q = [
-    ...queries,
-    hint && scientific ? `${scientific} ${hint}` : "",
-    hint && common ? `${common} ${hint}` : "",
-    hint || "",
-    common || "",
-    scientific || "",
-  ].filter(Boolean);
-  const titles = await searchThemedTitles(q, {
-    rejectRe: rejectRe || /\b(flag|logo|map of|person|portrait|selfie)\b/i,
-    limit: 12,
-  });
-  if (titles.length) {
-    const items = await resolveFileItems(titles);
-    const result = applyRejections({ urls: [], items: items.slice(0, MAX_IMAGES), source: "commons" });
-    if (result.urls?.length || result.items?.length) return result;
-  }
-  if (scientific) return fetchSpeciesImages(scientific);
-  if (common) {
-    const wiki = await wikipediaImage("fr", common);
-    if (wiki) {
-      const item = { title: `File:${common} (Wikipedia).jpg`, url: wiki, validated: false };
-      rememberItems([item]);
-      return { urls: [wiki], items: [item], source: "wikipedia" };
-    }
-  }
-  return { urls: [], items: [], source: "none" };
-}
-
-async function fetchBabyImages(scientificName, commonName = "", imageQuery = "") {
-  const hint = imageQuery || "juvenile";
-  return fetchTopicImages({
-    name: scientificName,
-    commonName,
-    imageQuery: hint,
-    queries: [
-      `${hint}`,
-      commonName ? `${commonName} animal` : "",
-      scientificName ? `${scientificName} young` : "",
-      scientificName ? `${scientificName} baby` : "",
-    ],
-    rejectRe: /\b(flag|logo|map|skeleton|skull|meat|cooked|dish)\b/i,
-  });
-}
-
-async function fetchLeafImages(scientificName, commonName = "", imageQuery = "") {
-  const hint = imageQuery || "leaf";
-  return fetchTopicImages({
-    name: scientificName,
-    commonName,
-    imageQuery: hint,
-    queries: [
-      scientificName ? `${scientificName} leaf` : "",
-      scientificName ? `${scientificName} leaves` : "",
-      commonName ? `${commonName} feuille` : "",
-      commonName ? `${commonName} leaf` : "",
-      scientificName ? `${scientificName} needles` : "",
-    ],
-    rejectRe: /\b(flag|logo|map|person|portrait|trunk only|bark only|fruit|acorn|flower)\b/i,
-  });
-}
-
-async function fetchCloudImages(scientificName, commonName = "", imageQuery = "") {
-  return fetchTopicImages({
-    name: scientificName,
-    commonName,
-    imageQuery: imageQuery || "cloud",
-    queries: [
-      `${scientificName} cloud`,
-      `${commonName} nuage`,
-      `${scientificName}`,
-      `${commonName}`,
-    ],
-    rejectRe: /\b(flag|logo|map|person|portrait|aircraft cabin|diagram only)\b/i,
-  });
-}
-
-async function fetchConstellationImages(scientificName, commonName = "", imageQuery = "") {
-  return fetchTopicImages({
-    name: scientificName,
-    commonName,
-    imageQuery: imageQuery || "constellation",
-    queries: [
-      `Constellation ${scientificName}`,
-      `${scientificName} constellation`,
-      `${commonName} constellation`,
-      `Star chart ${scientificName}`,
-    ],
-    rejectRe: /\b(flag|logo|person|portrait|tattoo|jewelry|horoscope art)\b/i,
-  });
-}
-
-async function fetchFossilImages(scientificName, commonName = "", imageQuery = "") {
-  return fetchTopicImages({
-    name: scientificName,
-    commonName,
-    imageQuery: imageQuery || "fossil",
-    queries: [
-      `${scientificName} fossil`,
-      `${commonName} fossile`,
-      `${scientificName}`,
-      `${commonName} fossil`,
-    ],
-    rejectRe: /\b(flag|logo|toy|lego|cartoon|reconstruction only|living animal photo)\b/i,
-  });
-}
-
-async function fetchShellImages(scientificName, commonName = "", imageQuery = "") {
-  return fetchTopicImages({
-    name: scientificName,
-    commonName,
-    imageQuery: imageQuery || "shell",
-    queries: [
-      imageQuery,
-      `${scientificName} shell`,
-      `${commonName} coquillage`,
-      `${commonName} shell`,
-      `${scientificName}`,
-    ].filter(Boolean),
-    rejectRe: /\b(flag|logo|toy|lego|cartoon|jewelry only|living animal underwater photo)\b/i,
-  });
-}
-
-async function fetchTrackImages(scientificName, commonName = "", imageQuery = "") {
-  return fetchTopicImages({
-    name: scientificName,
-    commonName,
-    imageQuery: imageQuery || "animal track",
-    queries: [
-      imageQuery,
-      `${scientificName} track`,
-      `${commonName} empreinte`,
-      `${commonName} track`,
-      `${commonName} footprint`,
-      `${scientificName} footprint`,
-    ].filter(Boolean),
-    rejectRe: /\b(flag|logo|toy|lego|cartoon|portrait|taxidermy)\b/i,
-  });
+  const client = createWikiClient({ gapMs: REQUEST_GAP_MS, tries: 2, pace: themedPace, budgetMs: 12000 });
+  const found = await findThemedPhotos(
+    { kind: job.kind, name: job.name, commonName: job.commonName, imageQuery: job.imageQuery, country: job.country },
+    { client, cap: MAX_IMAGES },
+  );
+  return withoutBlocked({ urls: [], items: found.items, source: "commons" });
 }
 
 async function urlsFromCommons(scientificName) {
@@ -1207,7 +986,7 @@ async function fetchSpeciesImages(scientificName) {
 
   for (const lang of ["fr", "en"]) {
     const url = await wikipediaImage(lang, scientificName);
-    if (url) return { urls: [url], source: "wikipedia" };
+    if (url && acceptableStoredTitle("species", commonsTitleFromUrl(url))) return { urls: [url], source: "wikipedia" };
   }
 
   return { urls: [], source: "none" };
@@ -1314,36 +1093,8 @@ async function runSpeciesJob(job) {
       }
       result = await fetchFlagImages(job.name, { iso2: job.iso2 });
     }
-  } else if (job.kind === "capital") {
-    await ensureBlockedTitles();
-    result = await fetchCapitalImages(job.name, job.country);
-  } else if (job.kind === "mineral") {
-    await ensureBlockedTitles();
-    result = await fetchMineralImages(job.name);
-  } else if (job.kind === "fruit") {
-    await ensureBlockedTitles();
-    result = await fetchFruitImages(job.name, job.commonName);
-  } else if (job.kind === "baby") {
-    await ensureBlockedTitles();
-    result = await fetchBabyImages(job.name, job.commonName, job.imageQuery);
-  } else if (job.kind === "leaf") {
-    await ensureBlockedTitles();
-    result = await fetchLeafImages(job.name, job.commonName, job.imageQuery);
-  } else if (job.kind === "cloud") {
-    await ensureBlockedTitles();
-    result = await fetchCloudImages(job.name, job.commonName, job.imageQuery);
-  } else if (job.kind === "constellation") {
-    await ensureBlockedTitles();
-    result = await fetchConstellationImages(job.name, job.commonName, job.imageQuery);
-  } else if (job.kind === "fossil") {
-    await ensureBlockedTitles();
-    result = await fetchFossilImages(job.name, job.commonName, job.imageQuery);
-  } else if (job.kind === "shell") {
-    await ensureBlockedTitles();
-    result = await fetchShellImages(job.name, job.commonName, job.imageQuery);
-  } else if (job.kind === "track") {
-    await ensureBlockedTitles();
-    result = await fetchTrackImages(job.name, job.commonName, job.imageQuery);
+  } else if (isThemedKind(job.kind)) {
+    result = await fetchThemedImages(job);
   } else {
     if (servedFromQuizApi()) {
       try {
@@ -1366,7 +1117,7 @@ async function runSpeciesJob(job) {
       if (result.urls.length) writeCache(job.name, result);
       else if (fresh?.urls?.length) result = { urls: fresh.urls, source: fresh.source };
     }
-    result = applyRejections(result);
+    result = await withoutBlocked(result);
   }
   if (result.urls?.length || result.items?.length) memoryPools.set(job.key, result);
   else memoryPools.delete(job.key);
@@ -1489,6 +1240,15 @@ async function sexUrlsFor(scientificName) {
   };
 }
 
+async function allowedSexImages(result) {
+  await checkBlockedTitles([...result.male, ...result.female].map((url) => titleForUrl(url)));
+  const keep = (url) => {
+    const title = normalizeFileTitle(titleForUrl(url));
+    return Boolean(title) && !rejectedTitles.has(title);
+  };
+  return { male: result.male.filter(keep), female: result.female.filter(keep) };
+}
+
 async function fetchSexImages(scientificName) {
   const direct = await sexUrlsFor(scientificName);
   if (direct.male.length && direct.female.length) return direct;
@@ -1510,13 +1270,13 @@ export function getSexImages(scientificName) {
   const name = String(scientificName || "").trim();
   if (!name) return Promise.resolve({ male: [], female: [] });
   const cached = readSexCache(name);
-  if (cached) return Promise.resolve(cached);
+  if (cached) return allowedSexImages(cached);
   if (sexPending.has(name)) return sexPending.get(name);
 
   const promise = fetchSexImages(name)
     .then((result) => {
       if (result.male.length && result.female.length) writeSexCache(name, result);
-      return result;
+      return allowedSexImages(result);
     })
     .finally(() => {
       sexPending.delete(name);
@@ -1644,11 +1404,16 @@ export async function getVernacularImage(commonName) {
   if (!name) return null;
   const key = `nom:${name}`;
   const cached = readCache(key);
-  if (cached?.fresh && cached.urls[0]) return cached.urls[0];
-  const url = await wikipediaImage("fr", name);
-  if (!url) return null;
-  writeCache(key, { urls: [url], source: "wikipedia" });
-  return url;
+  let url = cached?.fresh ? cached.urls[0] : "";
+  if (!url) {
+    url = await wikipediaImage("fr", name);
+    if (!url) return null;
+    writeCache(key, { urls: [url], source: "wikipedia" });
+  }
+  const title = normalizeFileTitle(titleForUrl(url));
+  if (!title) return url;
+  await checkBlockedTitles([title]);
+  return rejectedTitles.has(title) ? null : url;
 }
 
 export function getSpeciesImages(scientificName, options = {}) {
@@ -1656,7 +1421,7 @@ export function getSpeciesImages(scientificName, options = {}) {
   const kind = resolveMediaKind(options.kind);
   const promise = enqueueSpecies(name, { ...options, kind });
   boostSpecies(name, kind);
-  return promise;
+  return promise.then((result) => rememberKind(name, kind, result));
 }
 
 export function preloadSpecies(names, priorityName, options = {}) {

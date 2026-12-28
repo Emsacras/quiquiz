@@ -294,7 +294,8 @@ async function loadDuelImage(question) {
     const name = question.nom_scientifique || question.imageQuery || "";
     if (!name) return;
     const result = await getSpeciesImages(name, {
-      ...(question.mediaKind === "map" ? { kind: "map" } : {}),
+      ...(question.mediaKind ? { kind: question.mediaKind } : {}),
+      country: question.paysEn || "",
       commonsFile: question.commonsFile || "",
       imageQuery: question.imageQuery || "",
     });

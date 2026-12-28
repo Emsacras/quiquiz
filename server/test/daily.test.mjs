@@ -43,6 +43,7 @@ function seedStock(quizId, count) {
   for (const entry of quiz.entries.slice(0, count)) {
     entries[entry.entryKey] = {
       entryKey: entry.entryKey,
+      searchVersion: 2,
       photos: Array.from({ length: 10 }, (_, i) => {
         const title = `File:${entry.nomScientifique} ${i}.jpg`;
         return {

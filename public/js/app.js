@@ -18,6 +18,7 @@ import {
 } from "./images.js";
 import { getBest, listBests, recordScore } from "./scores.js";
 import {
+  createEntrySpares,
   descriptionModeText,
   needsCountryDescriptions,
   shouldRecordTrainingScore,
@@ -1614,6 +1615,49 @@ function currentQuestion() {
   return state.questions[state.index];
 }
 
+let entrySpares = createEntrySpares([]);
+
+function setEntrySpares(pools, options = {}) {
+  entrySpares = createEntrySpares(pools, { shuffle, ...options });
+}
+
+/**
+ * Remplace une entrée sans photo par une autre entrée de la partie.
+ * Sans remplaçant, la question sort de cette partie. Les données ne changent pas.
+ * Renvoie "swapped", "dropped" ou "".
+ */
+function replaceEntryWithoutPhoto(question) {
+  const index = state.questions.indexOf(question);
+  if (index < 0 || state.revealed || navigator.onLine === false) return "";
+  if (!entrySpares.miss(question)) return "";
+  const spare = entrySpares.take(state.questions, state.isValidationTest ? question : null);
+  if (spare) {
+    const next = { ...spare, options: shuffle(spare.options || [spare.nom_commun]) };
+    if (question.sortKey) Object.assign(next, { chosenGroup: "", sortKey: question.sortKey });
+    state.questions[index] = next;
+    return "swapped";
+  }
+  state.questions.splice(index, 1);
+  return "dropped";
+}
+
+function replaceCurrentEntry(question) {
+  const outcome = replaceEntryWithoutPhoto(question);
+  if (!outcome) return false;
+  if (!state.questions.length) {
+    state.notice = "Aucune photo disponible pour ce niveau. Choisis un autre niveau, ou réessaie.";
+    setScreen("levels");
+    return true;
+  }
+  if (state.index >= state.questions.length) {
+    state.index = state.questions.length - 1;
+    finishQuiz();
+    return true;
+  }
+  setScreen("quiz");
+  return true;
+}
+
 function show(parent, ...nodes) {
   parent.replaceChildren(...nodes.filter((node) => node instanceof Node));
 }
@@ -1909,6 +1953,12 @@ function startValidationTest(groupId = "", groupIds = []) {
     const normalized = normalizeQuestion(question);
     return { ...normalized, options: shuffle(normalized.options) };
   });
+  const examPool = groupId
+    ? pool.filter((question) => question.groupe === groupId)
+    : groupIds.length
+      ? pool.filter((question) => groupIds.includes(question.groupe))
+      : pool;
+  setEntrySpares([examPool.map(normalizeQuestion)]);
   setScreen("quiz");
   preloadQuizQuestions(state.questions, state.questions[0]);
 }
@@ -1959,6 +2009,8 @@ async function startQuiz(difficulty) {
     }
   }
 
+  setEntrySpares([source, questionsFor(state.category, "melange").map(normalizeQuestion)]);
+
   if (state.mode === "groupes") {
     state.questions = shuffle(source)
       .slice(0, 6)
@@ -1976,35 +2028,38 @@ async function startQuiz(difficulty) {
     state.prepToken += 1;
     const token = state.prepToken;
     setScreen("preparing");
-    buildPairs(capped, token);
+    buildPairs(capped, token, entrySpares);
     return;
   }
 
   if (state.mode === "variantes") {
     let rounds = variantRounds(state.category, difficulty);
     if (!rounds.length) return;
-    if (difficulty !== "melange") rounds = shuffle(rounds).slice(0, LEVEL_QCM_CAP);
+    let spareRounds = [];
+    if (difficulty !== "melange") {
+      const mixed = shuffle(rounds);
+      rounds = mixed.slice(0, LEVEL_QCM_CAP);
+      spareRounds = mixed.slice(LEVEL_QCM_CAP);
+    }
     state.questions = [];
     state.pointTotal = 0;
     state.prepToken += 1;
     const token = state.prepToken;
     setScreen("preparing");
-    buildVariants(rounds, token);
+    buildVariants(rounds, token, spareRounds);
     return;
   }
 
   if (state.mode === "sexes") {
-    const candidates = pickLevelQuestions(
-      sexCandidates(state.category, difficulty),
-      difficulty
-    );
+    const sexPool = sexCandidates(state.category, difficulty);
+    const candidates = pickLevelQuestions(sexPool, difficulty);
     if (!candidates.length) return;
     state.questions = [];
     state.pointTotal = 0;
     state.prepToken += 1;
     const token = state.prepToken;
     setScreen("preparing");
-    buildSexes(candidates, token);
+    buildSexes(candidates, token, shuffle(sexPool.filter((bird) => !candidates.includes(bird))));
     return;
   }
 
@@ -2237,6 +2292,7 @@ function replayMissed() {
     ...question,
     options: shuffle(question.options),
   }));
+  setEntrySpares([]);
   state.index = 0;
   state.score = 0;
   state.missed = [];
@@ -2319,6 +2375,7 @@ async function startDailyChallenge() {
     ...question,
     options: seededShuffle(question.options || [question.nom_commun], `${seed}:opt:${index}`),
   }));
+  setEntrySpares([seededShuffle(source, `${seed}:spare`)], { shuffle: (list) => [...list] });
   state.index = 0;
   state.score = 0;
   state.missed = [];
@@ -2337,6 +2394,7 @@ function startRevise() {
     return;
   }
   state.reviseQueue = queue;
+  setEntrySpares([]);
   state.reviseIndex = 0;
   state.reviseRevealed = false;
   state.reviseFromCarnet = false;
@@ -4108,6 +4166,7 @@ async function startCarnetReview(categoryId = "") {
     return;
   }
   state.reviseQueue = queue;
+  setEntrySpares([]);
   state.reviseIndex = 0;
   state.reviseRevealed = false;
   state.reviseFromCarnet = true;
@@ -5331,16 +5390,20 @@ async function loadChant(question, position) {
   chantPictureFailed = false;
   let audioUrls = [];
   let imageResult = { urls: [] };
+  let resolved = true;
   try {
     [audioUrls, imageResult] = await Promise.all([
       getSpeciesAudio(question.nom_scientifique),
       getSpeciesImages(imageSearchName(question), imageOptionsForQuestion(question)),
     ]);
   } catch {
+    resolved = false;
     audioUrls = [];
     imageResult = { urls: [] };
   }
-  if (!still()) return;
+  if (!still() || currentQuestion() !== question) return;
+  if (resolved && !(imageResult.urls || []).length && replaceCurrentEntry(question)) return;
+  if ((imageResult.urls || []).length) entrySpares.found();
 
   const audioUrl = pickRandomImage(audioUrls);
   const imageUrl = pickRandomImage(imageResult.urls || [], imageResult.items || []);
@@ -5610,7 +5673,7 @@ function mountSortQuiz() {
     onBack: backToMenu,
   });
 
-  const cards = state.questions.map((question) => {
+  const sortCard = (question) => {
     const frame = photoFrame();
     const card = h(
       "article",
@@ -5640,9 +5703,25 @@ function mountSortQuiz() {
       () => screen === "quiz" && frame.isConnected,
       undefined,
       imageOptionsForQuestion(question),
+      () => {
+        const index = state.questions.indexOf(question);
+        const outcome = replaceEntryWithoutPhoto(question);
+        if (!outcome) return false;
+        if (!state.questions.length) {
+          state.notice = "Aucune photo disponible pour ce niveau. Choisis un autre niveau, ou réessaie.";
+          setScreen("levels");
+          return true;
+        }
+        if (outcome === "swapped") card.replaceWith(sortCard(state.questions[index]));
+        else card.remove();
+        const validate = document.querySelector("[data-validate]");
+        if (validate) validate.disabled = state.questions.some((item) => !item.chosenGroup);
+        return true;
+      },
     );
     return card;
-  });
+  };
+  const cards = state.questions.map(sortCard);
 
   const actions = h(
     "div",
@@ -5870,9 +5949,11 @@ function assemblePairs(loaded, total) {
   return pairs;
 }
 
-async function buildPairs(source, token) {
+async function buildPairs(source, token, spares = null) {
   const loaded = [];
-  for (const question of source) {
+  const tried = [...source];
+  for (let index = 0; index < tried.length; index += 1) {
+    const question = tried[index];
     let result = { urls: [] };
     try {
       result = await getSpeciesImages(
@@ -5884,7 +5965,13 @@ async function buildPairs(source, token) {
     }
     if (token !== state.prepToken || screen !== "preparing") return;
     const urls = [...new Set(result.urls || [])];
-    if (urls.length) loaded.push({ ...question, urls: shuffle(urls) });
+    if (urls.length) {
+      loaded.push({ ...question, urls: shuffle(urls) });
+      spares?.found();
+    } else if (spares?.miss(question)) {
+      const spare = spares.take(tried);
+      if (spare) tried.push(spare);
+    }
   }
   if (token !== state.prepToken || screen !== "preparing") return;
 
@@ -6249,9 +6336,10 @@ function drawSexPhoto(photos, avoidUrl) {
   return null;
 }
 
-async function buildVariants(rounds, token) {
+async function buildVariants(rounds, token, spareRounds = []) {
   const questions = [];
-  for (const members of shuffle(rounds)) {
+  for (const members of [...shuffle(rounds), ...spareRounds]) {
+    if (questions.length >= rounds.length) break;
     const status = document.querySelector(".frame-status");
     if (status) status.textContent = `Série ${questions.length + 1}…`;
     const ready = [];
@@ -6289,9 +6377,10 @@ async function buildVariants(rounds, token) {
   setScreen("quiz");
 }
 
-async function buildSexes(candidates, token) {
+async function buildSexes(candidates, token, spareBirds = []) {
   const questions = [];
-  for (const bird of shuffle(candidates)) {
+  for (const bird of [...shuffle(candidates), ...spareBirds]) {
+    if (questions.length >= candidates.length) break;
     const status = document.querySelector(".frame-status");
     if (status) status.textContent = `${bird.nom_commun}…`;
     let photos = { male: [], female: [] };
@@ -6488,10 +6577,11 @@ async function loadPhoto(question, position) {
     stillHere,
     onReady,
     opts,
+    () => replaceCurrentEntry(question),
   );
 }
 
-async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, imageOptions = {}) {
+async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, imageOptions = {}, onMissing = null) {
   // Raccourci drapeau si iso2 fourni (sort / revise / etc.).
   if (imageOptions?.kind === "flag" && imageOptions?.iso2) {
     fillFlagFrame(frame, { nom_scientifique: scientificName, iso2: imageOptions.iso2 }, stillHere, onReady);
@@ -6499,6 +6589,7 @@ async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, image
   }
 
   let result = { urls: [], source: "none" };
+  let resolved = true;
   try {
     result = await withTimeout(
       getSpeciesImages(scientificName, imageOptions),
@@ -6506,6 +6597,7 @@ async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, image
       "species-timeout",
     );
   } catch {
+    resolved = false;
     result = { urls: [], source: "none" };
   }
   if (!stillHere()) return;
@@ -6519,6 +6611,7 @@ async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, image
   const showPlaceholder = () => {
     if (!stillHere()) return;
     cancelAttempt?.();
+    if (onMissing && resolved && !img.dataset.shown && onMissing()) return;
     img.dataset.final = "1";
     img.alt = "Image indisponible";
     img.src = PLACEHOLDER;
@@ -6561,6 +6654,8 @@ async function fillSpeciesFrame(frame, scientificName, stillHere, onReady, image
         if (spinner) spinner.hidden = true;
         frame.classList.remove("is-loading");
         if (status) status.textContent = "";
+        img.dataset.shown = "1";
+        if (onMissing) entrySpares.found();
         const shownUrl = img.currentSrc || img.src;
         const meta = metaForUrl(shownUrl);
         img.dataset.photoTitle = meta.title || "";
@@ -7164,9 +7259,13 @@ function mountRevise() {
     answer,
     actions,
   );
+  const knownQuestion = (category?.questions || []).find(
+    (question) => imageSearchName(question) === card.scientificName || question.nom_scientifique === card.scientificName,
+  );
   const reviseQuestion = {
+    ...(knownQuestion || {}),
     nom_scientifique: card.scientificName,
-    nom_commun: card.commonName || card.scientificName,
+    nom_commun: card.commonName || knownQuestion?.nom_commun || card.scientificName,
   };
   fillSpeciesFrame(
     frame,
@@ -7174,6 +7273,13 @@ function mountRevise() {
     () => screen === "revise" && state.reviseQueue[state.reviseIndex]?.scientificName === card.scientificName,
     undefined,
     imageOptionsForQuestion(reviseQuestion),
+    () => {
+      // La carte reste due : elle sort seulement de cette session.
+      if (state.reviseRevealed || navigator.onLine === false || !entrySpares.miss(reviseQuestion)) return false;
+      state.reviseQueue = state.reviseQueue.filter((item) => item !== card);
+      mountRevise();
+      return true;
+    },
   );
 }
 

@@ -9,18 +9,6 @@ const PHOTO_REJECT =
 const SUBCAT_REJECT =
     /distribution|r[ée]partition|verbreitung|\bmaps?\b|\bcartes?\b|\beggs?\b|\bnests?\b|skeleton|skull|anatomy|artwork|\bin art\b|stamp|icon|logo|diagram|cultural|\bvideos?\b|\baudio\b|\bcalls?\b|\bsongs?\b|sonogram|spectrogram|drawings?|illustrations?|paintings?|flags?/i;
 
-const KIND_HINT = {
-    leaf: /\b(leaf|leaves|leaflet|needles?|feuille|feuilles|aiguille)\b/i,
-    baby: /\b(baby|babies|juvenile|chick|chicks|chicken|lamb|lambs|calf|calves|foal|foals|kitten|kittens|puppy|puppies|cub|cubs|hatchling|nestling|poussin d|veau|poulain|chaton|chiot|agneau|chevreau|porcelet|caneton|oison|cygneau|larva|tadpole|fawn|cria|pup|pups)\b/i,
-    track: /\b(track|tracks| footprint|empreinte|trace|traces|paw| scat|dropping|pellet|nid|nest|burrow|terrier)\b/i,
-    fossil: /\b(fossils?|fossiles?)\b/i,
-    shell: /\b(shells?|coquillages?|coquilles?|valve)\b/i,
-    cloud: /\b(clouds?|nuages?|cumulus|cirrus|stratus|nimbus|altocumulus|altostratus|cirrocumulus|cirrostratus|stratocumulus|nimbostratus|cumulonimbus)\b/i,
-    fruit: /\b(fruit|fruits|vegetable|vegetables|l[ée]gumes?|apple|tomato|potato|onion|carrot)\b/i,
-    mineral: /\b(minerals?|crystal|crystals|gemstones?|specimen|rock|minerai|cristal)\b/i,
-    capital: /\b(skyline|cityscape|city|downtown|panorama|cathedral|square|bridge)\b/i
-};
-
 const KIND_REJECT = {
     leaf: /\b(flag|logo|map|person|portrait|trunk only|bark only|acorn only)\b/i,
     baby: /\b(flag|logo|map|skeleton|skull|meat|cooked|dish|adult only|nicolas|peinture|tableau|half poussin)\b/i,
@@ -103,23 +91,14 @@ function isReusableLicense(label) {
     return false;
 }
 
-function kindAcceptsTitle(kind, title, { requireHint = false, extraNeedles = null } = {}) {
+function kindAcceptsTitle(kind, title) {
     const clean = normalizeFileTitle(title);
     const file = fileBase(clean);
     if (kind === "flag") return isFlagTitle(clean);
     if (kind === "map") return isMapTitle(clean);
     if (!isPhotoTitle(clean)) return false;
     const reject = KIND_REJECT[kind] || KIND_REJECT.species;
-    if (reject && reject.test(file)) return false;
-    const hint = KIND_HINT[kind];
-    // Une recherche large (nom scientifique seul) doit encore coller au sujet
-    // du quiz : une feuille, une trace, un fossile, etc.
-    if (requireHint && hint && !hint.test(file)) return false;
-    if (kind === "baby" && extraNeedles && extraNeedles.length) {
-        const blob = file.toLowerCase();
-        if (!extraNeedles.some((needle) => needle && blob.includes(needle))) return false;
-    }
-    return true;
+    return !(reject && reject.test(file));
 }
 
 function creditFromExtmetadata(extmetadata, title) {

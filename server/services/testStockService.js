@@ -9,12 +9,14 @@ const crypto = require("crypto");
 const { config } = require("../config");
 const { fetchAllowlisted } = require("./safeImageFetch");
 const { loadQuizEntries, listQuizIds, readyThreshold, isSingletonKind, mediaKindForQuizId } = require("./testStockCatalog");
-const { collectEntryPhotos, TARGET } = require("./testPhotoSearch");
+const { collectEntryPhotos, TARGET, SEARCH_VERSION, photoSearchReady, storedTitleAccepted, recheckSpeciesPhotos } = require("./testPhotoSearch");
+const { isThemedKind } = require("./photoCatalog");
 const { normalizeFileTitle, isFlagTitle, kindAcceptsTitle } = require("./testPhotoFilter");
 const { outlineFile, isEntryOutline, serveOutline } = require("./testOutline");
 
 const CACHE_MAX_BYTES = Number(process.env.TEST_STOCK_CACHE_BYTES) || 400 * 1024 * 1024;
 const TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
+const RETIRED_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 const sharp = require("sharp");
 
 const tokens = new Map();
@@ -122,8 +124,16 @@ function isFixedOutline(quizId) {
     return mediaKindForQuizId(quizId) === "map";
 }
 
+/** Entrée construite avec l'ancienne recherche. */
+function isLegacyEntry(entry, kind) {
+    return Boolean(entry) && !isSingletonKind(kind) && !(Number(entry.searchVersion) >= SEARCH_VERSION);
+}
+
 function usablePhotos(entry, kind, blocked, reported, catalogEntry = null) {
     const photos = Array.isArray(entry?.photos) ? entry.photos : [];
+    const legacy = isLegacyEntry(entry, kind);
+    // Les anciennes photos à thème attendent une reconstruction.
+    if (legacy && isThemedKind(kind)) return [];
     if (kind === "map") {
         return photos
             .filter((photo) => kindAcceptsTitle(kind, photo?.title) && Boolean(outlineFile(photo.url)))
@@ -136,6 +146,7 @@ function usablePhotos(entry, kind, blocked, reported, catalogEntry = null) {
         if (blocked.has(title) || reported.has(title)) return false;
         if (kind === "flag") return isFlagTitle(title) && Boolean(photo.url);
         if (!kindAcceptsTitle(kind, title)) return false;
+        if (legacy && !storedTitleAccepted(kind, title)) return false;
         return Boolean(photo.url || photo.title);
     });
 }
@@ -233,7 +244,10 @@ function findPhoto(quizId, entryKey, photoId) {
     const stored = readQuizStock(quizId);
     const entry = stored?.entries?.[entryKey];
     if (!entry) return null;
-    return (entry.photos || []).find((photo) => photo.id === photoId) || null;
+    const photo = (entry.photos || []).find((item) => item.id === photoId);
+    if (photo) return photo;
+    const old = (entry.retired || []).find((item) => item.id === photoId);
+    return old && Date.now() - (Number(old.retiredAt) || 0) < RETIRED_TTL_MS ? old : null;
 }
 
 /**
@@ -546,7 +560,7 @@ function mergePhotoLists(previous, incoming) {
     return [...byTitle.values()];
 }
 
-async function buildQuizStock(quizId, { extend = true } = {}) {
+async function buildQuizStock(quizId, { extend = true, legacyOnly = false } = {}) {
     const quiz = loadQuizEntries(quizId);
     if (!quiz) throw new Error(`quiz ${quizId}`);
     if (quiz.kind === "map") {
@@ -570,18 +584,52 @@ async function buildQuizStock(quizId, { extend = true } = {}) {
         savedAt: Date.now(),
         entries: { ...previous.entries }
     };
+    await photoSearchReady;
     const blocked = blacklistTitles();
     for (const entry of quiz.entries) {
         const current = next.entries[entry.entryKey];
+        const legacy = isLegacyEntry(current, quiz.kind);
+        if (legacyOnly && !legacy && !current?.incomplete) continue;
         const usable = usablePhotos(current, quiz.kind, blocked, reportedTitles());
-        if (extend && usable.length >= Math.max(readyThreshold(quiz.kind), isSingletonKind(quiz.kind) ? 1 : TARGET)) {
+        if (!legacy && extend && usable.length >= Math.max(readyThreshold(quiz.kind), isSingletonKind(quiz.kind) ? 1 : TARGET)) {
             continue;
         }
-        const collected = await collectEntryPhotos(entry, { wide: true, cap: isSingletonKind(quiz.kind) ? 1 : TARGET });
+        const cap = isSingletonKind(quiz.kind) ? 1 : TARGET;
+        let kept = current?.photos || [];
+        if (legacy) {
+            kept = quiz.kind === "species" ? await recheckSpeciesPhotos(entry, kept) : [];
+        }
+        const seed = legacy && quiz.kind === "species" ? usablePhotos({ photos: kept, searchVersion: SEARCH_VERSION }, quiz.kind, blocked, reportedTitles()) : [];
+        const collected = seed.length >= cap
+            ? { wide: [], incomplete: false }
+            : await collectEntryPhotos(entry, { wide: true, cap, seed });
         const incoming = photosFromCollect(quiz.quizId, entry.entryKey, collected.wide, quiz.kind);
+        const merged = mergePhotoLists(kept, incoming);
+        if (legacy) {
+            // Une photo retrouvée par la nouvelle recherche garde sa validation.
+            const before = new Map((current.photos || []).map((photo) => [normalizeFileTitle(photo?.title), photo]));
+            for (const photo of merged) {
+                const old = before.get(normalizeFileTitle(photo.title));
+                if (old && !photo.validated && old.validated) {
+                    photo.validated = true;
+                    photo.validatedAt = old.validatedAt || 0;
+                }
+                if (old?.rejected) photo.rejected = true;
+            }
+        }
+        // Les photos retirées restent lisibles pour un test ou un défi déjà tiré.
+        const mergedIds = new Set(merged.map((photo) => photo.id));
+        const now = Date.now();
+        const retired = [
+            ...(current?.retired || []),
+            ...(legacy ? (current.photos || []).map((photo) => ({ ...photo, retiredAt: now })) : [])
+        ].filter((photo) => photo?.id && !mergedIds.has(photo.id) && now - (Number(photo.retiredAt) || 0) < RETIRED_TTL_MS);
         next.entries[entry.entryKey] = {
             entryKey: entry.entryKey,
-            photos: mergePhotoLists(current?.photos || [], incoming)
+            searchVersion: SEARCH_VERSION,
+            ...(retired.length ? { retired } : {}),
+            ...(collected.incomplete && merged.length < readyThreshold(quiz.kind) ? { incomplete: true } : {}),
+            photos: merged
         };
         next.savedAt = Date.now();
         writeJsonAtomic(quizFile(quiz.quizId), next);
@@ -591,11 +639,27 @@ async function buildQuizStock(quizId, { extend = true } = {}) {
     return next;
 }
 
-async function buildAllStocks({ quizId = "", extend = true } = {}) {
+/** Quiz dont la réserve contient encore des entrées de l'ancienne recherche. */
+function legacyQuizIds() {
+    return listQuizIds().filter((id) => {
+        const quiz = loadQuizEntries(id);
+        const stored = quiz && readQuizStock(quiz.quizId);
+        return Boolean(stored) && quiz.entries.some((entry) => {
+            const row = stored.entries[entry.entryKey];
+            return isLegacyEntry(row, quiz.kind) || Boolean(row?.incomplete);
+        });
+    });
+}
+
+async function buildAllStocks({ quizId = "", extend = true, legacyOnly = false } = {}) {
     fs.mkdirSync(path.join(stockRoot(), "quizzes"), { recursive: true });
-    const ids = quizId ? [quizId] : listQuizIds();
+    let ids = quizId ? [quizId] : listQuizIds();
+    if (legacyOnly) {
+        const legacy = new Set(legacyQuizIds());
+        ids = ids.filter((id) => legacy.has(loadQuizEntries(id)?.quizId));
+    }
     for (const id of ids) {
-        await buildQuizStock(id, { extend });
+        await buildQuizStock(id, { extend, legacyOnly });
     }
     return rebuildIndex();
 }
@@ -642,6 +706,8 @@ module.exports = {
     servePhoto,
     readToken,
     buildQuizStock,
+    legacyQuizIds,
+    isLegacyEntry,
     buildAllStocks,
     stockDiskEstimate,
     readQuizStock,
