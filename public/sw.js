@@ -1,4 +1,4 @@
-const CACHE = "quiquiz-shell-v53";
+const CACHE = "quiquiz-shell-v54";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -53,12 +53,12 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/data/") || url.pathname.startsWith("/auth/")) {
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/data/") || url.pathname.startsWith("/auth/") || url.pathname === "/admin/session") {
     event.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
   // JS/CSS : réseau d’abord pour ne jamais rester coincé sur un ancien app.js.
-  if (url.pathname.startsWith("/js/") || url.pathname.startsWith("/css/")) {
+  if (url.pathname.startsWith("/js/") || url.pathname.startsWith("/css/") || url.pathname.startsWith("/admin")) {
     event.respondWith(
       fetch(req)
         .then((res) => {

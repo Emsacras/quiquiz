@@ -22,7 +22,8 @@ const { createTestRoutes } = require("./routes/testRoutes");
 const { createLeaderboardRoutes } = require("./routes/leaderboardRoutes");
 const { createTestEngine } = require("./services/testEngine");
 const { safeReturnTo, returnPath } = require("./auth/returnTo");
-const { steamIdOf, purgeLegacyValidations } = require("./services/userStore");
+const { purgeLegacyValidations } = require("./services/userStore");
+const { adminAccess } = require("./middleware/requireAdmin");
 
 fs.mkdirSync(config.runtimeDataDir, { recursive: true });
 fs.mkdirSync(path.join(config.runtimeDataDir, "quiz-pools"), { recursive: true });
@@ -80,12 +81,17 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 function authRedirectTarget(req, status) {
-    const returnTo = String(req.session?.authReturnTo || "profil");
+    const returnTo = String(req.session?.authReturnTo || req.adminReturnTo || "profil");
     delete req.session.authReturnTo;
     delete req.session.linkUserId;
     const flash = status || req.session?.authFlash || "ok";
     delete req.session.authFlash;
     return returnPath(returnTo, flash);
+}
+
+// Passport 0.7 vide la session à la connexion : on garde le retour vers l’admin.
+function keepAdminReturn(req) {
+    if (req.session?.authReturnTo === "admin") req.adminReturnTo = "admin";
 }
 
 function beginAuth(req, returnToDefault) {
@@ -95,11 +101,10 @@ function beginAuth(req, returnToDefault) {
 }
 
 app.get("/admin/session", (req, res) => {
-    const userId = req.user && req.user.id != null ? String(req.user.id) : "";
-    const legacySteam = req.user && req.user.steamId != null ? String(req.user.steamId) : "";
-    const steamId = (userId ? steamIdOf(userId) : "") || legacySteam;
+    const { userId, steamId, isAdmin } = adminAccess(req.user);
+    res.set("Cache-Control", "no-store");
     res.json({
-        isAdmin: Boolean(steamId && config.adminSteamIds.includes(steamId)),
+        isAdmin,
         steamId: steamId || null,
         userId: userId || null
     });
@@ -124,6 +129,7 @@ app.get(
             res.redirect(authRedirectTarget(req, "failed"));
             return;
         }
+        keepAdminReturn(req);
         passport.authenticate("steam", {
             failureRedirect: "/auth/failed?provider=steam"
         })(req, res, next);
@@ -153,6 +159,7 @@ app.get(
             res.redirect(authRedirectTarget(req, "failed"));
             return;
         }
+        keepAdminReturn(req);
         passport.authenticate("google", {
             failureRedirect: "/auth/failed?provider=google"
         })(req, res, next);

@@ -7,7 +7,7 @@ Site : [quiquiz.fr](https://quiquiz.fr)
 ## Stack
 
 - Frontend statique dans `public/`
-- API Node/Express dans `server/` (bassin photos, fichiers validés, profil Steam/Google, admin Steam)
+- API Node/Express dans `server/` (bassin photos, fichiers validés, profil Steam/Google, admin Steam ou Google)
 - Données runtime (pools, blacklist, images validées, profils) dans `data-runtime/` (gitignoré)
 
 ## Développement local
@@ -62,4 +62,5 @@ Le serveur tire les questions, tient le chronomètre, corrige et limite les essa
 ## Admin
 
 Compte Steam autorisé via `ADMIN_STEAM_IDS` (défaut : `76561198269405845`).  
-Connexion : `/auth/steam?returnTo=admin` puis `/admin/`.
+Compte Google autorisé via `ADMIN_GOOGLE_EMAILS` (adresses e-mail séparées par des virgules, vide par défaut). Seule une adresse vérifiée par Google compte. Après avoir changé cette valeur, redémarre le serveur puis reconnecte-toi avec Google.  
+Connexion : `/auth/steam?returnTo=admin` ou `/auth/google?returnTo=admin` puis `/admin/`.

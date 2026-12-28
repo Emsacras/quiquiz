@@ -22,7 +22,7 @@ const {
 } = require("../services/quizPoolService");
 const { issueImageGrant } = require("../services/imageGrant");
 const { servePhoto, readyCounts } = require("../services/testStockService");
-const { requireAdminSteam } = require("../middleware/requireAdminSteam");
+const { requireAdmin } = require("../middleware/requireAdmin");
 const { requireUser } = require("../middleware/requireUser");
 const { createRateLimit } = require("../http/rateLimit");
 
@@ -189,7 +189,7 @@ function createQuizRoutes() {
 function createQuizAdminRoutes() {
     const router = express.Router();
     router.use(express.json({ limit: "16kb" }));
-    router.use(requireAdminSteam);
+    router.use(requireAdmin);
 
     router.get("/candidates", async (req, res) => {
         const name = String(req.query.name || "").trim().replace(/\s+/g, " ");

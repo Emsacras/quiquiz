@@ -1,14 +1,13 @@
 const express = require("express");
 const { requireUser } = require("../middleware/requireUser");
-const { config } = require("../config");
+const { adminAccess } = require("../middleware/requireAdmin");
 const {
     getUser,
     publicUser,
     getProgress,
     saveProgress,
     setDisplayName,
-    unlinkProvider,
-    steamIdOf
+    unlinkProvider
 } = require("../services/userStore");
 
 function createProfileRoutes() {
@@ -26,10 +25,9 @@ function createProfileRoutes() {
             res.json({ user: null, isAdmin: false });
             return;
         }
-        const steamId = steamIdOf(userId);
         res.json({
             user: publicUser(user),
-            isAdmin: Boolean(steamId && config.adminSteamIds.includes(steamId))
+            isAdmin: adminAccess(req.user).isAdmin
         });
     });
 

@@ -74,6 +74,16 @@ GOOGLE_CLIENT_SECRET=...
 GOOGLE_CALLBACK_URL=https://quiquiz.fr/auth/google/callback
 ```
 
+Admin Google : ajoute l’adresse du compte dans `.env`, puis redémarre le service et reconnecte-toi avec Google.
+
+```
+ADMIN_GOOGLE_EMAILS=adresse@exemple.com
+```
+
+```bash
+sudo systemctl restart quiquiz
+```
+
 Profils joueurs + sync : `data-runtime/users/` (à sauvegarder comme le reste du runtime).
 
 ## 7. WebSocket (duels live)
