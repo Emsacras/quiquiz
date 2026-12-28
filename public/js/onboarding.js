@@ -151,7 +151,7 @@ export function startOnboarding(hooks = {}) {
     const text = document.createElement("p");
     text.className = "onboarding-text";
     text.textContent =
-      "Ici, les filtres : par défaut tout est coché, tu joues sur tout le quiz. Tu peux décocher un groupe pour l’exclure — pratique pour réviser une partie seulement.";
+      "Ici, « Personnaliser l’entraînement » : choisis le type de jeu, la difficulté ou un groupe. Tes choix sont retenus pour la prochaine fois.";
     bubble.append(name, text);
 
     const actions = document.createElement("div");
@@ -175,7 +175,7 @@ export function startOnboarding(hooks = {}) {
 
     if (!target) {
       text.textContent =
-        "Sur la page d’un quiz, regarde le bloc « Groupes » en bas : tout est coché au départ, et tu peux en retirer pour filtrer.";
+        "Sur la page d’un quiz, ouvre « Personnaliser l’entraînement » pour choisir le type de jeu, la difficulté ou un groupe.";
       return;
     }
 
