@@ -45,7 +45,7 @@ import {
 import { startOnboarding } from "./onboarding.js";
 import { loadAdminSession, syncPhotoModFromImg } from "./admin-mod.js";
 import { attachReportControl, confirmGoodImage, hydrateReportedTitles } from "./report.js";
-import { dueCards, dueCount, markCardAgain, markCardOk, upsertMissedCards } from "./learning.js";
+import { allDueCards, dueCards, dueCount, markCardAgain, markCardOk, upsertMissedCards } from "./learning.js";
 import {
   buildDailyPerfectMonth,
   claimDailyAttempt,
@@ -113,6 +113,7 @@ import {
   warmDuelSocket,
 } from "./duel.js";
 import { VARIANT_FAMILIES } from "./variant-families.js";
+import { notebookPages, notebookSummary, plural, renderCarnet, reviewGroups, stampTotals } from "./carnet.js";
 import { pickGroupTestQuestions, pickQuizTestQuestions, purgeLegacyValidations } from "./validation.js";
 import {
   nextTier,
@@ -348,7 +349,7 @@ function syncRouteFromScreen() {
     return;
   }
   if (screen === "revise") {
-    writeRoute({ name: "revise", categoryId: routeId });
+    writeRoute(state.reviseFromCarnet ? { name: "carnet-revise" } : { name: "revise", categoryId: routeId });
   }
 }
 
@@ -1489,6 +1490,7 @@ const state = {
   reviseQueue: [],
   reviseIndex: 0,
   reviseRevealed: false,
+  reviseFromCarnet: false,
   pendingBadges: [],
   calendarMonth: null,
   isValidationTest: false,
@@ -1667,8 +1669,10 @@ function setScreen(next) {
   const screenChanged = screen !== next;
   if (next === "levels" && screenChanged) restoreTrainingSettings();
   if (screen === "test" && next !== "test") leaveTestScreen();
+  if (next !== "revise") state.reviseFromCarnet = false;
   screen = next;
   if (next === "levels" && (screenChanged || testStatusFor !== state.category?.id)) void refreshTestStatus();
+  if (next === "carnet" && screenChanged) void refreshCarnetStamps();
   mount();
   syncRouteFromScreen();
   // Ne pas remonter en haut entre deux questions du même quiz.
@@ -2392,6 +2396,7 @@ function startRevise() {
   state.reviseQueue = queue;
   state.reviseIndex = 0;
   state.reviseRevealed = false;
+  state.reviseFromCarnet = false;
   setScreen("revise");
 }
 
@@ -2997,13 +3002,14 @@ function profileDailyCalendar() {
   );
 }
 
-function profileAchievements() {
+function achievementGroups() {
   const groups = listBadgesByGroup();
   const all = [...groups.global, ...groups.category];
-  const unlocked = all.filter((b) => b.unlocked).length;
-  const streak = getStreak();
-  const perfectDays = countDailyPerfectEntries();
+  return { groups, total: all.length, unlocked: all.filter((b) => b.unlocked).length };
+}
 
+function profileAchievements() {
+  const { groups } = achievementGroups();
   const section = (title, list, open = false) => {
     if (!list.length) return null;
     return h(
@@ -3013,15 +3019,9 @@ function profileAchievements() {
       h("div", { class: "profile-badge-grid" }, ...list.map(achievementCard)),
     );
   };
-
   return h(
-    "section",
+    "div",
     { class: "profile-achievements" },
-    h("p", {
-      class: "meta",
-      text: `${unlocked}/${all.length} débloqués · série ${streak} j · défis parfaits ${perfectDays}`,
-    }),
-    profileDailyCalendar(),
     section("Globaux", groups.global, true),
     section("Par quiz", groups.category, false),
   );
@@ -3036,6 +3036,7 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
     Boolean(state.category) &&
     screen !== "levels" &&
     screen !== "test" &&
+    !(screen === "revise" && state.reviseFromCarnet) &&
     screen !== "profil" &&
     screen !== "duel" &&
     screen !== "carnet" &&
@@ -4126,42 +4127,200 @@ function quizLabelForRecord(categoryId) {
   return categoryId;
 }
 
+const carnet = { page: "", open: new Set(), stamps: null, userId: "", error: "" };
+
+async function refreshCarnetStamps() {
+  const me = getCachedMe();
+  if (!me) {
+    carnet.stamps = null;
+    carnet.userId = "";
+    carnet.error = "";
+    return;
+  }
+  if (carnet.userId !== me.id) {
+    carnet.stamps = null;
+    carnet.userId = me.id;
+  }
+  const res = await testApi.stamps();
+  if (getCachedMe()?.id !== me.id) return;
+  if (res.ok) {
+    carnet.stamps = Array.isArray(res.data.stamps) ? res.data.stamps : [];
+    carnet.error = "";
+  } else {
+    carnet.error = "Impossible de charger tes tampons pour le moment.";
+  }
+  if (screen === "carnet") remountCarnet();
+}
+
+function remountCarnet(focus) {
+  mount();
+  if (focus) view.querySelector(focus)?.focus({ preventScroll: true });
+}
+
+async function carnetCategory(categoryId) {
+  const loaded = state.categories.find((item) => item.id === categoryId);
+  if (loaded) return loaded;
+  try {
+    const leaf = flattenCatalogLeaves(state.catalog || { domains: [] }).find(
+      (entry) => entry.fichier === `data/${categoryId}.json`,
+    );
+    if (leaf) return rememberCategory(await loadCategory(leaf.fichier));
+    return await buildMixById(categoryId);
+  } catch {
+    return null;
+  }
+}
+
+async function openCarnetQuiz(quizId) {
+  const category = await carnetCategory(quizId);
+  if (category && screen === "carnet") openCategory(category);
+}
+
+async function startCarnetReview(categoryId = "") {
+  const cards = allDueCards().filter((card) => !categoryId || card.categoryId === categoryId);
+  const queue = [];
+  for (const card of cards) {
+    if (queue.length >= 20) break;
+    if (await carnetCategory(card.categoryId)) queue.push(card);
+  }
+  if (screen !== "carnet") return;
+  if (!queue.length) {
+    mount();
+    return;
+  }
+  state.reviseQueue = queue;
+  state.reviseIndex = 0;
+  state.reviseRevealed = false;
+  state.reviseFromCarnet = true;
+  useReviewCategory();
+  setScreen("revise");
+}
+
+function useReviewCategory() {
+  if (!state.reviseFromCarnet) return;
+  const card = state.reviseQueue[state.reviseIndex];
+  const category = card && state.categories.find((item) => item.id === card.categoryId);
+  if (!category) return;
+  state.category = category;
+  syncImagePolicy();
+  updateFooter(category);
+}
+
+function leaveCarnetReview() {
+  state.reviseFromCarnet = false;
+  state.category = null;
+  updateFooter(null);
+  openCarnet();
+}
+
+function carnetReviewBody(cards) {
+  if (!cards.length) return h("p", { class: "meta", text: "Rien à réviser pour le moment." });
+  return [
+    h("button", { class: "btn carnet-review-all", type: "button", text: "Tout réviser", onClick: () => void startCarnetReview() }),
+    h(
+      "ul",
+      { class: "carnet-review-list" },
+      reviewGroups(cards).map((group) =>
+        h(
+          "li",
+          {},
+          h(
+            "button",
+            { class: "carnet-review-item", type: "button", onClick: () => void startCarnetReview(group.categoryId) },
+            h("strong", { text: quizLabelForRecord(group.categoryId) }),
+            h("span", { class: "meta", text: plural(group.count, "carte") }),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
+
+function carnetRecordsBody(records) {
+  if (!records.length) {
+    return h("p", { class: "meta", text: "Aucun record pour l’instant. Termine une partie pour en garder un." });
+  }
+  return h(
+    "ul",
+    { class: "record-list" },
+    records.map((record) =>
+      h(
+        "li",
+        {},
+        h("strong", { text: quizLabelForRecord(record.categoryId) }),
+        h("span", {
+          class: "meta",
+          text: [
+            LEVEL_LABEL[record.difficulty] || record.difficulty,
+            record.mode && record.mode !== "qcm" ? MODE_LABEL[record.mode] || record.mode : "",
+            `${record.score}/${record.total}`,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        }),
+      ),
+    ),
+  );
+}
+
 function mountCarnet() {
   setPageSeo({
     title: "Mon carnet — QuiQuiz",
-    description: "Succès, records et calendrier des défis.",
+    description: "Tampons, cartes à réviser, succès, records et calendrier des défis.",
   });
   renderTop({ title: "Mon carnet" });
+  const me = getCachedMe();
+  const stamps = me && carnet.userId === me.id ? carnet.stamps : null;
+  const pages = me ? notebookPages(catalogDomains(), stamps || []) : [];
   const records = listBests();
-  const streak = getStreak();
+  const cards = allDueCards();
+  const achievements = achievementGroups();
+  const perfect = countDailyPerfectEntries();
   view.replaceChildren(
-    h("p", {
-      class: "meta",
-      text: `Série de ${streak} jour${streak > 1 ? "s" : ""}`,
+    renderCarnet(h, {
+      signedIn: Boolean(me),
+      summary: notebookSummary({ stamps: stamps ? stampTotals(pages) : null, streak: getStreak() }),
+      pages,
+      current: carnet.page,
+      error: me ? carnet.error : "",
+      onPage: (id) => {
+        carnet.page = id;
+        remountCarnet(`[data-carnet-tab="${id}"]`);
+      },
+      onQuiz: (quizId) => void openCarnetQuiz(quizId),
+      open: carnet.open,
+      onSection: (id) => {
+        if (carnet.open.has(id)) carnet.open.delete(id);
+        else carnet.open.add(id);
+        remountCarnet(`[data-carnet-section="${id}"]`);
+      },
+      sections: [
+        {
+          id: "revise",
+          title: "À réviser",
+          detail: cards.length ? plural(cards.length, "carte") : "Rien à revoir",
+          body: () => carnetReviewBody(cards),
+        },
+        {
+          id: "achievements",
+          title: "Mes succès",
+          detail: `${achievements.unlocked} sur ${achievements.total}`,
+          body: profileAchievements,
+        },
+        {
+          id: "records",
+          title: "Mes records",
+          detail: records.length ? plural(records.length, "record") : "Aucun record",
+          body: () => carnetRecordsBody(records),
+        },
+        {
+          id: "calendar",
+          title: "Calendrier des défis",
+          detail: `${perfect} sans-faute`,
+          body: profileDailyCalendar,
+        },
+      ],
     }),
-    h("section", { class: "carnet-block" }, h("h2", { text: "Mes succès" }), profileAchievements()),
-    h(
-      "section",
-      { class: "carnet-block" },
-      h("h2", { text: "Mes records" }),
-      records.length
-        ? h(
-            "ul",
-            { class: "record-list" },
-            records.map((record) =>
-              h(
-                "li",
-                {},
-                h("strong", { text: quizLabelForRecord(record.categoryId) }),
-                h("span", {
-                  class: "meta",
-                  text: ` · ${record.difficulty}${record.mode && record.mode !== "qcm" ? ` · ${record.mode}` : ""} · ${record.score}/${record.total}`,
-                }),
-              ),
-            ),
-          )
-        : h("p", { class: "meta", text: "Aucun record pour l’instant. Termine une partie pour en garder un." }),
-    ),
   );
 }
 
@@ -6950,7 +7109,10 @@ async function loadFicheGallery(gallery, question, still) {
 }
 
 function mountRevise() {
+  useReviewCategory();
   const category = state.category;
+  const fromCarnet = state.reviseFromCarnet;
+  const back = fromCarnet ? leaveCarnetReview : backToMenu;
   const card = state.reviseQueue[state.reviseIndex];
   setPageSeo({
     title: `Réviser — ${category?.categorie || "Quiz"} — QuiQuiz`,
@@ -6959,13 +7121,14 @@ function mountRevise() {
   renderTop({
     kicker: category?.categorie || "Révision",
     title: "Réviser",
-    onBack: backToMenu,
+    onBack: back,
+    backLabel: fromCarnet ? "Mon carnet" : undefined,
   });
   if (!card) {
     show(
       view,
       h("p", { class: "lede", text: "Session de révision terminée." }),
-      h("button", { class: "btn", type: "button", text: "Retour aux niveaux", onClick: backToMenu }),
+      h("button", { class: "btn", type: "button", text: fromCarnet ? "Retour au carnet" : "Retour aux niveaux", onClick: back }),
     );
     return;
   }
@@ -7144,6 +7307,11 @@ async function applyRouteInner(route) {
   }
   if (route.name === "carnet") {
     openCarnet();
+    return;
+  }
+  if (route.name === "carnet-revise") {
+    openCarnet();
+    await startCarnetReview();
     return;
   }
   if (route.name === "classement") {

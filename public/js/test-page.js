@@ -22,6 +22,7 @@ async function call(path, { method = "GET", body, keepalive = false } = {}) {
 const base = (id) => `/api/tests/${encodeURIComponent(id)}`;
 
 export const testApi = {
+  stamps: () => call("/api/me/stamps"),
   status: (quizId) => call(`/api/tests/status/${encodeURIComponent(quizId)}`),
   create: (quizId, tier) => call("/api/tests", { method: "POST", body: { quizId, tier } }),
   question: (id) => call(`${base(id)}/question`),

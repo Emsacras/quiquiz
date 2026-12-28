@@ -21,6 +21,7 @@ export function parseHash(hash = location.hash) {
   const parts = path.split("/").filter(Boolean);
   if (!parts.length) return { name: "home" };
   if (parts[0] === "profil" || parts[0] === "profile") return { name: "profil" };
+  if (parts[0] === "carnet" && parts[1] === "reviser") return { name: "carnet-revise" };
   if (parts[0] === "carnet") return { name: "carnet" };
   if (parts[0] === "classement") return { name: "classement" };
   if (parts[0] === "grand-melange") return { name: "grand-melange" };
@@ -62,6 +63,7 @@ export function routeToHash(route) {
   if (!route || route.name === "home") return "#/";
   if (route.name === "profil") return "#profil";
   if (route.name === "carnet") return "#/carnet";
+  if (route.name === "carnet-revise") return "#/carnet/reviser";
   if (route.name === "classement") return "#/classement";
   if (route.name === "grand-melange") return "#/grand-melange";
   if (route.name === "categorie") return `#/categorie/${encodeURIComponent(route.categoryId || "")}`;
