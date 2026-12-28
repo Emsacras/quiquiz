@@ -118,7 +118,14 @@ function el(tag, className, text) {
 }
 
 function showModerationError(code, status) {
-  window.alert(moderationErrorMessage(code, status));
+  const text = moderationErrorMessage(code, status);
+  setFlash("err", text);
+  const panel = document.getElementById("panel");
+  if (panel) {
+    panel.querySelectorAll(".flash").forEach((node) => node.remove());
+    renderFlash(panel);
+  }
+  window.alert(text);
 }
 
 function setFlash(kind, text) {
@@ -133,7 +140,8 @@ function renderFlash(container) {
     state.flash.text
   );
   box.setAttribute("role", "status");
-  container.appendChild(box);
+  if (container.firstChild) container.insertBefore(box, container.firstChild);
+  else container.appendChild(box);
   state.flash = null;
 }
 

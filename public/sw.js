@@ -1,4 +1,4 @@
-const CACHE = "quiquiz-shell-v56";
+const CACHE = "quiquiz-shell-v57";
 const PRECACHE = [
   "/",
   "/index.html",
