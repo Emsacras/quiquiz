@@ -18,6 +18,12 @@ import {
   setSafeFish,
 } from "./images.js";
 import { getBest, recordScore } from "./scores.js";
+import {
+  descriptionModeText,
+  needsCountryDescriptions,
+  shouldRecordTrainingScore,
+  sortCardKey,
+} from "./quiz-play.js";
 import { startOnboarding } from "./onboarding.js";
 import { loadAdminSession, syncPhotoModFromImg } from "./admin-mod.js";
 import { attachReportControl, confirmGoodImage, hydrateReportedTitles } from "./report.js";
@@ -720,6 +726,14 @@ function preloadQuizQuestions(questions, priorityQuestion = null) {
     }
     const name = imageSearchName(question);
     if (!name) continue;
+    if (opts.kind === "map") {
+      getSpeciesImages(name, opts)
+        .then((result) => {
+          if (result.urls?.[0]) new Image().src = result.urls[0];
+        })
+        .catch(() => {});
+      continue;
+    }
     getSpeciesImages(name, opts).catch(() => {});
   }
 }
@@ -786,9 +800,9 @@ function quizCopy(category = state.category) {
       mediaSignaled: "Carte signalée",
       noMedia: "Pas de carte pour ce nom.",
       unavailable: "Image indisponible",
-      creditCommons: "Carte : Wikimedia Commons",
-      creditWiki: "Carte : Wikipédia",
-      creditList: "Cartes : Wikimedia Commons",
+      creditCommons: "Carte : Natural Earth · domaine public",
+      creditWiki: "Carte : Natural Earth · domaine public",
+      creditList: "Cartes : Natural Earth · domaine public",
       otherMedia: "Autres cartes",
       nameField: "Nom du pays",
       sameItemPrompt: "Ces deux cartes montrent-elles le même pays ?",
@@ -1454,7 +1468,11 @@ const state = {
   lastValidation: null,
   lastValidationScore: null,
   validationGroups: {},
+  replayMissed: false,
 };
+
+let countryDescriptions = null;
+let countryDescriptionsPromise = null;
 
 let screen = "loading";
 
@@ -1722,6 +1740,7 @@ function startValidationTest(groupId = "") {
   syncImagePolicy();
   state.isDaily = false;
   state.isValidationTest = true;
+  state.replayMissed = false;
   state.validationGroupId = String(groupId || "");
   state.lastValidation = { groupId: String(groupId || "") };
   state.mode = "qcm";
@@ -1736,7 +1755,29 @@ function startValidationTest(groupId = "") {
   preloadQuizQuestions(state.questions, state.questions[0]);
 }
 
-function startQuiz(difficulty) {
+async function ensureCountryDescriptions() {
+  if (countryDescriptions) return countryDescriptions;
+  if (!countryDescriptionsPromise) {
+    countryDescriptionsPromise = loadCategory("data/pays-monde.json")
+      .then((category) => {
+        const map = new Map();
+        for (const question of category?.questions || []) {
+          if (question?.nom_commun && question.description) {
+            map.set(question.nom_commun, question.description);
+          }
+        }
+        countryDescriptions = map;
+        return map;
+      })
+      .catch(() => {
+        countryDescriptionsPromise = null;
+        return new Map();
+      });
+  }
+  return countryDescriptionsPromise;
+}
+
+async function startQuiz(difficulty) {
   syncImagePolicy();
   const groupsBlocked = state.mode === "groupes" && state.selectedGroups.length < 2;
   const source = questionsFor(state.category, difficulty).map(normalizeQuestion);
@@ -1746,14 +1787,23 @@ function startQuiz(difficulty) {
   state.validationGroupId = "";
   state.lastValidation = null;
   state.lastValidationScore = null;
+  state.replayMissed = false;
   state.difficulty = difficulty;
   state.resultTotal = null;
   resetRound();
 
+  if (state.mode === "description") {
+    const quizId = state.category?.id || "";
+    const sample = source.find((question) => needsCountryDescriptions(question, quizId));
+    if (sample || quizId === "capitales-monde") {
+      await ensureCountryDescriptions();
+    }
+  }
+
   if (state.mode === "groupes") {
     state.questions = shuffle(source)
       .slice(0, 6)
-      .map((question) => ({ ...question, chosenGroup: "" }));
+      .map((question, index) => ({ ...question, chosenGroup: "", sortKey: sortCardKey(index) }));
     setScreen("quiz");
     preloadQuizQuestions(state.questions, state.questions[0]);
     return;
@@ -1985,13 +2035,10 @@ function finishQuiz(options = {}) {
     setScreen("results");
     return;
   }
-  state.outcome = recordScore(
-    state.category.id,
-    state.difficulty,
-    state.score,
-    total,
-    state.mode,
-  );
+  // Rejouer quelques erreurs ne doit pas remplacer le record Mélange du quiz entier.
+  state.outcome = shouldRecordTrainingScore(state.replayMissed)
+    ? recordScore(state.category.id, state.difficulty, state.score, total, state.mode)
+    : null;
   upsertMissedCards(state.category.id, state.missed);
   const unlocked = onQuizFinished({
     mode: state.mode,
@@ -2046,6 +2093,7 @@ function replayMissed() {
   state.isValidationTest = false;
   state.validationGroupId = "";
   state.lastValidation = null;
+  state.replayMissed = true;
   state.mode = "qcm";
   state.difficulty = "melange";
   state.questions = shuffle(questions).map((question) => ({
@@ -2124,6 +2172,7 @@ async function startDailyChallenge() {
 
   scheduleProgressSync();
   state.isDaily = true;
+  state.replayMissed = false;
   state.dailyMeta = daily;
   state.dailyLeaderboard = null;
   state.dailyRank = null;
@@ -2245,12 +2294,12 @@ function choosePair(answer) {
   paintPairReveal(answer, correct);
 }
 
-function pickSortGroup(questionId, groupId) {
+function pickSortGroup(sortKey, groupId) {
   if (state.revealed || state.mode !== "groupes") return;
-  const question = state.questions.find((item) => item.id === questionId);
+  const question = state.questions.find((item) => item.sortKey === sortKey);
   if (!question) return;
   question.chosenGroup = groupId;
-  const card = document.querySelector(`[data-sort="${CSS.escape(questionId)}"]`);
+  const card = document.querySelector(`[data-sort="${CSS.escape(sortKey)}"]`);
   if (!card) return;
   for (const chip of card.querySelectorAll("[data-group]")) {
     chip.classList.toggle("is-picked", chip.dataset.group === groupId);
@@ -2275,7 +2324,7 @@ function validateSort() {
         given: groupLabel(question.chosenGroup),
       });
     }
-    const card = document.querySelector(`[data-sort="${CSS.escape(question.id)}"]`);
+    const card = document.querySelector(`[data-sort="${CSS.escape(question.sortKey || question.id)}"]`);
     if (!card) continue;
     for (const chip of card.querySelectorAll("[data-group]")) {
       chip.disabled = true;
@@ -2966,7 +3015,9 @@ function levelButton(level, category, copy, groupsBlocked) {
       class: `level level--${level.id}`,
       type: "button",
       disabled: (state.mode === "groupes" ? rawCount : count) === 0 || groupsBlocked,
-      onClick: () => startQuiz(level.id),
+      onClick: () => {
+        void startQuiz(level.id);
+      },
     },
     h("strong", { text: level.label }),
     h("span", { text: copy.levels[level.id] }),
@@ -4380,7 +4431,13 @@ function mountClassicQuiz() {
 
   const frame = showPhoto
     ? photoFrame()
-    : h("p", { class: "description-card", text: question.description || "" });
+    : h("p", {
+        class: "description-card",
+        text: descriptionModeText(question, {
+          quizId: state.category?.id || "",
+          countryDescriptions,
+        }),
+      });
 
   const actions = h("div", { class: "quiz-actions", "data-actions": "true" });
   if (!state.isValidationTest && showPhoto) {
@@ -4491,7 +4548,7 @@ function mountSortQuiz() {
     const frame = photoFrame();
     const card = h(
       "article",
-      { class: "sort-card", "data-sort": question.id },
+      { class: "sort-card", "data-sort": question.sortKey || question.id },
       frame,
       h(
         "div",
@@ -4506,7 +4563,7 @@ function mountSortQuiz() {
             type: "button",
             text: groupLabel(groupId),
             "data-group": groupId,
-            onClick: () => pickSortGroup(question.id, groupId),
+            onClick: () => pickSortGroup(question.sortKey || question.id, groupId),
           }),
         ),
       ),
@@ -5339,12 +5396,13 @@ async function loadPhoto(question, position) {
     }
     if (credit) {
       const copy = quizCopy();
-      credit.textContent =
-        source === "wikipedia"
-          ? copy.creditWiki
-          : source === "commons"
-            ? "Drapeau : Wikimedia Commons"
-            : copy.creditCommons;
+      const shown = frame.querySelector("[data-photo]");
+      const shownUrl = shown?.currentSrc || shown?.src || "";
+      if (shownUrl && !shownUrl.includes("placeholder")) {
+        updateShownCredit(shownUrl);
+      } else {
+        credit.textContent = source === "wikipedia" ? copy.creditWiki : copy.creditCommons;
+      }
     }
   };
 

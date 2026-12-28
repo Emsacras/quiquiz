@@ -156,7 +156,7 @@ function buildDuelPack({ categoryId, difficulty = "melange", questionCount = 10,
             description: q.description || "",
             options,
             correctIndex: correctIndex >= 0 ? correctIndex : 0,
-            mediaKind: q.mediaKind || "",
+            mediaKind: q.mediaKind || (quiz.id === "pays-monde" ? "map" : ""),
             iso2: q.iso2 || "",
             commonsFile: q.commonsFile || "",
             pays: q.pays || "",
@@ -198,6 +198,16 @@ function publicQuestion(q) {
  */
 async function attachSharedImage(q, seedKey) {
     if (!q || q.imageUrl) return q;
+    if (q.mediaKind === "map") {
+        const outlines = await import("../../public/js/country-outlines.js");
+        const url = outlines.countryOutlineUrl(q.nom_scientifique);
+        if (url) {
+            q.imageUrl = url;
+            q.imageCredit = outlines.COUNTRY_OUTLINE_CREDIT;
+            q.imageCreditHref = outlines.COUNTRY_OUTLINE_SOURCE;
+        }
+        return q;
+    }
     const iso = String(q.iso2 || "")
         .trim()
         .toLowerCase();
