@@ -733,15 +733,7 @@ async function lookupCommonsRasterUrl(title) {
     const info = page.imageinfo?.[0];
     if (!info) return "";
     if (!/^image\/(jpeg|png)$/i.test(String(info.mime || ""))) return "";
-    const size = Number(info.size) || 0;
-    const original = String(info.url || "");
-    const thumb = String(info.thumburl || "");
-    const fileUrl =
-        isHttps(original) && (!size || size <= 8 * 1024 * 1024)
-            ? original
-            : isHttps(thumb)
-              ? thumb
-              : original;
+    const fileUrl = commonsRasterUrl(info);
     if (!isHttps(fileUrl)) return "";
     const returned = normalizeFileTitle(page.title || "").toLowerCase();
     if (!returned || returned !== normalizeFileTitle(title).toLowerCase()) return "";
