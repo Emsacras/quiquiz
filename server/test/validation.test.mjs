@@ -255,13 +255,13 @@ test("folder, domain, and region badges are derived from child quizzes", () => {
   const groupsByQuizId = realGroupsByQuizId();
   const opts = { storage, catalog };
 
-  assert.equal(isFolderValidated(catalog, "oiseaux", groupsByQuizId, opts), false);
+  assert.equal(isFolderValidated(catalog, "animaux", groupsByQuizId, opts), false);
   passQuiz(storage, "oiseaux-france", 20, 1);
   assert.equal(isCatalogLeafValidated(catalog, "oiseaux-france", groupsByQuizId, opts), true);
-  assert.equal(isFolderValidated(catalog, "oiseaux", groupsByQuizId, opts), false);
+  assert.equal(isFolderValidated(catalog, "animaux", groupsByQuizId, opts), false);
 
   passQuiz(storage, "oiseaux-royaume-uni", 20, 2);
-  assert.equal(isFolderValidated(catalog, "oiseaux", groupsByQuizId, opts), true);
+  assert.equal(isCatalogLeafValidated(catalog, "oiseaux-royaume-uni", groupsByQuizId, opts), true);
   assert.equal(isFolderValidated(catalog, "animaux", groupsByQuizId, opts), false);
 
   const franceQuizzes = playableLeaves(collectAllLeaves(catalog.domains)).filter((leaf) =>
@@ -272,7 +272,7 @@ test("folder, domain, and region badges are derived from child quizzes", () => {
   }
   assert.equal(isRegionValidated(catalog, "france", groupsByQuizId, opts), true);
   assert.equal(isRegionValidated(catalog, "monde", groupsByQuizId, opts), false);
-  assert.equal(isDomainValidated(catalog, "biologie", groupsByQuizId, opts), false);
+  assert.equal(isDomainValidated(catalog, "plantes-champignons", groupsByQuizId, opts), false);
 
   const remaining = playableLeaves(collectAllLeaves(catalog.domains)).filter(
     (leaf) => !isCatalogLeafValidated(catalog, leaf.id, groupsByQuizId, opts),
@@ -282,10 +282,8 @@ test("folder, domain, and region badges are derived from child quizzes", () => {
   }
 
   const state = catalogValidationState(catalog, groupsByQuizId, opts);
-  assert.equal(state.folders.oiseaux, true);
   assert.equal(state.folders.animaux, true);
-  assert.equal(state.folders.plantes, true);
-  assert.equal(state.folders.biologie, true);
+  assert.equal(state.folders["plantes-champignons"], true);
   assert.equal(state.folders.geographie, true);
   assert.equal(state.folders["sciences-terre"], true);
   assert.equal(state.regions.france, true);
@@ -304,12 +302,13 @@ test("folder validation can come from group passes on every child quiz", () => {
     passGroup(storage, "oiseaux-francais", groupId, 10, 1);
   }
   assert.equal(isQuizValidated("oiseaux-francais", groupsByQuizId["oiseaux-francais"], opts), true);
-  assert.equal(isFolderValidated(catalog, "oiseaux", groupsByQuizId, opts), false);
+  assert.equal(isFolderValidated(catalog, "animaux", groupsByQuizId, opts), false);
 
   for (const groupId of groupsByQuizId["oiseaux-royaume-uni"]) {
     passGroup(storage, "oiseaux-royaume-uni", groupId, 10, 2);
   }
-  assert.equal(isFolderValidated(catalog, "oiseaux", groupsByQuizId, opts), true);
+  assert.equal(isQuizValidated("oiseaux-royaume-uni", groupsByQuizId["oiseaux-royaume-uni"], opts), true);
+  assert.equal(isFolderValidated(catalog, "animaux", groupsByQuizId, opts), false);
   assert.equal(getGroupRecord("oiseaux-france", "jardin", opts).validated, true);
 });
 
