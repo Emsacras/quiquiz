@@ -415,28 +415,54 @@ function isAudioPhoto(photo) {
     return isAudioTitle(photo?.title) || /\.(ogg|oga|opus|mp3|wav|flac|webm|m4a)(\?|$)/i.test(String(photo?.url || ""));
 }
 
+function mediaCandidates(photo, { preferThumb = false } = {}) {
+    const urls = [];
+    const add = (value) => {
+        const url = String(value || "").trim();
+        if (url && !urls.includes(url)) urls.push(url);
+    };
+    if (preferThumb) {
+        add(photo.thumbUrl);
+        add(photo.url);
+    } else {
+        add(photo.url);
+        add(photo.thumbUrl);
+    }
+    return urls;
+}
+
 async function readMediaBytes(photo) {
     const local = localPublicFile(photo.url) || localPublicFile(photo.thumbUrl);
     if (local) return fs.readFileSync(local);
     const audio = isAudioPhoto(photo);
-    const preferThumb = !audio && (/\.svg(\?|$)/i.test(photo.url || "") || /\.svg(\?|$)/i.test(photo.title || ""));
-    const source = preferThumb && photo.thumbUrl ? photo.thumbUrl : photo.url;
+    // Les originaux Commons dépassent souvent 12 Mo ou 16 Mpx : la vignette ~1400 px passe.
+    const preferThumb = !audio;
     const accept = audio ? "audio/*,application/ogg,*/*" : "image/jpeg,image/png,image/svg+xml";
-    try {
-        return (await fetchAllowlisted(source, { accept })).body;
-    } catch {
-        if (photo.thumbUrl && photo.thumbUrl !== source) {
-            try {
-                return (await fetchAllowlisted(photo.thumbUrl, { accept })).body;
-            } catch {
-                /* suivant */
-            }
+    let lastError = null;
+    for (const source of mediaCandidates(photo, { preferThumb })) {
+        try {
+            return (await fetchAllowlisted(source, { accept })).body;
+        } catch (error) {
+            lastError = error;
         }
-        if (photo.url && photo.url !== source) {
-            return (await fetchAllowlisted(photo.url, { accept })).body;
-        }
-        throw new Error("media");
     }
+    throw lastError || new Error("media");
+}
+
+async function encodeRasterPhoto(photo) {
+    const local = localPublicFile(photo.url) || localPublicFile(photo.thumbUrl);
+    if (local) return reencodeNeutral(fs.readFileSync(local), photo.id);
+    const accept = "image/jpeg,image/png,image/svg+xml";
+    let lastError = null;
+    for (const source of mediaCandidates(photo, { preferThumb: true })) {
+        try {
+            const body = (await fetchAllowlisted(source, { accept })).body;
+            return await reencodeNeutral(body, photo.id);
+        } catch (error) {
+            lastError = error;
+        }
+    }
+    throw lastError || new Error("media");
 }
 
 function cacheSizeBytes() {
@@ -566,15 +592,9 @@ async function servePhoto(token) {
         fs.utimesSync(abs, new Date(), new Date());
         return { ok: true, buffer: fs.readFileSync(abs), contentType: "image/jpeg" };
     }
-    let body;
-    try {
-        body = await readMediaBytes(photo);
-    } catch {
-        return { ok: false, status: 502 };
-    }
     let encoded;
     try {
-        encoded = await reencodeNeutral(body, photo.id);
+        encoded = await encodeRasterPhoto(photo);
     } catch {
         return { ok: false, status: 502 };
     }

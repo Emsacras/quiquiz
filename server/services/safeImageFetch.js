@@ -11,7 +11,22 @@ const MAX_BYTES = 12 * 1024 * 1024;
 const MAX_PIXELS = 16_000_000;
 const MAX_REDIRECTS = 3;
 
-const ALLOWED_HOSTS = new Set(["upload.wikimedia.org", "commons.wikimedia.org", "flagcdn.com"]);
+const ALLOWED_HOSTS = new Set(["upload.wikimedia.org", "thumb.wikimedia.org", "commons.wikimedia.org", "flagcdn.com"]);
+
+/** Commons sert désormais les vignettes sur thumb.wikimedia.org ; upload.wikimedia.org sert le même fichier. */
+function canonicalWikimediaUrl(raw) {
+    const value = String(raw || "");
+    try {
+        const url = new URL(value);
+        if (url.hostname.toLowerCase().replace(/\.$/, "") === "thumb.wikimedia.org") {
+            url.hostname = "upload.wikimedia.org";
+            return url.toString();
+        }
+    } catch {
+        /* garder l'adresse d'origine */
+    }
+    return value;
+}
 
 function isBlockedV4(ip) {
     const parts = String(ip)
@@ -85,7 +100,7 @@ function isBlockedIp(ip) {
 function assessUrl(raw) {
     let url;
     try {
-        url = new URL(String(raw));
+        url = new URL(canonicalWikimediaUrl(raw));
     } catch {
         return null;
     }
@@ -168,7 +183,7 @@ function defaultRequest(url, address, family, accept = "image/jpeg,image/png") {
 
 async function fetchAllowlisted(rawUrl, deps = {}, hops = 0) {
     if (hops > MAX_REDIRECTS) throw new Error("redirect");
-    const url = assessUrl(rawUrl);
+    const url = assessUrl(canonicalWikimediaUrl(rawUrl));
     if (!url) throw new Error("url");
     const resolve = deps.resolve || defaultResolve;
     let records;
@@ -243,6 +258,7 @@ async function reencodeRaster(buffer) {
 module.exports = {
     ALLOWED_HOSTS,
     assessUrl,
+    canonicalWikimediaUrl,
     fetchAllowlisted,
     isBlockedIp,
     reencodeRaster
