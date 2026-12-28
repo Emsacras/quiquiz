@@ -34,6 +34,12 @@ export function parseHash(hash = location.hash) {
     return { name: "duel", code: String(parts[1]).toUpperCase() };
   }
   if (parts[0] === "duel") return { name: "duel" };
+  if (parts[0] === "test" && parts[1]) {
+    return { name: "test", testId: decodeName(parts[1]) };
+  }
+  if (parts[0] === "quiz" && parts[1] && parts[2] === "test") {
+    return { name: "test-rules", categoryId: parts[1] };
+  }
   if (parts[0] === "quiz" && parts[1] && parts[2] === "levels") {
     return { name: "levels", categoryId: parts[1] };
   }
@@ -66,6 +72,8 @@ export function routeToHash(route) {
   if (route.name === "levels" || route.name === "quiz-entry") {
     return route.name === "levels" ? `#/quiz/${route.categoryId}/levels` : `#/quiz/${route.categoryId}`;
   }
+  if (route.name === "test") return `#/test/${encodeURIComponent(route.testId)}`;
+  if (route.name === "test-rules") return `#/quiz/${route.categoryId}/test`;
   if (route.name === "reference") return `#/ref/${route.categoryId}`;
   if (route.name === "fiche") {
     return `#/fiche/${route.categoryId}/${encodeName(route.scientificName)}`;

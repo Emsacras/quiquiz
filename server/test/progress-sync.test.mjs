@@ -14,8 +14,7 @@ process.env.NODE_ENV = "test";
 
 const require = createRequire(import.meta.url);
 const express = require("express");
-const { createUser, getProgress, saveProgress, normalizeProgress } = require("../services/userStore");
-const { mergeValidations } = require("../services/validations");
+const { createUser, getProgress, saveProgress, normalizeProgress, purgeLegacyValidations } = require("../services/userStore");
 const { createProfileRoutes } = require("../routes/profileRoutes");
 
 const memory = new Map();
@@ -43,7 +42,7 @@ globalThis.localStorage = {
 const { applyLocalProgress, collectLocalProgress, mergeProgress, syncProgressNow } = await import(
   "../../public/js/profile.js"
 );
-const { VALIDATIONS_KEY, writeValidations } = await import("../../public/js/validation.js");
+const { VALIDATIONS_KEY } = await import("../../public/js/validation.js");
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -70,12 +69,31 @@ function earned(overrides = {}) {
   };
 }
 
-test("guest sync stays local and does not call the progress API", async () => {
+const legacy = () => ({
+  quizzes: { "reptiles-france": earned() },
+  groups: { "reptiles-france::eau": earned() },
+});
+
+const kept = () => ({
+  scores: { "reptiles-france:facile": { score: 12, total: 16 } },
+  badges: ["first-quiz"],
+  streak: { last: "2026-12-27", count: 4 },
+  dailyPerfectLog: { "2026-12-27": ["reptiles-france"] },
+  stats: { perfectCount: 2, playedCategories: ["reptiles-france"] },
+  daily: { "2026-12-27:reptiles-france": { status: "done", score: 8, total: 10, at: 1 } },
+  srs: { "reptiles-france::Lacerta": { categoryId: "reptiles-france", scientificName: "Lacerta", commonName: "Lézard", due: 1, intervalDays: 0 } },
+});
+
+function assertKept(progress) {
+  const expected = kept();
+  for (const key of Object.keys(expected)) assert.deepEqual(progress[key], expected[key], key);
+  assert.equal("validations" in progress, false);
+}
+
+test("guest sync stays local and wipes legacy validations", async () => {
   memory.clear();
-  writeValidations({
-    quizzes: { "reptiles-france": earned() },
-    groups: {},
-  });
+  applyLocalProgress(kept());
+  memory.set(VALIDATIONS_KEY, JSON.stringify(legacy()));
   let fetches = 0;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => {
@@ -87,135 +105,40 @@ test("guest sync stays local and does not call the progress API", async () => {
     assert.equal(result.ok, false);
     assert.equal(result.reason, "guest");
     assert.equal(fetches, 0);
-    const packed = collectLocalProgress();
-    assert.equal(packed.validations.quizzes["reptiles-france"].validated, true);
-    assert.equal(JSON.parse(memory.get(VALIDATIONS_KEY)).quizzes["reptiles-france"].validated, true);
+    assert.equal(memory.has(VALIDATIONS_KEY), false);
+    assertKept(collectLocalProgress());
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test("login merge keeps validations from guest and account, best score, and higher attempts", () => {
-  const local = {
-    scores: {},
-    badges: [],
-    validations: {
-      quizzes: {
-        "reptiles-france": earned({ bestScore: 18, bestTotal: 20, attempts: 2, firstValidatedAt: 2000 }),
-      },
-      groups: {
-        "reptiles-france::murs": earned({ validated: false, bestScore: 7, bestTotal: 10, attempts: 1, firstValidatedAt: 0 }),
-      },
-    },
-  };
-  const remote = {
-    scores: {},
-    badges: [],
-    validations: {
-      quizzes: {
-        "oiseaux-francais": earned({ firstValidatedAt: 500, attempts: 1 }),
-        "reptiles-france": earned({
-          validated: false,
-          firstValidatedAt: 0,
-          bestScore: 20,
-          bestTotal: 20,
-          attempts: 5,
-          lastAttemptAt: 4000,
-        }),
-      },
-      groups: {
-        "reptiles-france::murs": earned({ bestScore: 10, bestTotal: 10, attempts: 3, firstValidatedAt: 3000 }),
-      },
-    },
-  };
-  const merged = mergeProgress(local, remote);
-  assert.equal(merged.validations.quizzes["reptiles-france"].validated, true);
-  assert.equal(merged.validations.quizzes["reptiles-france"].bestScore, 20);
-  assert.equal(merged.validations.quizzes["reptiles-france"].attempts, 5);
-  assert.equal(merged.validations.quizzes["oiseaux-francais"].validated, true);
-  assert.equal(merged.validations.groups["reptiles-france::murs"].validated, true);
-  assert.equal(merged.validations.groups["reptiles-france::murs"].attempts, 3);
-  assert.equal("plantes-france" in merged.validations.quizzes, false);
-
+test("client merge and apply drop legacy validations and keep the rest", () => {
   memory.clear();
-  applyLocalProgress(merged);
-  const stored = JSON.parse(memory.get(VALIDATIONS_KEY));
-  assert.equal(stored.quizzes["reptiles-france"].validated, true);
-  assert.equal(stored.quizzes["oiseaux-francais"].validated, true);
+  memory.set(VALIDATIONS_KEY, JSON.stringify(legacy()));
+  const merged = mergeProgress({ ...kept(), validations: legacy() }, { validations: legacy() });
+  assertKept(merged);
+  applyLocalProgress({ ...merged, validations: legacy() });
+  assert.equal(memory.has(VALIDATIONS_KEY), false);
+  assertKept(collectLocalProgress());
 });
 
-test("applyLocalProgress does not drop a validation already stored locally", () => {
-  memory.clear();
-  writeValidations({
-    quizzes: { "reptiles-france": earned() },
-    groups: {},
-  });
-  applyLocalProgress({
-    scores: {},
-    badges: [],
-    validations: { quizzes: {}, groups: {} },
-  });
-  const stored = JSON.parse(memory.get(VALIDATIONS_KEY));
-  assert.equal(stored.quizzes["reptiles-france"].validated, true);
-});
-
-test("server normalize keeps validations and save never removes an earned one", () => {
+test("server purge removes stored validations and keeps the rest", () => {
   const user = createUser({ displayName: "Testeur sync" });
-  const first = saveProgress(user.id, {
-    validations: {
-      quizzes: { "reptiles-france": earned({ attempts: 2, bestScore: 9, bestTotal: 10 }) },
-      groups: { "reptiles-france::eau": earned({ attempts: 1 }) },
-    },
-  });
-  assert.equal(first.ok, true);
-  assert.equal(first.progress.validations.quizzes["reptiles-france"].validated, true);
-
-  const wiped = saveProgress(user.id, {
-    scores: {},
-    badges: [],
-    validations: {
-      quizzes: { "reptiles-france": { validated: false, attempts: 1, bestScore: 4, bestTotal: 10 } },
-      groups: {},
-    },
-  });
-  assert.equal(wiped.progress.validations.quizzes["reptiles-france"].validated, true);
-  assert.equal(wiped.progress.validations.quizzes["reptiles-france"].bestScore, 9);
-  assert.equal(wiped.progress.validations.quizzes["reptiles-france"].attempts, 2);
-  assert.equal(wiped.progress.validations.groups["reptiles-france::eau"].validated, true);
-
-  const omitted = saveProgress(user.id, { scores: {}, badges: [] });
-  assert.equal(omitted.progress.validations.quizzes["reptiles-france"].validated, true);
-  assert.equal(getProgress(user.id).validations.groups["reptiles-france::eau"].validated, true);
-
-  const normalized = normalizeProgress({
-    validations: {
-      quizzes: { "oiseaux-francais": earned() },
-      groups: { "bad-key": earned(), "oiseaux-francais::jardin": earned() },
-    },
-  });
-  assert.equal(normalized.validations.quizzes["oiseaux-francais"].validated, true);
-  assert.equal("bad-key" in normalized.validations.groups, false);
-  assert.equal("plantes-france" in normalized.validations.quizzes, false);
+  const file = path.join(runtime, "users", `${user.id}.json`);
+  const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  raw.progress = { ...kept(), validations: legacy(), syncedAt: 5 };
+  fs.writeFileSync(file, JSON.stringify(raw));
+  assertKept(getProgress(user.id));
+  assert.ok(purgeLegacyValidations() >= 1);
+  const after = JSON.parse(fs.readFileSync(file, "utf8"));
+  assertKept(after.progress);
+  assert.equal(after.displayName, "Testeur sync");
+  assert.equal(purgeLegacyValidations(), 0);
+  assertKept(normalizeProgress({ ...kept(), validations: legacy() }));
+  assertKept(saveProgress(user.id, { ...kept(), validations: legacy() }).progress);
 });
 
-test("server merge matches client merge rules", () => {
-  const left = {
-    quizzes: { "reptiles-france": earned({ bestScore: 8, bestTotal: 10, attempts: 1 }) },
-    groups: {},
-  };
-  const right = {
-    quizzes: {
-      "reptiles-france": earned({ validated: false, bestScore: 10, bestTotal: 10, attempts: 4, firstValidatedAt: 0 }),
-    },
-    groups: {},
-  };
-  const merged = mergeValidations(left, right);
-  assert.equal(merged.quizzes["reptiles-france"].validated, true);
-  assert.equal(merged.quizzes["reptiles-france"].bestScore, 10);
-  assert.equal(merged.quizzes["reptiles-france"].attempts, 4);
-});
-
-test("guest progress API is unauthorized and a logged-in save keeps validations", async () => {
+test("progress API refuses guests and never stores validations", async () => {
   const user = createUser({ displayName: "Compte sync" });
   const app = express();
   app.use((req, _res, next) => {
@@ -226,54 +149,27 @@ test("guest progress API is unauthorized and a logged-in save keeps validations"
   const server = await listen(app);
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
+  const body = JSON.stringify({ progress: { ...kept(), validations: legacy() } });
   try {
     const guestPut = await fetch(`${base}/api/me/progress`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        progress: { validations: { quizzes: { "reptiles-france": earned() }, groups: {} } },
-      }),
+      body,
     });
     assert.equal(guestPut.status, 401);
 
     const loginSave = await fetch(`${base}/api/me/progress`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "x-test-user": "1",
-      },
-      body: JSON.stringify({
-        progress: {
-          validations: {
-            quizzes: { "reptiles-france": earned({ attempts: 3 }) },
-            groups: {},
-          },
-        },
-      }),
+      headers: { "Content-Type": "application/json", Accept: "application/json", "x-test-user": "1" },
+      body,
     });
     assert.equal(loginSave.status, 200);
-    const saved = await loginSave.json();
-    assert.equal(saved.progress.validations.quizzes["reptiles-france"].validated, true);
-
-    const wipe = await fetch(`${base}/api/me/progress`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "x-test-user": "1",
-      },
-      body: JSON.stringify({ progress: { validations: { quizzes: {}, groups: {} } } }),
-    });
-    const afterWipe = await wipe.json();
-    assert.equal(afterWipe.progress.validations.quizzes["reptiles-france"].validated, true);
-    assert.equal(afterWipe.progress.validations.quizzes["reptiles-france"].attempts, 3);
+    assertKept((await loginSave.json()).progress);
 
     const pulled = await fetch(`${base}/api/me/progress`, {
       headers: { Accept: "application/json", "x-test-user": "1" },
     });
-    const remote = await pulled.json();
-    assert.equal(remote.progress.validations.quizzes["reptiles-france"].validated, true);
+    assertKept((await pulled.json()).progress);
   } finally {
     await close(server);
   }

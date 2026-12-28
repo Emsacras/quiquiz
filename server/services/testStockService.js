@@ -179,6 +179,17 @@ function readyCounts() {
     return quizzes;
 }
 
+/** Entrées prêtes d’un seul quiz, sans relire tout le stock. */
+function readyCountFor(quizId) {
+    const quiz = loadQuizEntries(quizId);
+    if (!quiz) return 0;
+    const stored = readQuizStock(quiz.quizId);
+    if (!stored) return 0;
+    const blocked = blacklistTitles();
+    const reported = reportedTitles();
+    return quiz.entries.filter((entry) => isEntryReady(stored.entries[entry.entryKey], quiz.kind, blocked, reported, entry)).length;
+}
+
 function rebuildIndex() {
     const quizzes = readyCounts();
     writeJsonAtomic(indexFile(), { savedAt: Date.now(), quizzes });
@@ -284,6 +295,32 @@ function markAnswered(token, { correct = false } = {}) {
     saveTokens();
     if (correct && !isFixedOutline(row.quizId)) validateShownPhoto(row.quizId, row.entryKey, row.photoId);
     return { ok: true };
+}
+
+/** Fin de test : ouvre les crédits et valide les photos réussies en une seule écriture. */
+function markAnsweredBatch(items) {
+    const stocks = new Map();
+    const changed = new Set();
+    for (const { token, correct } of items || []) {
+        const row = readToken(token);
+        if (!row) continue;
+        row.answered = true;
+        if (!correct || isFixedOutline(row.quizId)) continue;
+        if (!stocks.has(row.quizId)) stocks.set(row.quizId, readQuizStock(row.quizId));
+        const entry = stocks.get(row.quizId)?.entries?.[row.entryKey];
+        const photo = (entry?.photos || []).find((item) => item.id === row.photoId);
+        if (!photo) continue;
+        photo.validated = true;
+        photo.validatedAt = Date.now();
+        changed.add(row.quizId);
+    }
+    saveTokens();
+    for (const quizId of changed) {
+        const stored = stocks.get(quizId);
+        stored.savedAt = Date.now();
+        writeJsonAtomic(quizFile(quizId), stored);
+    }
+    if (changed.size) rebuildIndex();
 }
 
 function validateShownPhoto(quizId, entryKey, photoId) {
@@ -586,6 +623,8 @@ module.exports = {
     drawEntries,
     creditForToken,
     markAnswered,
+    markAnsweredBatch,
+    readyCountFor,
     validateShownPhoto,
     reportShownPhoto,
     servePhoto,

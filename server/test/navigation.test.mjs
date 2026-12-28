@@ -15,7 +15,6 @@ import {
 } from "../../public/js/catalog-nav.js";
 import { parseHash, routeToHash } from "../../public/js/router.js";
 import { listBests } from "../../public/js/scores.js";
-import { resolveGameQuizId } from "../../public/js/validation.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "public/data/catalog.json"), "utf8"));
@@ -58,8 +57,8 @@ test("catalog has four categories and twenty quizzes, birds inside animaux", () 
   assert.equal(leaves.length, 20);
   assert.equal(new Set(leaves.map((leaf) => leaf.id)).size, 20);
   assert.equal(findCategoryForLeaf(catalog.domains, "oiseaux-francais")?.id, "animaux");
-  assert.equal(resolveGameQuizId("plantes", catalog), "plantes-france");
-  assert.equal(resolveGameQuizId("oiseaux-france", catalog), "oiseaux-francais");
+  assert.equal(leaves.find((leaf) => leaf.id === "oiseaux-france")?.fichier, "data/oiseaux-francais.json");
+  assert.ok(leaves.some((leaf) => leaf.fichier === "data/plantes-france.json"));
 });
 
 test("legacy mixes keep their session ids and leaf lists", () => {

@@ -294,31 +294,7 @@ export function renderQuizPage(h, model) {
     model.notice ? h("p", { class: "note qp-note", text: model.notice }) : null,
   );
 
-  const test = model.test
-    ? h(
-        "section",
-        { class: "qp-card qp-test", "aria-label": "Test de validation" },
-        h(
-          "div",
-          { class: "qp-test-head" },
-          h("h2", { text: "Test de validation" }),
-          model.test.validated ? h("span", { class: "validated-pastille", text: "Validé" }) : null,
-        ),
-        h("p", {
-          class: "qp-test-copy",
-          text: model.test.validated
-            ? "Quiz validé. Tu peux retenter le test quand tu veux."
-            : "Entraîne-toi, révise tes erreurs, puis passe le test.",
-        }),
-        h("button", {
-          class: "btn qp-test-btn",
-          type: "button",
-          text: "Passer le test",
-          onClick: model.test.onOpen,
-        }),
-        h("p", { class: "qp-summary", text: `${model.test.count} questions · sans faute pour valider` }),
-      )
-    : null;
+  const test = model.test || null;
 
   const panelId = "qp-custom-body";
   const custom = h(
@@ -413,10 +389,9 @@ function renderSettings(h, model, panelId) {
         ...model.groups.map((group) =>
           chip(h, {
             key: `group:${group.id}`,
-            label: group.validated ? `${group.label} ✓` : group.label,
+            label: group.label,
             count: group.count,
             selected: !model.allGroups && group.selected,
-            title: group.validated ? "Validé" : undefined,
             onClick: () => model.onGroup(group.id),
           }),
         ),
@@ -437,6 +412,35 @@ function renderSettings(h, model, panelId) {
       )
     : null;
 
+  const exam = model.mockExam;
+  const examOn = Boolean(exam?.enabled);
+  const mockExam = exam
+    ? h(
+        "div",
+        { class: "qp-exam" },
+        h(
+          "div",
+          { class: "qp-exam-copy" },
+          h("strong", { id: "qp-exam-label", text: "Examen blanc" }),
+          h("span", { class: "qp-help", id: "qp-exam-help", text: exam.help }),
+        ),
+        h(
+          "button",
+          {
+            class: examOn ? "qp-switch is-on" : "qp-switch",
+            type: "button",
+            role: "switch",
+            "aria-checked": examOn ? "true" : "false",
+            "aria-labelledby": "qp-exam-label",
+            "aria-describedby": "qp-exam-help",
+            "data-setting": "mock-exam",
+            onClick: () => exam.onToggle(!examOn),
+          },
+          h("span", { class: "qp-switch-knob", "aria-hidden": "true" }),
+        ),
+      )
+    : null;
+
   return h(
     "div",
     { class: "qp-custom-body", id: panelId },
@@ -445,12 +449,13 @@ function renderSettings(h, model, panelId) {
     levels,
     groups,
     fish,
+    mockExam,
     h("button", {
       class: "btn qp-play-custom",
       type: "button",
-      text: "Jouer avec ces réglages",
-      disabled: model.blocked ? true : undefined,
-      onClick: model.onPlay,
+      text: examOn ? "Lancer l’examen blanc" : "Jouer avec ces réglages",
+      disabled: !examOn && model.blocked ? true : undefined,
+      onClick: examOn ? exam.onStart : model.onPlay,
     }),
     h("button", {
       class: "qp-reset",
@@ -462,49 +467,4 @@ function renderSettings(h, model, panelId) {
   );
 }
 
-export function renderTestConfirm(h, model) {
-  return h(
-    "div",
-    { class: "quiz-page qp-confirm" },
-    header(h, model),
-    h(
-      "section",
-      { class: "qp-card qp-test", "aria-label": "Test de validation" },
-      h(
-        "div",
-        { class: "qp-test-head" },
-        h("h2", { text: "Test de validation" }),
-        model.validated ? h("span", { class: "validated-pastille", text: "Validé" }) : null,
-      ),
-      h(
-        "ul",
-        { class: "qp-rules" },
-        h("li", { text: `${model.count} questions à choix multiple, tirées dans tout le quiz.` }),
-        h("li", { text: "Sans indice, et la correction arrive à la fin." }),
-        h("li", { text: "Il faut tout juste pour valider. Les tentatives sont illimitées." }),
-      ),
-      model.notice ? h("p", { class: "note qp-note", text: model.notice }) : null,
-      h("button", {
-        class: "btn qp-test-btn",
-        type: "button",
-        text: "Commencer le test",
-        onClick: model.onStart,
-      }),
-      model.groups.length
-        ? setting(
-            h,
-            model.groupLegend,
-            model.groups.map((group) =>
-              chip(h, {
-                key: `test:${group.id}`,
-                label: group.validated ? `${group.label} · Validé` : group.label,
-                count: group.count,
-                onClick: () => model.onGroup(group.id),
-              }),
-            ),
-            "Tu peux aussi tester un seul groupe.",
-          )
-        : null,
-    ),
-  );
-}
+export { header as renderQuizHeader };

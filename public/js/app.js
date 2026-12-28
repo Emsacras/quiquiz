@@ -35,7 +35,7 @@ import {
   playSummary,
   regionChoices,
   renderQuizPage,
-  renderTestConfirm,
+  renderQuizHeader,
   restrictGroups,
   saveDifficulty,
   saveLastQuiz,
@@ -92,6 +92,7 @@ import {
   installProgressSyncHooks,
   loginGoogle,
   loginSteam,
+  loginForTest,
   logout,
   saveDisplayName,
   scheduleProgressSync,
@@ -111,15 +112,17 @@ import {
   resetDuelUi,
   warmDuelSocket,
 } from "./duel.js";
+import { pickGroupTestQuestions, pickQuizTestQuestions, purgeLegacyValidations } from "./validation.js";
 import {
-  catalogValidationState,
-  isGroupValidated,
-  isQuizValidated,
-  pickGroupTestQuestions,
-  pickQuizTestQuestions,
-  recordTestAttempt,
-  resolveGameQuizId,
-} from "./validation.js";
+  nextTier,
+  renderTestCard,
+  renderTestQuestion,
+  renderTestResult,
+  renderTestRules,
+  takeTestMistakes,
+  testApi,
+  testErrorMessage,
+} from "./test-page.js";
 
 const OPTION_LETTERS = ["a", "b", "c", "d"];
 
@@ -322,6 +325,11 @@ function syncRouteFromScreen() {
       return;
     }
   }
+  if (screen === "test") {
+    if (testFlow.id) writeRoute({ name: "test", testId: testFlow.id });
+    else writeRoute({ name: "test-rules", categoryId: routeId });
+    return;
+  }
   if (screen === "levels" || screen === "preparing" || screen === "quiz" || screen === "results") {
     writeRoute({ name: "levels", categoryId: routeId });
     return;
@@ -353,13 +361,10 @@ function rememberCategory(category) {
   if (index >= 0) state.categories[index] = category;
   else state.categories.push(category);
   ensureCategoryAchievement(category.id, category.categorie || category.id);
-  if (!category._merged && Array.isArray(category.groupes)) {
-    state.validationGroups[category.id] = category.groupes.map((group) => group.id).filter(Boolean);
-  }
   return category;
 }
 
-async function loadValidationGroupIndex() {
+async function preloadCategories() {
   if (!state.catalog) return;
   const leaves = flattenCatalogLeaves(state.catalog);
   await Promise.all(
@@ -368,25 +373,10 @@ async function loadValidationGroupIndex() {
         const category = await loadCategory(leaf.fichier);
         if (category) rememberCategory(category);
       } catch {
-        /* Le badge de dossier attendra le prochain chargement. */
+        /* Ce quiz sera rechargé à son ouverture. */
       }
     }),
   );
-}
-
-function validationOptions() {
-  return { catalog: state.catalog };
-}
-
-function catalogBadgeState() {
-  if (!state.catalog) return { quizzes: {}, folders: {}, regions: {} };
-  return catalogValidationState(state.catalog, state.validationGroups, validationOptions());
-}
-
-function currentQuizValidated() {
-  if (!state.category || state.category._merged) return false;
-  const groupIds = (state.category.groupes || []).map((group) => group.id).filter(Boolean);
-  return isQuizValidated(state.category.id, groupIds, validationOptions());
 }
 
 async function buildMergedCategory(sessionId, sessionLabel, leaves, description = "") {
@@ -1543,12 +1533,11 @@ const state = {
   validationGroupId: "",
   lastValidation: null,
   lastValidationScore: null,
-  validationGroups: {},
   replayMissed: false,
   trainDifficulty: DEFAULT_DIFFICULTY,
   mixRegion: "",
   customizeOpen: false,
-  testConfirm: false,
+  mockExam: false,
   searchQuery: "",
 };
 
@@ -1715,8 +1704,9 @@ function setScreen(next) {
   closePhoto();
   const screenChanged = screen !== next;
   if (next === "levels" && screenChanged) restoreTrainingSettings();
-  if (next !== "levels") state.testConfirm = false;
+  if (screen === "test" && next !== "test") leaveTestScreen();
   screen = next;
+  if (next === "levels" && (screenChanged || testStatusFor !== state.category?.id)) void refreshTestStatus();
   mount();
   syncRouteFromScreen();
   // Ne pas remonter en haut entre deux questions du même quiz.
@@ -1725,16 +1715,6 @@ function setScreen(next) {
 
 function abandonValidationTestIfNeeded() {
   if (!state.isValidationTest || screen !== "quiz") return;
-  recordTestAttempt(
-    {
-      quizId: state.category?.id,
-      groupId: state.validationGroupId,
-      score: state.score,
-      total: state.questions.length,
-      abandoned: true,
-    },
-    { catalog: state.catalog },
-  );
   state.isValidationTest = false;
   state.validationGroupId = "";
   state.lastValidation = null;
@@ -1858,7 +1838,7 @@ function restoreTrainingSettings() {
 function openCategory(category, { keepCustomize = false } = {}) {
   state.category = category;
   state.customizeOpen = keepCustomize;
-  state.testConfirm = false;
+  state.mockExam = false;
   restoreTrainingSettings();
   state.notice = "";
   updateFooter(category);
@@ -1935,6 +1915,7 @@ function resetTrainingSettings() {
   state.mixRegion = "";
   setTrainingGroups(defaultGroupIds(category));
   if (category.id === "poissons-france") saveSafeFish(false);
+  state.mockExam = false;
   remountQuizPage();
 }
 
@@ -1964,13 +1945,32 @@ function canLaunchValidationTest(category) {
   });
 }
 
-function startValidationTest(groupId = "") {
+function mockExamGroups(category) {
+  const all = defaultGroupIds(category);
+  const chosen = state.selectedGroups.filter((id) => all.includes(id));
+  return chosen.length && chosen.length < all.length ? chosen : [];
+}
+
+function mockExamCount(category) {
+  const groups = mockExamGroups(category);
+  const pool = (category.questions || []).filter((question) => !groups.length || groups.includes(question.groupe));
+  return Math.min(groups.length === 1 ? 10 : 20, pool.length);
+}
+
+function startMockExam() {
+  const groups = mockExamGroups(state.category);
+  if (groups.length === 1) startValidationTest(groups[0]);
+  else startValidationTest("", groups);
+}
+
+function startValidationTest(groupId = "", groupIds = []) {
   if (!canLaunchValidationTest(state.category)) return;
+  const pool = state.category.questions || [];
   const questions = groupId
-    ? pickGroupTestQuestions(state.category.questions || [], groupId)
-    : pickQuizTestQuestions(state.category.questions || []);
+    ? pickGroupTestQuestions(pool, groupId)
+    : pickQuizTestQuestions(groupIds.length ? pool.filter((question) => groupIds.includes(question.groupe)) : pool);
   if (!questions.length) {
-    state.notice = "Pas assez de questions pour ce test.";
+    state.notice = "Pas assez de questions pour cet examen blanc.";
     mount();
     return;
   }
@@ -1979,7 +1979,7 @@ function startValidationTest(groupId = "") {
   syncImagePolicy();
   state.replayMissed = false;
   state.validationGroupId = String(groupId || "");
-  state.lastValidation = { groupId: String(groupId || "") };
+  state.lastValidation = { groupId: String(groupId || ""), groupIds };
   state.mode = "qcm";
   state.difficulty = "melange";
   state.resultTotal = null;
@@ -2106,7 +2106,7 @@ async function startQuiz(difficulty) {
 
 function restartQuiz() {
   if (state.lastValidation) {
-    startValidationTest(state.lastValidation.groupId);
+    startValidationTest(state.lastValidation.groupId, state.lastValidation.groupIds || []);
     return;
   }
   startQuiz(state.difficulty);
@@ -2252,17 +2252,6 @@ function finishQuiz(options = {}) {
     }
   }
   if (state.isValidationTest) {
-    const completed = !early && state.questions.length > 0 && state.index + 1 >= state.questions.length;
-    recordTestAttempt(
-      {
-        quizId: state.category?.id,
-        groupId: state.validationGroupId,
-        score: state.score,
-        total: state.questions.length,
-        abandoned: !completed,
-      },
-      { catalog: state.catalog },
-    );
     upsertMissedCards(state.category.id, state.missed);
     state.outcome = null;
     state.pendingBadges = [];
@@ -3073,52 +3062,6 @@ function profileAchievements() {
     profileDailyCalendar(),
     section("Globaux", groups.global, true),
     section("Par quiz", groups.category, false),
-    profileValidations(),
-  );
-}
-
-function profileValidations() {
-  if (!state.catalog) return null;
-  const badges = catalogBadgeState();
-  const leaves = flattenCatalogLeaves(state.catalog);
-  const items = [];
-  for (const leaf of leaves) {
-    const gameId = resolveGameQuizId(leaf.id, state.catalog);
-    const quizOn = Boolean(badges.quizzes[gameId]);
-    items.push({
-      id: `quiz:${gameId}`,
-      label: leaf.nom,
-      description: quizOn ? "Quiz validé" : "Quiz pas encore validé",
-      unlocked: quizOn,
-      unlockedLabel: "Validé",
-      glyph: "Q",
-      tint: "ok",
-    });
-    const loaded = state.categories.find((category) => category.id === gameId);
-    for (const groupId of state.validationGroups[gameId] || []) {
-      const groupOn = isGroupValidated(gameId, groupId, validationOptions());
-      const groupLabelText =
-        loaded?.groupes?.find((group) => group.id === groupId)?.label || groupId;
-      items.push({
-        id: `group:${gameId}:${groupId}`,
-        label: `${leaf.nom} · ${groupLabelText}`,
-        description: groupOn ? "Groupe validé" : "Groupe pas encore validé",
-        unlocked: groupOn,
-        unlockedLabel: "Validé",
-        glyph: "G",
-        tint: "ok",
-      });
-    }
-  }
-  const unlocked = items.filter((item) => item.unlocked).length;
-  return h(
-    "details",
-    { class: "profile-ach-group", open: unlocked > 0 },
-    h("summary", {
-      class: "profile-ach-heading",
-      text: `Validations (${unlocked}/${items.length})`,
-    }),
-    h("div", { class: "profile-badge-grid" }, ...items.map(achievementCard)),
   );
 }
 
@@ -3130,6 +3073,7 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
   const showReference =
     Boolean(state.category) &&
     screen !== "levels" &&
+    screen !== "test" &&
     screen !== "profil" &&
     screen !== "duel" &&
     screen !== "carnet" &&
@@ -3564,7 +3508,6 @@ function homeCard(entry, onClick, kicker = "", href = "") {
     h("span", { class: "card-kicker", text: entry.aVenir ? "À venir" : kicker || "Ouvrir" }),
     h("strong", { text: entry.nom || entry.categorie || "" }),
     h("span", { text: entry.description || (entry.aVenir ? "Pas encore de partie." : "") }),
-    entry.validated ? h("span", { class: "validated-pastille", text: "Validé" }) : null,
   ];
   const card = linkHref
     ? h(
@@ -4096,7 +4039,6 @@ function mountCategoryPage(domains) {
         description: quizCountLabel(leaf),
         fichier: leaf.fichier,
         aVenir: leaf.aVenir,
-        validated: Boolean(catalogBadgeState().quizzes[resolveGameQuizId(leaf.id, state.catalog)]),
       },
       () => void openQuizFile(leaf.fichier),
       "Quiz",
@@ -4225,7 +4167,7 @@ function quizLabelForRecord(categoryId) {
 function mountCarnet() {
   setPageSeo({
     title: "Mon carnet — QuiQuiz",
-    description: "Succès, records, calendrier des défis et badges Validé.",
+    description: "Succès, records et calendrier des défis.",
   });
   renderTop({ title: "Mon carnet" });
   const records = listBests();
@@ -4385,38 +4327,6 @@ function mountLevels() {
   const head = quizPageHead(category);
   const groups = category.groupes || [];
   const canTest = canLaunchValidationTest(category);
-  const testCount = Math.min(20, (category.questions || []).length);
-
-  if (state.testConfirm && canTest) {
-    renderTop({
-      onBack: () => {
-        state.testConfirm = false;
-        state.notice = "";
-        mount();
-        window.scrollTo(0, 0);
-      },
-      backLabel: head.title,
-    });
-    show(
-      view,
-      renderTestConfirm(h, {
-        ...head,
-        validated: currentQuizValidated(),
-        count: testCount,
-        notice: state.notice,
-        onStart: () => startValidationTest(),
-        groupLegend: copy.groupLegend === "Continents" ? "Tester un continent" : "Tester un groupe",
-        groups: groups.map((group) => ({
-          id: group.id,
-          label: group.label,
-          count: Math.min(10, (group.questions || []).length),
-          validated: isGroupValidated(category.id, group.id, validationOptions()),
-        })),
-        onGroup: (groupId) => startValidationTest(groupId),
-      }),
-    );
-    return;
-  }
 
   const parent = category._merged
     ? mixParentCategory(category)
@@ -4482,16 +4392,22 @@ function mountLevels() {
       notice: state.notice,
       onPlay: playTraining,
       test: canTest
+        ? renderTestCard(h, testStatuses.get(category.id), {
+            onOpen: (tierId) => void openTestRules(tierId),
+            onResume: (id) => void openTestSession(id),
+          })
+        : null,
+      mockExam: canTest
         ? {
-            validated: currentQuizValidated(),
-            count: testCount,
-            onOpen: () => {
-              state.testConfirm = true;
-              state.notice = "";
-              mount();
-              window.scrollTo(0, 0);
-              view.querySelector(".qp-test-btn")?.focus({ preventScroll: true });
+            enabled: state.mockExam,
+            help: state.mockExam
+              ? `${mockExamCount(category)} choix multiples, sans aide, correction à la fin. Aucun point.`
+              : "Sans aide, correction à la fin. Aucun point.",
+            onToggle: (enabled) => {
+              state.mockExam = enabled;
+              remountQuizPage();
             },
+            onStart: startMockExam,
           }
         : null,
       open: state.customizeOpen,
@@ -4527,7 +4443,6 @@ function mountLevels() {
           label: groupName(group),
           count: (group.questions || []).length,
           selected: state.selectedGroups.includes(group.id),
-          validated: !category._merged && isGroupValidated(category.id, group.id, validationOptions()),
         })),
       allGroups,
       onAllGroups: () => {
@@ -4570,23 +4485,438 @@ function mountLevels() {
   );
 }
 
+const testStatuses = new Map();
+let testStatusFor = "";
+let testFlow = { phase: "idle", id: "" };
+let testTimer = 0;
+
+async function fetchTestStatus(category) {
+  if (!canLaunchValidationTest(category)) return null;
+  const res = await testApi.status(quizRouteId(category));
+  if (!res.ok) return testStatuses.get(category.id) || null;
+  testStatuses.set(category.id, res.data);
+  return res.data;
+}
+
+async function refreshTestStatus() {
+  const category = state.category;
+  testStatusFor = category?.id || "";
+  if (!canLaunchValidationTest(category)) return;
+  const before = JSON.stringify(testStatuses.get(category.id) || null);
+  const status = await fetchTestStatus(category);
+  if (screen === "levels" && state.category?.id === category.id && JSON.stringify(status) !== before) {
+    remountQuizPage();
+  }
+}
+
+function stopTestTimer() {
+  clearInterval(testTimer);
+  testTimer = 0;
+}
+
+/** Quitter l’écran pendant un test l’arrête. */
+function leaveTestScreen() {
+  stopTestTimer();
+  const flow = testFlow;
+  testFlow = { phase: "idle", id: "" };
+  if (flow.id && (flow.phase === "question" || flow.phase === "loading" || flow.phase === "offline")) {
+    const category = state.category;
+    void testApi.abandon(flow.id).then(() => {
+      if (category && screen === "levels" && state.category?.id === category.id) void refreshTestStatus();
+    });
+  }
+}
+
+function isCurrentFlow(flow) {
+  return testFlow === flow && screen === "test";
+}
+
+async function openTestRules(tierId = "", notice = "") {
+  const category = state.category;
+  if (!canLaunchValidationTest(category)) {
+    setScreen("levels");
+    return;
+  }
+  const status = await fetchTestStatus(category);
+  if (state.category?.id !== category.id) return;
+  if (status?.active) {
+    await openTestSession(status.active.id);
+    return;
+  }
+  const tier = status?.open
+    ? status.tiers.find((item) => item.id === tierId) || nextTier(status) || status.tiers[0]
+    : null;
+  if (!tier) {
+    state.notice = status ? testErrorMessage("stock") : testErrorMessage("network");
+    setScreen("levels");
+    return;
+  }
+  stopTestTimer();
+  testFlow = { phase: "rules", id: "", tier, signedIn: status.signedIn, notice, busy: false };
+  setScreen("test");
+}
+
+async function beginTest() {
+  const flow = testFlow;
+  if (flow.phase !== "rules" || flow.busy) return;
+  flow.busy = true;
+  flow.notice = "";
+  mount();
+  const res = await testApi.create(quizRouteId(), flow.tier.id);
+  if (!isCurrentFlow(flow)) return;
+  if (!res.ok) {
+    if (res.data.error === "active" && res.data.activeId) {
+      await openTestSession(res.data.activeId);
+      return;
+    }
+    const status = await fetchTestStatus(state.category);
+    if (!isCurrentFlow(flow)) return;
+    flow.busy = false;
+    flow.notice = testErrorMessage(res.data.error);
+    const tier = status?.tiers?.find((item) => item.id === flow.tier.id);
+    if (tier) flow.tier = tier;
+    if (status) flow.signedIn = status.signedIn;
+    if (tier && (tier.usedToday || tier.passed)) flow.notice = "";
+    mount();
+    return;
+  }
+  flow.id = res.data.id;
+  flow.phase = "loading";
+  setHashRoute({ name: "test", testId: flow.id }, { replace: true });
+  mount();
+  await loadTestQuestion(flow);
+}
+
+async function openTestSession(id) {
+  if (screen === "test" && testFlow.id && testFlow.id !== id) leaveTestScreen();
+  stopTestTimer();
+  const flow = { phase: "loading", id };
+  testFlow = flow;
+  const res = await testApi.question(id);
+  if (testFlow !== flow) return;
+  let data = res.data;
+  if (!res.ok && data.error === "refunded") data = (await testApi.result(id)).data;
+  if (testFlow !== flow) return;
+  const category = data.quizId ? await ensureCategoryById(data.quizId) : null;
+  if (testFlow !== flow) return;
+  if (!category) {
+    testFlow = { phase: "idle", id: "" };
+    if (!getCachedMe()) {
+      setScreen("profil");
+      return;
+    }
+    goHome();
+    return;
+  }
+  state.category = category;
+  updateFooter(category);
+  if (!testStatuses.has(category.id)) await fetchTestStatus(category);
+  if (testFlow !== flow) return;
+  setScreen("test");
+  await handleTestQuestion(flow, res);
+}
+
+async function loadTestQuestion(flow) {
+  stopTestTimer();
+  flow.phase = "loading";
+  const res = await testApi.question(flow.id);
+  if (!isCurrentFlow(flow)) return;
+  await handleTestQuestion(flow, res);
+}
+
+async function handleTestQuestion(flow, res) {
+  if (!isCurrentFlow(flow)) return;
+  if (!res.ok) {
+    if (res.data.error === "refunded") {
+      await loadTestResult(flow);
+      return;
+    }
+    if (res.status === 0 || res.status === 429 || res.status >= 500) {
+      flow.phase = "offline";
+      mount();
+      return;
+    }
+    flow.phase = "error";
+    flow.notice = testErrorMessage(res.data.error);
+    mount();
+    return;
+  }
+  if (res.data.status !== "active") {
+    await loadTestResult(flow);
+    return;
+  }
+  showTestQuestion(flow, res.data);
+}
+
+function showTestQuestion(flow, question) {
+  stopTestTimer();
+  flow.phase = "question";
+  flow.question = question;
+  flow.endsAt = Date.now() + Math.max(0, question.deadline - question.serverNow);
+  flow.sending = false;
+  flow.confirmQuit = false;
+  flow.notice = "";
+  flow.imageRetried = false;
+  flow.imageChecked = false;
+  mount();
+  window.scrollTo(0, 0);
+  paintTestTimer(flow);
+  testTimer = setInterval(() => paintTestTimer(flow), 200);
+}
+
+function paintTestTimer(flow) {
+  if (!isCurrentFlow(flow) || flow.phase !== "question") {
+    stopTestTimer();
+    return;
+  }
+  const left = Math.max(0, flow.endsAt - Date.now());
+  const value = view.querySelector("[data-test-timer]");
+  const bar = view.querySelector("[data-test-bar]");
+  if (value) value.textContent = `${Math.ceil(left / 1000)} s`;
+  if (bar) bar.style.width = `${Math.round((left / flow.question.timeMs) * 100)}%`;
+  view.querySelector(".test-timer")?.classList.toggle("is-low", left <= 5000);
+  if (left <= 0 && !flow.sending) void sendTestAnswer(null);
+}
+
+async function sendTestAnswer(value) {
+  const flow = testFlow;
+  if (flow.phase !== "question" || flow.sending) return;
+  flow.sending = true;
+  stopTestTimer();
+  for (const button of view.querySelectorAll("[data-answer]")) button.disabled = true;
+  const res = await testApi.answer(flow.id, flow.question.index, value);
+  if (!isCurrentFlow(flow)) return;
+  if (!res.ok && (res.status === 0 || res.status === 429 || (res.status >= 500 && res.data.error !== "refunded"))) {
+    flow.phase = "offline";
+    mount();
+    return;
+  }
+  if (res.data.error === "refunded") {
+    await loadTestResult(flow);
+    return;
+  }
+  await loadTestQuestion(flow);
+}
+
+async function onTestImageError() {
+  const flow = testFlow;
+  if (flow.phase !== "question" || flow.sending || flow.imageChecked) return;
+  if (!flow.imageRetried) {
+    flow.imageRetried = true;
+    const img = view.querySelector(".test-photo");
+    if (img) img.src = `${flow.question.imageUrl}?r=1`;
+    return;
+  }
+  flow.imageChecked = true;
+  const index = flow.question.index;
+  const res = await testApi.imageError(flow.id, index);
+  if (!isCurrentFlow(flow) || flow.phase !== "question" || flow.question.index !== index) return;
+  if (res.ok && res.data.replaced) {
+    showTestQuestion(flow, res.data);
+    return;
+  }
+  if (res.data.error === "refunded" || (res.ok && res.data.status !== "active")) {
+    await loadTestResult(flow);
+    return;
+  }
+  flow.notice = "L’image ne s’affiche pas. Vérifie ta connexion.";
+  mount();
+  paintTestTimer(flow);
+}
+
+async function quitTest() {
+  const flow = testFlow;
+  if (!flow.id) return;
+  stopTestTimer();
+  flow.phase = "loading";
+  mount();
+  const res = await testApi.abandon(flow.id);
+  if (!isCurrentFlow(flow)) return;
+  if (!res.ok && res.data.error !== "refunded") {
+    flow.phase = "offline";
+    mount();
+    return;
+  }
+  await loadTestResult(flow);
+}
+
+async function loadTestResult(flow) {
+  stopTestTimer();
+  const res = await testApi.result(flow.id);
+  if (!isCurrentFlow(flow)) return;
+  if (!res.ok) {
+    flow.phase = res.status === 0 || res.status >= 500 ? "offline" : "error";
+    flow.notice = testErrorMessage(res.data.error);
+    mount();
+    return;
+  }
+  if (res.data.status === "refunded") {
+    flow.phase = "error";
+    flow.notice = testErrorMessage("refunded");
+    mount();
+    return;
+  }
+  flow.phase = "result";
+  flow.result = res.data;
+  const mistakes = takeTestMistakes(res.data);
+  if (mistakes.length) {
+    upsertMissedCards(state.category.id, mistakes);
+    scheduleProgressSync();
+  }
+  void fetchTestStatus(state.category);
+  mount();
+  window.scrollTo(0, 0);
+}
+
+async function reportTestPhoto(item, button) {
+  const flow = testFlow;
+  button.disabled = true;
+  const res = await testApi.report(flow.id, item.index);
+  if (res.ok) {
+    item.reported = true;
+    button.textContent = "Photo signalée";
+    return;
+  }
+  button.disabled = false;
+  button.textContent = "Réessayer le signalement";
+}
+
+function mountTest() {
+  const flow = testFlow;
+  const head = quizPageHead(state.category);
+  const back = () => setScreen("levels");
+  setPageSeo({ title: `Test · ${head.title} — QuiQuiz`, description: "Test QuiQuiz." });
+
+  if (flow.phase === "rules") {
+    renderTop({ onBack: back, backLabel: head.title });
+    show(
+      view,
+      renderTestRules(h, {
+        header: renderQuizHeader(h, head),
+        tier: flow.tier,
+        signedIn: flow.signedIn,
+        providers: getProviders(),
+        notice: flow.notice,
+        busy: flow.busy,
+        onStart: () => void beginTest(),
+        onLogin: (provider) => loginForTest(provider, quizRouteId()),
+      }),
+    );
+    return;
+  }
+  if (flow.phase === "question") {
+    const question = flow.question;
+    const tierLabel = testStatuses.get(state.category.id)?.tiers?.find((tier) => tier.id === question.tier)?.label;
+    renderTop({
+      kicker: `${head.title} · Test${tierLabel ? ` ${tierLabel}` : ""}`,
+      title: `Question ${question.index + 1} sur ${question.total}`,
+    });
+    for (const button of top.querySelectorAll(".brand, .profile-account-btn")) {
+      button.addEventListener(
+        "click",
+        (event) => {
+          event.stopImmediatePropagation();
+          flow.confirmQuit = true;
+          mount();
+          paintTestTimer(flow);
+          view.querySelector(".test-quit")?.scrollIntoView({ block: "nearest" });
+        },
+        { capture: true },
+      );
+    }
+    show(
+      view,
+      renderTestQuestion(h, question, {
+        optionButtons,
+        notice: flow.notice,
+        confirmQuit: flow.confirmQuit,
+        onAnswer: (value) => void sendTestAnswer(value),
+        onImageError: () => void onTestImageError(),
+        onAskQuit: () => {
+          flow.confirmQuit = true;
+          mount();
+          paintTestTimer(flow);
+        },
+        onCancelQuit: () => {
+          flow.confirmQuit = false;
+          mount();
+          paintTestTimer(flow);
+        },
+        onQuit: () => void quitTest(),
+      }),
+    );
+    return;
+  }
+  if (flow.phase === "result") {
+    renderTop({ kicker: head.title, title: `Test ${flow.result.tier.label}`, onBack: back, backLabel: head.title });
+    show(
+      view,
+      renderTestResult(h, flow.result, {
+        canRevise: dueCount(state.category.id) > 0,
+        onRevise: () => {
+          restoreTrainingSettings();
+          startRevise();
+        },
+        onBack: back,
+        wikiLink: wikipediaLink,
+        ficheLink: (item) => {
+          const question = (state.category.questions || []).find(
+            (entry) => entry.nom_commun === item.answer && (entry.nom_scientifique || entry.nom_commun) === item.nomScientifique,
+          );
+          if (!question) return null;
+          return h("a", {
+            class: "wiki-link",
+            href: `#/fiche/${quizRouteId()}/${encodeURIComponent(question.nom_scientifique || "")}`,
+            text: "Fiche et autres photos",
+            onClick: (event) => {
+              event.preventDefault();
+              restoreTrainingSettings();
+              openFiche(question);
+            },
+          });
+        },
+        onReport: (item, button) => void reportTestPhoto(item, button),
+      }),
+    );
+    return;
+  }
+  if (flow.phase === "offline") {
+    renderTop({ kicker: head.title, title: "Test" });
+    show(
+      view,
+      h(
+        "div",
+        { class: "qp-card qp-test" },
+        h("p", { text: "Connexion perdue. Le temps continue. Si le serveur est tombé, ton essai te sera rendu." }),
+        h("button", { class: "btn", type: "button", text: "Réessayer", onClick: () => void loadTestQuestion(flow) }),
+      ),
+    );
+    return;
+  }
+  if (flow.phase === "error") {
+    renderTop({ onBack: back, backLabel: head.title });
+    show(
+      view,
+      h(
+        "div",
+        { class: "qp-card qp-test" },
+        h("p", { role: "alert", text: flow.notice }),
+        h("button", { class: "btn", type: "button", text: "Retour au quiz", onClick: back }),
+      ),
+    );
+    return;
+  }
+  renderTop({ kicker: head.title, title: "Test" });
+  show(view, h("p", { class: "lede", text: "Préparation du test…" }));
+}
+
 function validationResultMessage() {
   if (!state.lastValidation || !state.category) return null;
   const total = state.resultTotal || state.lastValidationScore?.total || 0;
   const score = state.lastValidationScore?.score ?? state.score;
-  const groupId = state.lastValidation.groupId || "";
-  const groupIds = (state.category.groupes || []).map((group) => group.id).filter(Boolean);
-  const validated = groupId
-    ? isGroupValidated(state.category.id, groupId, validationOptions())
-    : isQuizValidated(state.category.id, groupIds, validationOptions());
-  const label = validated
-    ? groupId
-      ? "Groupe validé"
-      : "Quiz validé"
-    : "Pas encore validé";
   return h("p", {
-    class: validated ? "note validation-result is-ok" : "note validation-result",
-    text: `${label} · ${score}/${total}`,
+    class: "note validation-result",
+    text: `Examen blanc · ${score}/${total} · aucun point`,
   });
 }
 
@@ -4595,7 +4925,7 @@ function quizKicker() {
   if (state.isValidationTest || (screen === "results" && state.lastValidation)) {
     const groupId = state.validationGroupId || state.lastValidation?.groupId || "";
     const group = groupId ? groupLabel(groupId) : "";
-    return group ? `${cat} · Test · ${group}` : `${cat} · Test du quiz`;
+    return group ? `${cat} · Examen blanc · ${group}` : `${cat} · Examen blanc`;
   }
   const level = LEVEL_LABEL[state.difficulty] || "Mélange";
   const mode = modeLabel(state.mode || "qcm");
@@ -5118,7 +5448,7 @@ function mountClassicQuiz() {
     view,
     progressBar(position, total),
     state.isValidationTest
-      ? h("p", { class: "note", text: "Test en cours : pas d’indice, correction à la fin." })
+      ? h("p", { class: "note", text: "Examen blanc : pas d’indice, correction à la fin." })
       : null,
     !state.isValidationTest && state.difficulty === "melange"
       ? h("p", { class: "pill", text: LEVEL_LABEL[question.difficulte] || question.difficulte })
@@ -6803,6 +7133,7 @@ function mount() {
   else if (screen === "carnet") mountCarnet();
   else if (screen === "classement") void mountClassement();
   else if (screen === "levels") mountLevels();
+  else if (screen === "test") mountTest();
   else if (screen === "preparing") mountPreparing();
   else if (screen === "quiz") mountQuiz();
   else if (screen === "results") mountResults();
@@ -6896,18 +7227,31 @@ async function applyRouteInner(route) {
     setScreen("duel");
     return;
   }
+  if (route.name === "test") {
+    if (screen === "test" && testFlow.id === route.testId) return;
+    await openTestSession(route.testId);
+    return;
+  }
   const category = await ensureCategoryById(route.categoryId);
   if (!category) {
     goHome();
     return;
   }
-  if (state.category?.id !== category.id) state.customizeOpen = false;
+  if (state.category?.id !== category.id) {
+    state.customizeOpen = false;
+    state.mockExam = false;
+  }
   state.category = category;
-  state.testConfirm = false;
   restoreTrainingSettings();
   updateFooter(category);
   if (route.name === "levels" || route.name === "quiz-entry") {
     setScreen("levels");
+    return;
+  }
+  if (route.name === "test-rules") {
+    const flash = authFlashFromLocation();
+    if (flash) clearAuthFlashFromLocation();
+    await openTestRules("", flash && flash !== "ok" && flash !== "linked" ? authFlashMessage(flash) : "");
     return;
   }
   if (route.name === "reference") {
@@ -7000,6 +7344,16 @@ document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || !isPhotoOpen()) return;
   event.preventDefault();
   closePhoto();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (screen !== "test" || testFlow.phase !== "question" || testFlow.question.kind !== "qcm") return;
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const index = Number(event.key) - 1;
+  const choice = Number.isInteger(index) ? testFlow.question.choices[index] : undefined;
+  if (choice === undefined) return;
+  event.preventDefault();
+  void sendTestAnswer(choice);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -7097,6 +7451,7 @@ function showFriendChallengeToast(challenge) {
 async function boot() {
   updateFooter();
   hydrateReportedTitles();
+  purgeLegacyValidations();
   installProgressSyncHooks();
   await bootstrapProfile();
   warmDuelSocket();
@@ -7137,7 +7492,7 @@ async function boot() {
         nom: leaf.nom || leaf.id,
       })),
     );
-    await loadValidationGroupIndex();
+    await preloadCategories();
     screen = "home";
   } catch {
     state.error =

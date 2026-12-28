@@ -5,7 +5,6 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { config } = require("../config");
-const { emptyStore, mergeValidations, normalizeValidations } = require("./validations");
 
 const usersDir = () => path.join(config.runtimeDataDir, "users");
 const indexFile = () => path.join(usersDir(), "index.json");
@@ -39,7 +38,6 @@ function emptyProgress() {
         stats: { perfectCount: 0, playedCategories: [] },
         daily: {},
         srs: {},
-        validations: emptyStore(),
         syncedAt: 0
     };
 }
@@ -140,7 +138,6 @@ function normalizeProgress(raw) {
     };
     base.daily = raw.daily && typeof raw.daily === "object" ? raw.daily : {};
     base.srs = raw.srs && typeof raw.srs === "object" ? raw.srs : {};
-    base.validations = normalizeValidations(raw.validations);
     base.syncedAt = Number(raw.syncedAt) || 0;
     return base;
 }
@@ -393,9 +390,24 @@ function saveProgress(userId, progress) {
     const user = getUser(userId);
     if (!user) return { ok: false, error: "missing" };
     const incoming = normalizeProgress({ ...progress, syncedAt: Date.now() });
-    incoming.validations = mergeValidations(user.progress.validations, incoming.validations);
     user.progress = incoming;
     return { ok: true, user: saveUser(user), progress: user.progress };
+}
+
+/** Efface les anciens badges « Validé » des comptes, sans toucher au reste. */
+function purgeLegacyValidations() {
+    ensureDirs();
+    let purged = 0;
+    for (const name of fs.readdirSync(usersDir())) {
+        if (!name.endsWith(".json") || name === "index.json") continue;
+        const file = path.join(usersDir(), name);
+        const user = readJson(file, null);
+        if (!user?.progress || !Object.prototype.hasOwnProperty.call(user.progress, "validations")) continue;
+        delete user.progress.validations;
+        writeJson(file, user);
+        purged += 1;
+    }
+    return purged;
 }
 
 function publicUser(user) {
@@ -424,6 +436,7 @@ module.exports = {
     setDisplayName,
     getProgress,
     saveProgress,
+    purgeLegacyValidations,
     publicUser,
     steamIdOf,
     normalizeProgress,

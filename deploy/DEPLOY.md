@@ -101,6 +101,16 @@ npm run test-stock
 
 La réserve est dans `data-runtime/test-stock/` (métadonnées + cache d'images plafonné à 400 Mo). Inclus ce dossier dans la sauvegarde. Une exécution interrompue se reprend avec la même commande : les quiz déjà écrits restent en place.
 
+## 8c. Tests, tampons et points
+
+Le test Bronze écrit dans trois dossiers à part de `data-runtime/`. Inclus-les dans la sauvegarde :
+
+- `data-runtime/tests/` : un fichier par compte, avec les essais par jour (heure de Paris), les meilleurs scores et les tampons obtenus.
+- `data-runtime/test-sessions/` : les tests en cours et ceux des deux derniers jours (tirage, échéances, réponses).
+- `data-runtime/points/` : `ledger.jsonl`, le journal des points gagnés.
+
+Au démarrage, le serveur rend l’essai de tout test interrompu par l’arrêt. Il efface aussi les anciens badges « Validé » des comptes dans `data-runtime/users/`, sans toucher au reste de la progression.
+
 ## 9. SEO (sitemap / liste quiz)
 
 Après ajout ou retrait d’un quiz dans `public/data/catalog.json` :
