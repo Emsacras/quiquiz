@@ -580,7 +580,7 @@ async function resolveUrls(fileTitles) {
 
       const originalOk = isHttps(info.url) && /\.(jpe?g|png)(\?|$)/i.test(info.url);
       const tooHeavy = typeof info.size === "number" && info.size > 1_800_000;
-      const chosen = originalOk && !tooHeavy ? info.url : info.thumburl || info.url;
+      const chosen = browserImageUrl(originalOk && !tooHeavy ? info.url : info.thumburl || info.url);
       if (!isHttps(chosen)) continue;
       urls.push(chosen);
       rememberItems([
@@ -689,7 +689,7 @@ async function resolveSafeItems(fileTitles) {
 
       const originalOk = isHttps(info.url) && /\.(jpe?g|png)(\?|$)/i.test(info.url);
       const tooHeavy = typeof info.size === "number" && info.size > 1_800_000;
-      const chosen = originalOk && !tooHeavy ? info.url : info.thumburl || info.url;
+      const chosen = browserImageUrl(originalOk && !tooHeavy ? info.url : info.thumburl || info.url);
       if (!isHttps(chosen) || !page.title) continue;
       items.push({ title: page.title, url: chosen, ...creditFromExtmetadata(info.extmetadata, page.title) });
     }
@@ -1407,8 +1407,8 @@ function readSexCache(scientificName) {
     const data = JSON.parse(raw);
     if (data?.v !== CACHE_VERSION) return null;
     if (Date.now() - Number(data.savedAt) >= CACHE_TTL_MS) return null;
-    const male = (data.male || []).filter(isHttps);
-    const female = (data.female || []).filter(isHttps);
+    const male = (data.male || []).filter(isHttps).map(browserImageUrl);
+    const female = (data.female || []).filter(isHttps).map(browserImageUrl);
     if (!male.length || !female.length) return null;
     return { male, female };
   } catch {
