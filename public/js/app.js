@@ -29,6 +29,7 @@ import {
   groupsInRegion,
   isAllGroups,
   loadDifficulty,
+  loadLastQuiz,
   loadMixRegion,
   nextDifficulty,
   playSummary,
@@ -1548,7 +1549,10 @@ const state = {
   mixRegion: "",
   customizeOpen: false,
   testConfirm: false,
+  searchQuery: "",
 };
+
+let searchIndexPromise = null;
 
 let countryDescriptions = null;
 let countryDescriptionsPromise = null;
@@ -3672,6 +3676,284 @@ function homeRow(entry, href, onClick) {
   );
 }
 
+function gameIdOfLeaf(leaf) {
+  return String(leaf?.fichier || "")
+    .replace(/^data\//, "")
+    .replace(/\.json$/i, "");
+}
+
+/** Quiz ou mélange à reprendre, sans charger le mélange à l’affichage de l’accueil. */
+function resumeTarget(domains, id) {
+  if (!id) return null;
+  const leaf = playableLeaves(collectAllLeaves(domains)).find((item) => gameIdOfLeaf(item) === id);
+  if (leaf) return { id, leaf, title: leaf.nom, logoId: leaf.id, merged: false };
+  const domain = domains.find((item) => item.id === id);
+  if (domain) {
+    return {
+      id,
+      title: categoryMixSpec(domain).nom,
+      logoId: id === "plantes-champignons" ? "plantes" : id,
+      merged: true,
+    };
+  }
+  if (LEGACY_MIXES[id]) return { id, title: `Mélange ${LEGACY_MIXES[id].nom}`, logoId: id, merged: true };
+  const regionId = parseRegionSessionId(id);
+  const region = regionId ? listRegions(domains).find((item) => item.id === regionId) : null;
+  if (region && region.count > 1) return { id, title: `Mélange ${region.nom}`, logoId: regionId, merged: true };
+  return null;
+}
+
+function resumeCard(domains) {
+  const target = resumeTarget(domains, loadLastQuiz());
+  if (!target) return null;
+  const loaded = target.merged
+    ? { id: target.id, _merged: true }
+    : loadedQuiz(target.leaf) || { id: target.id };
+  const mode = loadMode(loaded);
+  const level = loadDifficulty(target.id);
+  const summary = `${modeLabel(mode, loaded)} · ${LEVEL_LABEL[level]}`;
+  return h(
+    "button",
+    {
+      class: "home-resume",
+      type: "button",
+      "aria-label": `Reprendre ${target.title}, ${summary}`,
+      onClick: (event) => {
+        event.currentTarget.disabled = true;
+        void resumeLastQuiz(target);
+      },
+    },
+    logoImg(target.logoId),
+    h(
+      "span",
+      { class: "home-resume-copy" },
+      h("span", { class: "home-resume-kicker", text: "Reprendre" }),
+      h("strong", { text: target.title }),
+      h("span", { class: "home-resume-summary", text: summary }),
+    ),
+    h("span", { class: "home-resume-play", "aria-hidden": "true", text: "▶" }),
+  );
+}
+
+/** Relance une nouvelle partie du dernier quiz avec ses réglages. */
+async function resumeLastQuiz(target) {
+  let category = null;
+  try {
+    category = target.merged
+      ? await buildMixById(target.id)
+      : loadedQuiz(target.leaf) || (await loadCategory(target.leaf.fichier));
+  } catch {
+    category = null;
+  }
+  if (screen !== "home") return;
+  if (!category) {
+    state.notice = "Impossible de charger ce quiz.";
+    mount();
+    return;
+  }
+  rememberCategory(category);
+  state.category = category;
+  state.customizeOpen = false;
+  restoreTrainingSettings();
+  updateFooter(category);
+  const blocked =
+    (state.mode === "groupes" && state.selectedGroups.length < 2) ||
+    trainingLevelInfo(state.trainDifficulty, category).empty;
+  if (blocked) {
+    state.customizeOpen = true;
+    setScreen("levels");
+    return;
+  }
+  void startQuiz(state.trainDifficulty);
+}
+
+function loadSearchIndex(domains) {
+  if (!searchIndexPromise) {
+    searchIndexPromise = (async () => {
+      const search = await import("./search.js");
+      const leaves = playableLeaves(collectAllLeaves(domains));
+      const quizzes = await Promise.all(
+        leaves.map(async (leaf) => {
+          let category = loadedQuiz(leaf);
+          if (!category) {
+            try {
+              category = await loadCategory(leaf.fichier);
+              if (category) rememberCategory(category);
+            } catch {
+              category = null;
+            }
+          }
+          return { leaf, category };
+        }),
+      );
+      return { search, index: search.buildSearchIndex(quizzes) };
+    })().catch((error) => {
+      searchIndexPromise = null;
+      throw error;
+    });
+  }
+  return searchIndexPromise;
+}
+
+function searchResultLink({ href, logoId, title, detail, onClick }) {
+  return h(
+    "li",
+    {},
+    h(
+      "a",
+      {
+        class: "search-result",
+        href,
+        onClick: (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onClick();
+        },
+      },
+      logoImg(logoId),
+      h(
+        "span",
+        { class: "search-result-copy" },
+        h("strong", { text: title }),
+        detail ? h("span", { text: detail }) : null,
+      ),
+      h("span", { class: "home-row-go", "aria-hidden": "true", text: "›" }),
+    ),
+  );
+}
+
+function openSearchFiche(entry) {
+  const category = state.categories.find((item) => item.id === entry.quiz.id && !item._merged);
+  if (!category) return;
+  state.category = category;
+  state.customizeOpen = false;
+  restoreTrainingSettings();
+  updateFooter(category);
+  openFiche(entry.question);
+}
+
+function homeSearch(domains, browse) {
+  const results = h("div", { class: "home-search-results", "aria-live": "polite", hidden: true });
+  const input = h("input", {
+    class: "home-search-input",
+    type: "search",
+    placeholder: "Chercher un quiz, un animal, un pays…",
+    "aria-label": "Chercher un quiz ou une fiche",
+    autocomplete: "off",
+    enterkeyhint: "search",
+    value: state.searchQuery,
+    onFocus: () => void loadSearchIndex(domains).catch(() => {}),
+    onInput: (event) => {
+      state.searchQuery = event.currentTarget.value;
+      void paint();
+    },
+    onKeydown: (event) => {
+      if (event.key === "Escape" && state.searchQuery) {
+        event.preventDefault();
+        input.value = "";
+        state.searchQuery = "";
+        void paint();
+      } else if (event.key === "Enter") {
+        const first = results.querySelector(".search-result");
+        if (first) {
+          event.preventDefault();
+          first.click();
+        }
+      }
+    },
+  });
+
+  async function paint() {
+    const query = state.searchQuery.trim();
+    const active = query.length > 0;
+    browse.hidden = active;
+    results.hidden = !active;
+    if (!active) {
+      results.replaceChildren();
+      return;
+    }
+    if (query.length < 2) {
+      results.replaceChildren(h("p", { class: "search-status", text: "Tape au moins deux lettres." }));
+      return;
+    }
+    if (!results.childElementCount) {
+      results.replaceChildren(h("p", { class: "search-status", text: "Recherche…" }));
+    }
+    let found;
+    try {
+      const { search, index } = await loadSearchIndex(domains);
+      found = search.searchIndex(index, query);
+    } catch {
+      if (state.searchQuery.trim() === query) {
+        results.replaceChildren(h("p", { class: "search-status", text: "La recherche est indisponible pour le moment." }));
+      }
+      return;
+    }
+    if (state.searchQuery.trim() !== query) return;
+    if (!found.quizzes.length && !found.entries.length) {
+      results.replaceChildren(h("p", { class: "search-status", text: `Aucun résultat pour « ${query} ».` }));
+      return;
+    }
+    const sections = [];
+    if (found.quizzes.length) {
+      sections.push(
+        h(
+          "section",
+          { class: "search-section" },
+          h("h2", { text: "Quiz" }),
+          h(
+            "ul",
+            { class: "search-list" },
+            found.quizzes.map((quiz) =>
+              searchResultLink({
+                href: `#/quiz/${encodeURIComponent(quiz.id)}`,
+                logoId: quiz.leafId,
+                title: quiz.title,
+                detail: quiz.matches
+                  ? `${quiz.matches} fiche${quiz.matches > 1 ? "s" : ""} trouvée${quiz.matches > 1 ? "s" : ""}`
+                  : quiz.category,
+                onClick: () => void openQuizFile(quiz.file),
+              }),
+            ),
+          ),
+        ),
+      );
+    }
+    if (found.entries.length) {
+      sections.push(
+        h(
+          "section",
+          { class: "search-section" },
+          h("h2", { text: "Fiches" }),
+          h(
+            "ul",
+            { class: "search-list" },
+            found.entries.map((entry) =>
+              searchResultLink({
+                href: `#/fiche/${entry.quiz.id}/${encodeURIComponent(entry.question.nom_scientifique)}`,
+                logoId: entry.quiz.leafId,
+                title: entry.title,
+                detail: entry.quiz.title,
+                onClick: () => openSearchFiche(entry),
+              }),
+            ),
+          ),
+          found.totalEntries > found.entries.length
+            ? h("p", {
+                class: "search-status",
+                text: `${found.entries.length} fiches affichées sur ${found.totalEntries}. Précise ta recherche pour voir les autres.`,
+              })
+            : null,
+        ),
+      );
+    }
+    results.replaceChildren(...sections);
+  }
+
+  if (state.searchQuery.trim()) void paint();
+  return h("div", { class: "home-search", role: "search" }, input, results);
+}
+
 function mountHomeRoot(domains) {
   const dailyLocal = finalizeStaleDailyAttempt() || getGlobalDailyResult();
   if (!state.dailyMeta || state.dailyMeta.date !== utcDateKey()) {
@@ -3683,6 +3965,8 @@ function mountHomeRoot(domains) {
   }
   const dailyLabel = state.dailyMeta?.label || "catégorie surprise";
   renderTop({ title: "S’entraîner" });
+  const searchFocused = document.activeElement?.classList?.contains("home-search-input");
+  const browse = h("div", { class: "home-browse" });
   view.replaceChildren(
     ...[
       state.notice ? h("p", { class: "note", text: state.notice }) : null,
@@ -3714,6 +3998,12 @@ function mountHomeRoot(domains) {
           },
         }),
       ),
+      resumeCard(domains),
+      homeSearch(domains, browse),
+      browse,
+    ].filter((node) => node instanceof Node),
+  );
+  browse.append(
       h(
         "div",
         { class: "category-grid" },
@@ -3744,8 +4034,12 @@ function mountHomeRoot(domains) {
           setScreen("duel");
         },
       ),
-    ].filter((node) => node instanceof Node),
   );
+  if (searchFocused) {
+    const input = view.querySelector(".home-search-input");
+    input?.focus({ preventScroll: true });
+    input?.setSelectionRange(input.value.length, input.value.length);
+  }
 }
 
 function categoryMixSpec(domain) {
