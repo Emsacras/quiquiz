@@ -24,6 +24,23 @@ import {
   shouldRecordTrainingScore,
   sortCardKey,
 } from "./quiz-play.js";
+import {
+  DEFAULT_DIFFICULTY,
+  groupsInRegion,
+  isAllGroups,
+  loadDifficulty,
+  loadMixRegion,
+  nextDifficulty,
+  playSummary,
+  regionChoices,
+  renderQuizPage,
+  renderTestConfirm,
+  restrictGroups,
+  saveDifficulty,
+  saveLastQuiz,
+  saveMixRegion,
+  toggleGroupChoice,
+} from "./quiz-page.js";
 import { startOnboarding } from "./onboarding.js";
 import { loadAdminSession, syncPhotoModFromImg } from "./admin-mod.js";
 import { attachReportControl, confirmGoodImage, hydrateReportedTitles } from "./report.js";
@@ -50,6 +67,7 @@ import { onHashChange, parseHash, setHashRoute } from "./router.js";
 import {
   GRAND_MIX_IDS,
   LEGACY_MIXES,
+  collectAllLeaves,
   collectLeaves,
   findCategoryForLeaf,
   findNodeById,
@@ -1446,7 +1464,8 @@ function loadSafeFish() {
 }
 
 function syncSafeFish() {
-  setSafeFish(state.category?.id === "poissons-france" && state.safeFish);
+  // Réglage d’entraînement : le test garde les photos habituelles.
+  setSafeFish(state.category?.id === "poissons-france" && state.safeFish && !state.isValidationTest);
 }
 
 function syncOutlineMaps() {
@@ -1525,6 +1544,10 @@ const state = {
   lastValidationScore: null,
   validationGroups: {},
   replayMissed: false,
+  trainDifficulty: DEFAULT_DIFFICULTY,
+  mixRegion: "",
+  customizeOpen: false,
+  testConfirm: false,
 };
 
 let countryDescriptions = null;
@@ -1687,6 +1710,8 @@ function show(parent, ...nodes) {
 function setScreen(next) {
   closePhoto();
   const screenChanged = screen !== next;
+  if (next === "levels" && screenChanged) restoreTrainingSettings();
+  if (next !== "levels") state.testConfirm = false;
   screen = next;
   mount();
   syncRouteFromScreen();
@@ -1793,18 +1818,58 @@ function leaveQuizPage() {
   else goHome();
 }
 
-function openCategory(category) {
-  state.category = category;
-  state.selectedGroups = loadSelectedGroups(category);
+function quizRegionChoices(category = state.category) {
+  if (!category) return null;
+  return regionChoices(catalogDomains(), {
+    id: category.id,
+    merged: Boolean(category._merged),
+    groupIds: defaultGroupIds(category),
+  });
+}
+
+function visibleGroupIds(category = state.category) {
+  return groupsInRegion(defaultGroupIds(category), quizRegionChoices(category), state.mixRegion);
+}
+
+/** Recharge les réglages d’entraînement, que le test, le défi ou les erreurs ont pu remplacer. */
+function restoreTrainingSettings() {
+  const category = state.category;
+  if (!category) return;
+  state.isValidationTest = false;
+  state.validationGroupId = "";
+  state.isDaily = false;
+  state.dailyStartedAt = 0;
+  state.replayMissed = false;
+  state.lastValidation = null;
   state.mode = loadMode(category);
-  if (!availableModes(category).some((mode) => mode.id === state.mode)) {
-    state.mode = "qcm";
-    saveMode(category, "qcm");
-  }
-  state.notice = "";
+  state.trainDifficulty = loadDifficulty(category.id);
+  const choices = quizRegionChoices(category);
+  const region = loadMixRegion(category.id);
+  state.mixRegion =
+    choices?.kind === "filter" && choices.options.some((option) => option.id === region) ? region : "";
+  state.selectedGroups = restrictGroups(visibleGroupIds(category), loadSelectedGroups(category));
   syncImagePolicy();
+}
+
+function openCategory(category, { keepCustomize = false } = {}) {
+  state.category = category;
+  state.customizeOpen = keepCustomize;
+  state.testConfirm = false;
+  restoreTrainingSettings();
+  state.notice = "";
   updateFooter(category);
   setScreen("levels");
+}
+
+/** Redessine la page du quiz en gardant le focus sur le réglage touché. */
+function remountQuizPage() {
+  const key = document.activeElement?.getAttribute?.("data-setting") || "";
+  mount();
+  if (!key) return;
+  const target = [...view.querySelectorAll("[data-setting]")].find(
+    (node) => node.getAttribute("data-setting") === key,
+  );
+  target?.focus({ preventScroll: true });
 }
 
 function selectMode(mode) {
@@ -1812,21 +1877,67 @@ function selectMode(mode) {
   state.mode = mode;
   state.notice = "";
   saveMode(state.category, mode);
-  mount();
+  remountQuizPage();
 }
 
-function toggleGroup(groupId, checked) {
-  const next = new Set(state.selectedGroups);
-  if (checked) next.add(groupId);
-  else next.delete(groupId);
-  if (!next.size) {
-    mount();
+function selectDifficulty(difficulty) {
+  state.trainDifficulty = difficulty;
+  state.notice = "";
+  saveDifficulty(state.category.id, difficulty);
+  remountQuizPage();
+}
+
+function setTrainingGroups(ids) {
+  state.selectedGroups = ids;
+  state.notice = "";
+  saveSelectedGroups(state.category, ids);
+}
+
+function toggleGroup(groupId) {
+  setTrainingGroups(toggleGroupChoice(visibleGroupIds(), state.selectedGroups, groupId));
+  remountQuizPage();
+}
+
+async function pickRegion(option) {
+  const choices = quizRegionChoices();
+  if (!choices) return;
+  if (choices.kind === "filter") {
+    state.mixRegion = option.id;
+    saveMixRegion(state.category.id, option.id);
+    setTrainingGroups(visibleGroupIds());
+    remountQuizPage();
     return;
   }
-  const order = state.category.groupes.map((group) => group.id);
-  state.selectedGroups = order.filter((id) => next.has(id));
-  saveSelectedGroups(state.category, state.selectedGroups);
-  mount();
+  if (option.id === choices.current) return;
+  try {
+    const next = option.mixId ? await buildMixById(option.mixId) : await loadCategory(option.file);
+    if (!next) return;
+    rememberCategory(next);
+    openCategory(next, { keepCustomize: true });
+    view.querySelector(`[data-setting="region:${option.id}"]`)?.focus({ preventScroll: true });
+  } catch {
+    state.notice = "Impossible de charger ce quiz.";
+    mount();
+  }
+}
+
+function resetTrainingSettings() {
+  const category = state.category;
+  state.mode = "qcm";
+  saveMode(category, "qcm");
+  state.trainDifficulty = DEFAULT_DIFFICULTY;
+  saveDifficulty(category.id, DEFAULT_DIFFICULTY);
+  if (state.mixRegion) saveMixRegion(category.id, "");
+  state.mixRegion = "";
+  setTrainingGroups(defaultGroupIds(category));
+  if (category.id === "poissons-france") saveSafeFish(false);
+  remountQuizPage();
+}
+
+function playTraining() {
+  const difficulty = state.trainDifficulty;
+  saveDifficulty(state.category.id, difficulty);
+  void startQuiz(difficulty);
 }
 
 function resetRound() {
@@ -1859,9 +1970,9 @@ function startValidationTest(groupId = "") {
     mount();
     return;
   }
-  syncImagePolicy();
   state.isDaily = false;
   state.isValidationTest = true;
+  syncImagePolicy();
   state.replayMissed = false;
   state.validationGroupId = String(groupId || "");
   state.lastValidation = { groupId: String(groupId || "") };
@@ -1912,6 +2023,7 @@ async function startQuiz(difficulty) {
   state.replayMissed = false;
   state.difficulty = difficulty;
   state.resultTotal = null;
+  saveLastQuiz(state.category.id);
   resetRound();
 
   if (state.mode === "description") {
@@ -2288,13 +2400,14 @@ async function startDailyChallenge() {
   state.category = category;
   state.selectedGroups = loadSelectedGroups(category);
   state.mode = "qcm";
-  saveMode(category, "qcm");
   syncImagePolicy();
   updateFooter(category);
 
   scheduleProgressSync();
   state.isDaily = true;
   state.replayMissed = false;
+  state.isValidationTest = false;
+  state.lastValidation = null;
   state.dailyMeta = daily;
   state.dailyLeaderboard = null;
   state.dailyRank = null;
@@ -2761,7 +2874,7 @@ function openProfile() {
   setScreen("profil");
 }
 
-const TAB_SCREENS = new Set(["home", "categorie", "grand-melange", "carnet", "classement", "profil", "duel"]);
+const TAB_SCREENS = new Set(["home", "categorie", "levels", "grand-melange", "carnet", "classement", "profil", "duel"]);
 
 function mountTabBar() {
   const host = document.getElementById("tabs");
@@ -3012,6 +3125,7 @@ function renderTop({ kicker, title, score, onBack, backLabel, onMenu, menuLabel 
   const refOn = screen === "reference" || screen === "fiche";
   const showReference =
     Boolean(state.category) &&
+    screen !== "levels" &&
     screen !== "profil" &&
     screen !== "duel" &&
     screen !== "carnet" &&
@@ -3134,60 +3248,25 @@ function homeMixButton(scopeLabel, onClick) {
   );
 }
 
-function levelButton(level, category, copy, groupsBlocked) {
+/** Ce que lancerait « Jouer » avec ce niveau et les réglages courants. */
+function trainingLevelInfo(levelId, category = state.category, copy = quizCopy(category)) {
   const rawCount =
     state.mode === "variantes"
-      ? variantRounds(category, level.id).length
+      ? variantRounds(category, levelId).length
       : state.mode === "sexes"
-        ? sexCandidates(category, level.id).length
-        : questionsFor(category, level.id).length;
-  const count =
-    state.mode === "groupes" ? rawCount : levelDisplayCount(rawCount, level.id);
-  const best = getBest(category.id, level.id, state.mode);
-  const questionLabel =
+        ? sexCandidates(category, levelId).length
+        : questionsFor(category, levelId).length;
+  const count = state.mode === "groupes" ? Math.min(rawCount, 6) : levelDisplayCount(rawCount, levelId);
+  const label =
     state.mode === "groupes"
-      ? rawCount === 0
-        ? `Aucune ${copy.media}`
-        : `${Math.min(rawCount, 6)} ${copy.media}${Math.min(rawCount, 6) > 1 ? "s" : ""}`
+      ? `${count} ${copy.media}${count > 1 ? "s" : ""}`
       : state.mode === "variantes"
-        ? count === 0
-          ? "Aucune série"
-          : `${count} série${count > 1 ? "s" : ""}`
+        ? `${count} série${count > 1 ? "s" : ""}`
         : state.mode === "sexes"
-          ? count === 0
-            ? `Aucun${copy.unit === "pays" ? "" : "e"} ${copy.unit}`
-            : `${count} ${count > 1 ? copy.units : copy.unit}`
-          : count === 0
-            ? "Aucune question"
-            : `${count} question${count > 1 ? "s" : ""}`;
-  const logo = h("img", {
-    class: "card-logo",
-    src: `/assets/levels/${level.id}.png`,
-    alt: "",
-    "aria-hidden": "true",
-    decoding: "async",
-    onError: (event) => {
-      const wrap = event.currentTarget.closest(".card-wrap");
-      event.currentTarget.remove();
-      wrap?.classList.remove("has-logo");
-    },
-  });
-  const btn = h(
-    "button",
-    {
-      class: `level level--${level.id}`,
-      type: "button",
-      disabled: (state.mode === "groupes" ? rawCount : count) === 0 || groupsBlocked,
-      onClick: () => {
-        void startQuiz(level.id);
-      },
-    },
-    h("strong", { text: level.label }),
-    h("span", { text: copy.levels[level.id] }),
-    h("span", { class: "meta", text: questionLabel }),
-    best ? h("em", { text: `Record ${best.score}/${best.total}` }) : null,
-  );
-  return h("div", { class: "card-wrap has-logo" }, logo, btn);
+          ? `${count} ${count > 1 ? copy.units : copy.unit}`
+          : `${count} question${count > 1 ? "s" : ""}`;
+  const playable = rawCount > 0 && questionsFor(category, levelId).length > 0;
+  return { count, label, empty: !playable, best: getBest(category.id, levelId, state.mode) };
 }
 
 function authFlashMessage(code) {
@@ -3952,243 +4031,248 @@ function mountHome() {
   mountHomeRoot(domains);
 }
 
+function catalogLeafFor(category) {
+  if (!category || category._merged) return null;
+  return (
+    collectAllLeaves(catalogDomains()).find((leaf) => {
+      const fromFile = String(leaf.fichier || "")
+        .replace(/^data\//, "")
+        .replace(/\.json$/i, "");
+      return leaf.id === category.id || fromFile === category.id;
+    }) || null
+  );
+}
+
+function mixParentCategory(category) {
+  if (!category?._merged) return null;
+  const id = category.id === "oiseaux" ? "animaux" : category.id;
+  return catalogDomains().find((domain) => domain.id === id) || null;
+}
+
+function quizPageHead(category) {
+  const n = (category.questions || []).length;
+  if (category._merged) {
+    const regionId = parseRegionSessionId(category.id);
+    const logoId = regionId || (category.id === "plantes-champignons" ? "plantes" : category.id);
+    const domain = catalogDomains().find((item) => item.id === category.id);
+    const quizCount = (category.groupes || []).length;
+    return {
+      title: domain ? categoryMixSpec(domain).nom : `Mélange ${category.categorie || category.id}`,
+      subtitle: `${quizCount} quiz · ${n} entrées`,
+      logo: catalogLogoSrc({ id: logoId }),
+    };
+  }
+  const leaf = catalogLeafFor(category);
+  const countLabel = leaf ? quizCountLabel(leaf) : `${n} entrées`;
+  return {
+    title: leaf?.nom || category.categorie,
+    subtitle: `${countLabel} à reconnaître`,
+    logo: catalogLogoSrc({ id: leaf?.id || category.id }),
+  };
+}
+
+function openQuizDuel(category) {
+  const leaf = catalogLeafFor(category);
+  resetDuelUi({
+    phase: "idle",
+    categoryId: leaf?.id || category.id,
+    difficulty: state.trainDifficulty,
+    questionCount: 10,
+    groupIds: [],
+  });
+  setScreen("duel");
+}
+
 function mountLevels() {
   const category = state.category;
   const copy = quizCopy(category);
   const modes = availableModes(category);
   setPageSeo(categorySeo(category));
-  renderTop({
-    kicker: "Choisis un niveau",
-    title: category.categorie,
-    onBack: () => {
-      if (state.category?._merged) goHome();
-      else leaveQuizPage();
-    },
-    backLabel: "Retour",
-    onMenu: goHome,
-    menuLabel: "Menu",
-  });
+  const head = quizPageHead(category);
   const groups = category.groupes || [];
-  const selectedMode = modes.find((mode) => mode.id === state.mode) || modes[0];
-  const groupsBlocked = state.mode === "groupes" && state.selectedGroups.length < 2;
-  const reviseN = dueCount(category.id);
+  const canTest = canLaunchValidationTest(category);
+  const testCount = Math.min(20, (category.questions || []).length);
 
-  const me = getCachedMe();
-  const duelPanel = h(
-    "section",
-    { class: "challenge-panel duel-entry-panel" },
-    h(
-      "div",
-      { class: "challenge-panel-copy" },
-      h("p", { class: "challenge-kicker", text: "1 contre 1" }),
-      h("h2", { class: "challenge-title", text: "Duel live" }),
-      h("p", {
-        class: "challenge-blurb",
-        text: me
-          ? "Même QCM, avance synchronisée. Partage un lien ou défie un ami."
-          : "Connecte-toi pour créer un duel (rejoindre via lien reste possible sans compte).",
-      }),
-    ),
-    h("button", {
-      class: "challenge-cta",
-      type: "button",
-      text: me ? "Créer un duel" : "Compte requis",
-      disabled: !me,
-      onClick: () => {
-        if (!me) {
-          openProfile();
-          return;
-        }
-        const duelDiff = ["facile", "moyen", "difficile", "melange"].includes(state.difficulty)
-          ? state.difficulty
-          : "melange";
-        // Prefer catalog leaf id when known (poissons ≠ poissons-france).
-        const leafMatch = duelLeaves().find((leaf) => {
-          const fromFile = String(leaf.fichier || "")
-            .replace(/^data\//, "")
-            .replace(/\.json$/i, "");
-          return leaf.id === category.id || fromFile === category.id;
-        });
-        resetDuelUi({
-          phase: "idle",
-          categoryId: leafMatch?.id || category.id,
-          difficulty: duelDiff,
-          questionCount: 10,
-          groupIds: [],
-        });
-        setScreen("duel");
+  if (state.testConfirm && canTest) {
+    renderTop({
+      onBack: () => {
+        state.testConfirm = false;
+        state.notice = "";
+        mount();
+        window.scrollTo(0, 0);
       },
-    }),
-  );
+      backLabel: head.title,
+    });
+    show(
+      view,
+      renderTestConfirm(h, {
+        ...head,
+        validated: currentQuizValidated(),
+        count: testCount,
+        notice: state.notice,
+        onStart: () => startValidationTest(),
+        groupLegend: copy.groupLegend === "Continents" ? "Tester un continent" : "Tester un groupe",
+        groups: groups.map((group) => ({
+          id: group.id,
+          label: group.label,
+          count: Math.min(10, (group.questions || []).length),
+          validated: isGroupValidated(category.id, group.id, validationOptions()),
+        })),
+        onGroup: (groupId) => startValidationTest(groupId),
+      }),
+    );
+    return;
+  }
+
+  const parent = category._merged
+    ? mixParentCategory(category)
+    : catalogDomains().find((domain) => domain.id === parentCategoryId(category)) || null;
+  renderTop({
+    onBack: () => {
+      if (category._merged) {
+        if (parent) openCategoryPage(parent.id);
+        else openGrandMix();
+      } else leaveQuizPage();
+    },
+    backLabel: parent?.nom || (category._merged ? "Grand mélange" : "S’entraîner"),
+  });
+
+  const selectedMode = modes.find((mode) => mode.id === state.mode) || modes[0];
+  const level = state.trainDifficulty;
+  const info = trainingLevelInfo(level, category, copy);
+  const groupsBlocked = state.mode === "groupes" && state.selectedGroups.length < 2;
+  const geo = copy.groupLegend === "Continents";
+  const blocked = groupsBlocked
+    ? geo
+      ? "Ranger par continent demande au moins deux continents."
+      : "Ranger par groupe demande au moins deux groupes."
+    : info.empty
+      ? "Aucune question avec ces réglages. Change-les dans Personnaliser."
+      : "";
+
+  const choices = quizRegionChoices(category);
+  const visible = visibleGroupIds(category);
+  const allGroups = isAllGroups(visible, state.selectedGroups);
+  const leafNames = new Map(collectAllLeaves(catalogDomains()).map((leaf) => [leaf.id, leaf.nom]));
+  const groupName = (group) => (category._merged ? leafNames.get(group.id) || group.label : group.label);
+  const chosen = groups.filter((group) => state.selectedGroups.includes(group.id));
+  const groupSummary = allGroups
+    ? ""
+    : chosen.length === 1
+      ? groupName(chosen[0])
+      : `${chosen.length} ${geo ? "continents" : "groupes"}`;
+  const regionSummary =
+    choices?.kind === "filter" && state.mixRegion
+      ? choices.options.find((option) => option.id === state.mixRegion)?.label || ""
+      : "";
+
+  const reviseN = dueCount(category.id);
+  const routeId = quizRouteId(category);
+  const levelHelp = [copy.levels?.[level], info.best ? `Record ${info.best.score}/${info.best.total}` : ""]
+    .filter(Boolean)
+    .join(" · ");
 
   show(
     view,
-    h("p", {
-      class: "lede",
-      text: copy.levelsHelp,
-    }),
-    canLaunchValidationTest(state.category)
-      ? h("p", {
-          class: "note validation-path",
-          text: "Entraîne-toi, révise tes erreurs, puis passe le test de validation.",
-        })
-      : null,
-    duelPanel,
-    h(
-      "div",
-      { class: "modes", role: "group", "aria-label": "Mode de jeu" },
-      modes.map((mode) =>
-        h("button", {
-          class: mode.id === state.mode ? "mode is-selected" : "mode",
-          type: "button",
-          text: mode.label,
-          "aria-pressed": mode.id === state.mode ? "true" : "false",
-          onClick: () => selectMode(mode.id),
-        }),
-      ),
-    ),
-    h("p", { class: "meta mode-help", text: selectedMode.blurb }),
-    groupsBlocked
-      ? h("p", {
-          class: "note",
-          text:
-            copy.kind === "pays" || copy.kind === "capitales" || copy.kind === "drapeaux"
-              ? "Ranger par continent est indisponible tant qu'un seul continent est coché."
-              : "Ranger par groupe est indisponible tant qu'un seul groupe est coché.",
-        })
-      : null,
-    state.notice ? h("p", { class: "note", text: state.notice }) : null,
-    h(
-      "div",
-      { class: "cards levels-grid" },
-      LEVELS.map((level) => levelButton(level, category, copy, groupsBlocked)),
-    ),
-    groups.length
-      ? h(
-          "fieldset",
-          { class: "groups", "data-onboarding": "groups" },
-          h("legend", { text: copy.groupLegend }),
-          h("p", {
-            class: "meta",
-            text: copy.groupsHelp,
-          }),
-          h(
-            "div",
-            { class: "group-list" },
-            groups.map((group) => {
-              const selected = state.selectedGroups.includes(group.id);
-              const locked = selected && state.selectedGroups.length === 1;
-              const n = group.questions.length;
-              return h(
-                "label",
-                { class: "group-option" },
-                h("input", {
-                  type: "checkbox",
-                  checked: selected,
-                  disabled: locked,
-                  onChange: (event) => toggleGroup(group.id, event.currentTarget.checked),
-                }),
-                h("span", { text: group.label }),
-                isGroupValidated(state.category.id, group.id, validationOptions())
-                  ? h("span", { class: "validated-pastille", text: "Validé" })
-                  : null,
-                h("span", {
-                  class: "meta",
-                  text: `${n} ${n > 1 ? copy.units : copy.unit}`,
-                }),
-              );
-            }),
-          ),
-        )
-      : null,
-    validationTestPanel(),
-    state.category?.id === "poissons-france"
-      ? h(
-          "fieldset",
-          { class: "groups" },
-          h("legend", { text: "Photos" }),
-          h(
-            "label",
-            { class: "group-option" },
-            h("input", {
-              type: "checkbox",
-              checked: state.safeFish,
-              onChange: (event) => saveSafeFish(event.currentTarget.checked),
-            }),
-            h("span", { text: "Poissons vivants" }),
-          ),
-          h("p", {
-            class: "meta",
-            text: "Uniquement des poissons vivants dans leur milieu, pas de poissons morts, de marché, de plat ou d'aquarium.",
-          }),
-        )
-      : null,
-    h(
-      "section",
-      { class: reviseN ? "revise-panel" : "revise-panel is-empty" },
-      h(
-        "div",
-        { class: "revise-panel-copy" },
-        h("h2", { class: "revise-title", text: "Réviser" }),
-        h("p", {
-          class: "revise-blurb",
-          text: reviseN
-            ? `${reviseN} carte${reviseN > 1 ? "s" : ""} à revoir (erreurs et révisions dues).`
-            : "Rien à réviser pour l’instant — joue une partie pour alimenter ta file.",
-        }),
-      ),
-      h("button", {
-        class: "revise-cta",
-        type: "button",
-        text: reviseN ? `Réviser (${reviseN})` : "Réviser",
-        disabled: !reviseN,
-        onClick: () => startRevise(),
+    renderQuizPage(h, {
+      ...head,
+      summary: playSummary({
+        modeLabel: selectedMode.label,
+        difficultyLabel: LEVEL_LABEL[level],
+        regionLabel: regionSummary,
+        groupLabel: groupSummary,
+        countLabel: info.empty ? "" : info.label,
+        best: info.best,
       }),
-    ),
-  );
-}
-
-function validationTestPanel() {
-  if (!canLaunchValidationTest(state.category)) return null;
-  const groups = state.category.groupes || [];
-  const quizCount = Math.min(20, (state.category.questions || []).length);
-  return h(
-    "section",
-    { class: "revise-panel validation-panel" },
-    h(
-      "div",
-      { class: "revise-panel-copy" },
-      h("h2", { class: "revise-title", text: "Test de validation" }),
-      h("p", {
-        class: "revise-blurb",
-        text: currentQuizValidated()
-          ? "Quiz validé. Tu peux retenter le test quand tu veux."
-          : "QCM sans indice ni correction avant la fin. Il faut tout juste. Les tentatives sont illimitées.",
-      }),
-      currentQuizValidated() ? h("span", { class: "validated-pastille", text: "Validé" }) : null,
-    ),
-    h("button", {
-      class: "revise-cta",
-      type: "button",
-      text: `Tester le quiz (${quizCount})`,
-      onClick: () => startValidationTest(),
+      blocked,
+      notice: state.notice,
+      onPlay: playTraining,
+      test: canTest
+        ? {
+            validated: currentQuizValidated(),
+            count: testCount,
+            onOpen: () => {
+              state.testConfirm = true;
+              state.notice = "";
+              mount();
+              window.scrollTo(0, 0);
+              view.querySelector(".qp-test-btn")?.focus({ preventScroll: true });
+            },
+          }
+        : null,
+      open: state.customizeOpen,
+      onToggle: () => {
+        state.customizeOpen = !state.customizeOpen;
+        remountQuizPage();
+      },
+      region: choices
+        ? {
+            current: choices.kind === "filter" ? state.mixRegion : choices.current,
+            options: choices.kind === "filter" ? [{ id: "", label: "Toutes" }, ...choices.options] : choices.options,
+            onPick: (option) => void pickRegion(option),
+          }
+        : null,
+      modes,
+      mode: state.mode,
+      modeHelp: selectedMode.blurb,
+      onMode: selectMode,
+      levels: LEVELS.map((item) => ({
+        id: item.id,
+        label: item.label,
+        help: copy.levels?.[item.id] || "",
+        empty: trainingLevelInfo(item.id, category, copy).empty,
+      })),
+      level,
+      levelHelp,
+      onLevel: selectDifficulty,
+      groupLegend: category._merged ? "Quiz" : copy.groupLegend,
+      groups: groups
+        .filter((group) => visible.includes(group.id))
+        .map((group) => ({
+          id: group.id,
+          label: groupName(group),
+          count: (group.questions || []).length,
+          selected: state.selectedGroups.includes(group.id),
+          validated: !category._merged && isGroupValidated(category.id, group.id, validationOptions()),
+        })),
+      allGroups,
+      onAllGroups: () => {
+        setTrainingGroups(visibleGroupIds());
+        remountQuizPage();
+      },
+      onGroup: toggleGroup,
+      safeFish:
+        category.id === "poissons-france"
+          ? {
+              enabled: state.safeFish,
+              onToggle: (enabled) => {
+                saveSafeFish(enabled);
+                remountQuizPage();
+              },
+            }
+          : null,
+      onReset: resetTrainingSettings,
+      shortcuts: [
+        {
+          label: "Fiches",
+          detail: String((category.questions || []).length),
+          href: `#/ref/${encodeURIComponent(routeId)}`,
+          onClick: openReference,
+        },
+        {
+          label: "Réviser",
+          detail: reviseN ? `${reviseN} carte${reviseN > 1 ? "s" : ""}` : "Rien à revoir",
+          disabled: !reviseN,
+          onClick: startRevise,
+        },
+        {
+          label: "Duel",
+          detail: "1 contre 1",
+          href: "#/duel",
+          onClick: () => openQuizDuel(category),
+        },
+      ],
     }),
-    groups.length
-      ? h(
-          "div",
-          { class: "validation-groups" },
-          ...groups.map((group) => {
-            const n = Math.min(10, (group.questions || []).length);
-            const validated = isGroupValidated(state.category.id, group.id, validationOptions());
-            return h("button", {
-              class: "revise-cta",
-              type: "button",
-              text: validated ? `${group.label} (${n}) · Validé` : `${group.label} (${n})`,
-              onClick: () => startValidationTest(group.id),
-            });
-          }),
-        )
-      : null,
   );
 }
 
@@ -5935,6 +6019,7 @@ function mountResults() {
           : null,
       ),
     ),
+    nextLevelOffer(total),
     ranking,
     missed,
     h(
@@ -5979,6 +6064,27 @@ function mountResults() {
     showBadgeToasts(state.pendingBadges);
     state.pendingBadges = [];
   }
+}
+
+function nextLevelOffer(total) {
+  if (!state.category || state.isDaily || state.lastValidation || state.replayMissed) return null;
+  const next = nextDifficulty(state.difficulty, state.score, total);
+  if (!next || trainingLevelInfo(next).empty) return null;
+  return h(
+    "section",
+    { class: "qp-card qp-next" },
+    h("p", { text: `Bien joué ! Prêt pour le niveau ${LEVEL_LABEL[next]} ?` }),
+    h("button", {
+      class: "btn",
+      type: "button",
+      text: `Passer en ${LEVEL_LABEL[next]}`,
+      onClick: () => {
+        state.trainDifficulty = next;
+        saveDifficulty(state.category.id, next);
+        void startQuiz(next);
+      },
+    }),
+  );
 }
 
 function referenceCategory() {
@@ -6501,10 +6607,10 @@ async function applyRouteInner(route) {
     goHome();
     return;
   }
+  if (state.category?.id !== category.id) state.customizeOpen = false;
   state.category = category;
-  state.selectedGroups = loadSelectedGroups(category);
-  state.mode = loadMode(category);
-  syncImagePolicy();
+  state.testConfirm = false;
+  restoreTrainingSettings();
   updateFooter(category);
   if (route.name === "levels" || route.name === "quiz-entry") {
     setScreen("levels");
