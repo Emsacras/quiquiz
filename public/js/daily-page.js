@@ -178,6 +178,7 @@ export function renderDailyResult(h, result, deps) {
   return h(
     "div",
     { class: "test-result daily-result" },
+    deps.unlocks || null,
     h(
       "section",
       { class: "qp-card test-score" },
@@ -469,6 +470,7 @@ export function createDailyFlow(deps) {
         renderDailyResult(h, result, {
           ...shared,
           mascot: deps.mascot(result.score / result.total),
+          unlocks: deps.unlocks?.(result),
           providers: deps.providers(),
           onRanking: deps.onRanking,
           onLogin: deps.onLogin,

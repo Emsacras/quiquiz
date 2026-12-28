@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { achievementLogoSvg, hasAchievementLogo } from "../../public/js/achievement-logos.js";
-import { pickToastSpot, splitBadgeToasts } from "../../public/js/badge-toasts.js";
+import { renderUnlockCard, unlockTitle } from "../../public/js/achievement-unlock.js";
 import { GRAND_MIX_IDS, LEGACY_MIXES, collectAllLeaves, normalizeCatalog } from "../../public/js/catalog-nav.js";
 import { configureAchievementCategories, ensureCategoryAchievement, getBadge, listBadges } from "../../public/js/progress.js";
 
@@ -42,30 +42,25 @@ test("every achievement has its own illustrated logo", () => {
   assert.equal(logos.size, badges.length);
 });
 
-test("at most two toasts are shown and the rest is counted", () => {
-  const badges = [1, 2, 3, 4, 5];
-  assert.deepEqual(splitBadgeToasts(badges), { visible: [1, 2], hidden: [3, 4, 5] });
-  assert.deepEqual(splitBadgeToasts(badges, 1), { visible: [1], hidden: [2, 3, 4, 5] });
-  assert.deepEqual(splitBadgeToasts(badges, 2), { visible: [], hidden: badges });
+test("several unlocks share one card title", () => {
+  assert.equal(unlockTitle(1), "Succès débloqué");
+  assert.equal(unlockTitle(4), "4 succès débloqués");
+  assert.equal(renderUnlockCard(() => null, []), null);
 });
 
-test("toasts settle where no button sits", () => {
-  const viewport = { width: 390, height: 844 };
-  const controls = [
-    { left: 14, right: 376, top: 20, bottom: 70 },
-    { left: 14, right: 376, top: 780, bottom: 830 },
-  ];
-  const spot = pickToastSpot({ width: 320, height: 180, viewport, controls, columns: [58] });
-  assert.equal(spot.clear, true);
-  assert.ok(spot.top >= 70 && spot.top + 180 <= 780);
+test("the daily challenge shows unlocks only on its result screen", () => {
+  const daily = fs.readFileSync(path.join(root, "public/js/daily-page.js"), "utf8");
+  const calls = daily.match(/deps\.unlocks\?\.\(/g) || [];
+  assert.equal(calls.length, 1);
+  assert.ok(daily.indexOf("deps.unlocks?.(") > daily.indexOf('if (current.phase === "result")'));
 });
 
-test("toast animations stop under reduced motion", () => {
+test("unlock animations only run without reduced motion", () => {
   const css = fs.readFileSync(path.join(root, "public/css/theme-cuicui.css"), "utf8");
-  const blocks = css.split("@media (prefers-reduced-motion: reduce)").slice(1).map((part) => part.split("\n}\n")[0]);
-  const block = blocks.find((part) => part.includes(".badge-toast"));
-  assert.ok(block);
-  for (const selector of [".badge-toast .ach-logo", ".badge-toast-more", ".badge-toast-burst"]) {
-    assert.ok(block.includes(selector), selector);
-  }
+  const motion = css.split("@media (prefers-reduced-motion: no-preference)")[1].split("\n}\n")[0];
+  assert.match(motion, /unlock-confetti/);
+  const outside = css.replace(motion, "");
+  assert.doesNotMatch(outside, /animation: unlock-/);
+  const reduce = css.split("@media (prefers-reduced-motion: reduce)").slice(1).find((part) => part.includes(".unlock-confetti"));
+  assert.ok(reduce);
 });

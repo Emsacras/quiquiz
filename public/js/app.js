@@ -66,7 +66,7 @@ import {
   seededShuffle,
 } from "./progress.js";
 import { achievementLogo } from "./achievement-logos.js";
-import { createBadgeToasts } from "./badge-toasts.js";
+import { renderUnlockCard } from "./achievement-unlock.js";
 import { onHashChange, parseHash, setHashRoute } from "./router.js";
 import {
   GRAND_MIX_IDS,
@@ -239,10 +239,16 @@ function confirmImageIfGood(img, scientificName, commonName) {
   });
 }
 
-const badgeToasts = createBadgeToasts(h);
-
-function showBadgeToasts(badges) {
-  badgeToasts.show((badges || []).map((badge) => getBadge(badge.id) || badge));
+/** Carte des succès gagnés. L’animation ne joue qu’à son premier affichage. */
+function unlockCard(unlocks) {
+  if (!unlocks?.badges.length) return null;
+  const card = renderUnlockCard(
+    h,
+    unlocks.badges.map((badge) => getBadge(badge.id) || badge),
+    { animate: !unlocks.seen },
+  );
+  unlocks.seen = true;
+  return card;
 }
 
 let applyingRoute = false;
@@ -1440,7 +1446,8 @@ const state = {
   reviseIndex: 0,
   reviseRevealed: false,
   reviseFromCarnet: false,
-  pendingBadges: [],
+  resultUnlocks: null,
+  dailyUnlocks: null,
   calendarMonth: null,
   isValidationTest: false,
   validationGroupId: "",
@@ -2062,7 +2069,7 @@ function keepDailyResult(result) {
   const unlocked = recordServerDaily(result);
   if (!unlocked) return;
   scheduleProgressSync();
-  if (unlocked.length) showBadgeToasts(unlocked);
+  if (unlocked.length) state.dailyUnlocks = { attemptId: result.id, badges: unlocked, seen: false };
 }
 
 const dailyFlow = createDailyFlow({
@@ -2096,6 +2103,7 @@ const dailyFlow = createDailyFlow({
     if (state.dailyToday?.daily?.date === summary.date) state.dailyToday.mine = summary;
     if (summary.status === "closed") keepDailyResult(summary);
   },
+  unlocks: (result) => (state.dailyUnlocks?.attemptId === result.id ? unlockCard(state.dailyUnlocks) : null),
   onResult: (result) => {
     if (state.dailyToday?.daily?.date === result.date) state.dailyToday.mine = result;
     else state.dailyToday = null;
@@ -2164,7 +2172,7 @@ function finishQuiz(options = {}) {
   if (state.isValidationTest) {
     upsertMissedCards(state.category.id, state.missed);
     state.outcome = null;
-    state.pendingBadges = [];
+    state.resultUnlocks = null;
     state.resultTotal = state.questions.length;
     state.lastValidationScore = { score: state.score, total: state.questions.length };
     state.isValidationTest = false;
@@ -2188,7 +2196,7 @@ function finishQuiz(options = {}) {
     const totalMs = dailyElapsedMs();
     unlocked.push(...saveDailyResult(state.category.id, state.score, total, state.dailyMeta?.date || parisDateKey(), totalMs));
   }
-  state.pendingBadges = unlocked.filter(Boolean);
+  state.resultUnlocks = { badges: unlocked.filter(Boolean), seen: false };
   state.resultTotal = total;
   scheduleProgressSync();
   setScreen("results");
@@ -6708,6 +6716,7 @@ function mountResults() {
           : null,
       ),
     ),
+    unlockCard(state.resultUnlocks),
     nextLevelOffer(total),
     ranking,
     missed,
@@ -6749,10 +6758,6 @@ function mountResults() {
       }),
     ),
   );
-  if (state.pendingBadges?.length) {
-    showBadgeToasts(state.pendingBadges);
-    state.pendingBadges = [];
-  }
 }
 
 function nextLevelOffer(total) {

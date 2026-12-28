@@ -22,7 +22,7 @@ const PRECACHE = [
   "/js/learning.js",
   "/js/progress.js",
   "/js/achievement-logos.js",
-  "/js/badge-toasts.js",
+  "/js/achievement-unlock.js",
   "/js/profile.js",
   "/js/duel.js",
   "/js/router.js",
